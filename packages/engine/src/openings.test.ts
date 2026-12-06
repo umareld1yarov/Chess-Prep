@@ -8,48 +8,41 @@ const ACCOUNTS = [
   { platform: 'lichess' as const, username: 'hero' },
   { platform: 'chesscom' as const, username: 'hero' },
 ];
+const NAJDORF = 'e4 c5 Nf3 d6 d4 cxd4 Nxd4 Nf6 Nc3 a6'.split(' ');
+const ALAPIN = 'e4 c5 c3'.split(' ');
+const RUY = 'e4 e5 Nf3 Nc6 Bb5'.split(' ');
 
 describe('groupOpenings', () => {
-  it('объединяет варианты одного дебюта с разных платформ', () => {
+  it('объединяет партии с разных платформ по позиции, а не по названию платформы', () => {
     const games = scoreGames(
       [
-        makeGame({ opening: { eco: 'B90', name: 'Sicilian Defense: Najdorf Variation' } }),
+        makeGame({ moves: NAJDORF, opening: { name: 'Sicilian Defense: Najdorf Variation' } }),
         makeGame({
           platform: 'chesscom',
-          opening: { eco: 'B22', name: 'Sicilian-Defense-Alapin-Variation-2...Nf6' },
+          moves: ALAPIN,
+          opening: { name: 'Sicilian-Defense-Alapin' },
         }),
-        makeGame({ opening: { eco: 'C60', name: 'Ruy Lopez: Morphy Defense' } }),
+        makeGame({ moves: NAJDORF, opening: undefined }),
+        makeGame({ moves: RUY }),
       ],
       ACCOUNTS,
       NOW,
     );
-    const openings = groupOpenings(games);
-    expect(openings.map((o) => o.name)).toEqual(['Sicilian Defense', 'Ruy Lopez']);
-    expect(openings[0]!.stats.games).toBe(2);
-    expect(openings[0]!.ecoCodes).toEqual(['B90', 'B22']);
-  });
-
-  it('берёт самое точное написание названия', () => {
-    const games = scoreGames(
-      [
-        makeGame({
-          platform: 'chesscom',
-          opening: { name: 'Kings-Indian-Defense-Normal-Variation' },
-        }),
-        makeGame({ opening: { name: "King's Indian Defense: Normal Variation" } }),
-      ],
-      ACCOUNTS,
-      NOW,
-    );
-    expect(groupOpenings(games)).toHaveLength(1);
-    expect(groupOpenings(games)[0]!.name).toBe("King's Indian Defense");
+    const [sicilian, ruy] = groupOpenings(games);
+    expect(sicilian).toMatchObject({ name: 'Sicilian Defense', ecoCodes: ['B90', 'B22'] });
+    expect(sicilian!.stats.games).toBe(3);
+    expect(sicilian!.variations).toEqual([
+      { name: 'Najdorf Variation', games: 2 },
+      { name: 'Alapin Variation', games: 1 },
+    ]);
+    expect(ruy!.name).toBe('Ruy Lopez');
   });
 
   it('свежие партии весят больше в доле дебюта', () => {
     const games = scoreGames(
       [
-        makeGame({ playedAt: NOW, opening: { name: 'Italian Game' } }),
-        makeGame({ playedAt: NOW - 360 * DAY, opening: { name: 'Ruy Lopez' } }),
+        makeGame({ playedAt: NOW, moves: ['e4', 'e5', 'Nf3', 'Nc6', 'Bc4'] }),
+        makeGame({ playedAt: NOW - 360 * DAY, moves: RUY }),
       ],
       ACCOUNTS,
       NOW,
@@ -58,10 +51,5 @@ describe('groupOpenings', () => {
     expect(first!.name).toBe('Italian Game');
     expect(first!.share).toBeCloseTo(0.8);
     expect(second!.share).toBeCloseTo(0.2);
-  });
-
-  it('партии без названия идут в «Неизвестный дебют»', () => {
-    const games = scoreGames([makeGame({ opening: undefined })], ACCOUNTS, NOW);
-    expect(groupOpenings(games)[0]!.name).toBe('Неизвестный дебют');
   });
 });

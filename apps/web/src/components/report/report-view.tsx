@@ -6,6 +6,7 @@ import { cn } from '@/lib/utils';
 import { COLOR_LABEL, gamesLabel, TIME_CLASS_LABEL } from '@/lib/format';
 import { MoveTreeCard } from './move-tree-card';
 import { OpeningsCard } from './openings-card';
+import { WeaknessesCard } from './weaknesses-card';
 
 /** Переключатель «контроль времени × цвет» и карточки выбранной секции. */
 export function ReportView({ report }: { report: RepertoireReport }) {
@@ -41,6 +42,7 @@ export function ReportView({ report }: { report: RepertoireReport }) {
         </p>
       )}
 
+      <WeaknessesCard weaknesses={section.weaknesses} insufficientData={section.insufficientData} />
       <OpeningsCard openings={section.openings} games={section.games} />
       <MoveTreeCard tree={section.tree} games={section.games} />
     </div>

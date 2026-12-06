@@ -276,7 +276,15 @@ importers:
 
   packages/db: {}
 
-  packages/engine: {}
+  packages/engine:
+    dependencies:
+      chess.js:
+        specifier: ^1.4.0
+        version: 1.4.0
+    devDependencies:
+      tsx:
+        specifier: ^4.23.15
+        version: 4.23.15
 
   packages/game-sources:
     dependencies:

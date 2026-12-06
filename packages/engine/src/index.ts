@@ -11,10 +11,11 @@ export type {
 export { TIME_CLASSES } from './game';
 export { outcomeFor, playerColor, type Outcome } from './player';
 export { recencyWeight, DEFAULT_HALF_LIFE_DAYS } from './recency';
-export { normalizeOpeningName, openingFamily, openingFamilyKey } from './opening-name';
 export type { GameRef, OutcomeStats } from './stats';
 export type { MoveNode, MoveTreeOptions } from './move-tree';
-export type { OpeningStat } from './openings';
+export type { OpeningStat, OpeningVariation } from './openings';
+export { classifyOpening, type ClassifiedOpening } from './opening-book/classify';
+export { findWeaknesses, WEAKNESS_MIN_GAMES, type OpeningWeakness } from './weaknesses';
 export {
   analyzeRepertoire,
   MIN_SAMPLE,

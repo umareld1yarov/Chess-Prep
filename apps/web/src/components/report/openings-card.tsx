@@ -31,8 +31,10 @@ export function OpeningsCard({ openings, games }: { openings: OpeningStat[]; gam
               <tr key={o.name} className="border-t border-stone-100 align-middle">
                 <td className="py-2.5 pr-3">
                   <div className="font-medium">{o.name}</div>
-                  {o.ecoCodes.length > 0 && (
-                    <div className="text-xs text-muted">{o.ecoCodes.slice(0, 4).join(', ')}</div>
+                  {o.variations.length > 0 && (
+                    <div className="text-xs text-muted">
+                      {o.variations.map((v) => `${v.name} (${v.games})`).join(' · ')}
+                    </div>
                   )}
                 </td>
                 <td className="py-2.5 pr-3 tabular-nums">{percent(o.share)}</td>

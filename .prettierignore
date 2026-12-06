@@ -2,3 +2,4 @@ node_modules
 .next
 coverage
 pnpm-lock.yaml
+packages/engine/src/opening-book/book.json

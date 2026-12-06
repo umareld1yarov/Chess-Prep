@@ -6,7 +6,8 @@ import {
   type MoveTreeOptions,
 } from './move-tree';
 import { groupOpenings, type OpeningStat } from './openings';
-import { scoreGames } from './scored-game';
+import { scoreGames, type ScoredGame } from './scored-game';
+import { findWeaknesses, type OpeningWeakness } from './weaknesses';
 
 /** Меньше партий — выводы помечаются как «недостаточно данных». */
 export const MIN_SAMPLE = 10;
@@ -17,8 +18,12 @@ export interface RepertoireSection {
   games: number;
   /** Выборка слишком мала для уверенных выводов. */
   insufficientData: boolean;
+  /** Средний результат соперника в секции, 0..1. */
+  score: number;
   openings: OpeningStat[];
   tree: MoveNode[];
+  /** Пусто, если данных недостаточно. */
+  weaknesses: OpeningWeakness[];
 }
 
 export interface RepertoireReport {
@@ -40,6 +45,14 @@ export interface RepertoireOptions {
 
 const COLORS: readonly Color[] = ['white', 'black'];
 
+function averageScore(games: readonly ScoredGame[]): number {
+  const points = games.reduce(
+    (sum, g) => sum + (g.outcome === 'win' ? 1 : g.outcome === 'draw' ? 0.5 : 0),
+    0,
+  );
+  return games.length ? points / games.length : 0;
+}
+
 /** Анализ дебютного репертуара игрока по цвету и контролю времени. */
 export function analyzeRepertoire(
   games: readonly Game[],
@@ -54,13 +67,19 @@ export function analyzeRepertoire(
     for (const color of COLORS) {
       const subset = scored.filter((s) => s.color === color && s.game.timeClass === timeClass);
       if (subset.length === 0) continue;
+      const insufficientData = subset.length < MIN_SAMPLE;
+      const openings = groupOpenings(subset);
+      const tree = buildMoveTree(subset, color, treeOptions);
+      const score = averageScore(subset);
       sections.push({
         color,
         timeClass,
         games: subset.length,
-        insufficientData: subset.length < MIN_SAMPLE,
-        openings: groupOpenings(subset),
-        tree: buildMoveTree(subset, color, treeOptions),
+        insufficientData,
+        score,
+        openings,
+        tree,
+        weaknesses: insufficientData ? [] : findWeaknesses(tree, openings, score),
       });
     }
   }

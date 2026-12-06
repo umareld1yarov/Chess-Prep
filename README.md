@@ -35,3 +35,9 @@ pnpm check    # lint + typecheck + test + format:check
 | `packages/db`           | Заготовка под Supabase                                                          |
 | `apps/web`              | Next.js: форма ника и отчёт по дебютам                                          |
 | `apps/worker`           | Пока CLI `analyze`; очередь задач подключим позже                               |
+
+## Данные
+
+Названия дебютов — из базы [lichess-org/chess-openings](https://github.com/lichess-org/chess-openings)
+(CC0). Индекс позиций `packages/engine/src/opening-book/book.json` пересобирается командой
+`pnpm --filter @chess-prep/engine build:openings <папка с a.tsv … e.tsv>`.

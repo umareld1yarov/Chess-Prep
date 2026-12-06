@@ -11,6 +11,9 @@ export function plural(n: number, [one, few, many]: [string, string, string]): s
 
 export const gamesLabel = (n: number) => `${n} ${plural(n, ['партия', 'партии', 'партий'])}`;
 
+/** Предложный падеж: «в 1 партии», «в 5 партиях». */
+export const inGamesLabel = (n: number) => `${n} ${plural(n, ['партии', 'партиях', 'партиях'])}`;
+
 export const percent = (x: number) => `${Math.round(x * 100)}%`;
 
 export const TIME_CLASS_LABEL: Record<TimeClass, string> = {
@@ -35,4 +38,9 @@ export function formatDate(ms: number): string {
 export function moveLabel(ply: number, san: string): string {
   const number = Math.ceil(ply / 2);
   return ply % 2 === 1 ? `${number}. ${san}` : `${number}… ${san}`;
+}
+
+/** Линия ходов: ["e4", "c5", "Nf3"] → "1. e4 c5 2. Nf3". */
+export function formatLine(moves: readonly string[]): string {
+  return moves.map((san, i) => (i % 2 === 0 ? `${i / 2 + 1}. ${san}` : san)).join(' ');
 }

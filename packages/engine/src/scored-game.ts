@@ -1,5 +1,6 @@
 import type { Color, Game, PlayerAccount } from './game';
 import { outcomeFor, playerColor, type Outcome } from './player';
+import { classifyOpening, type ClassifiedOpening } from './opening-book/classify';
 import { recencyWeight } from './recency';
 
 /** Партия игрока с уже вычисленными цветом, результатом и весом свежести. */
@@ -8,6 +9,8 @@ export interface ScoredGame {
   color: Color;
   outcome: Outcome;
   weight: number;
+  /** Дебют, определённый движком по ходам (не по названию от платформы). */
+  opening: ClassifiedOpening | null;
 }
 
 /** Оставляет только партии игрока и снабжает их цветом, результатом и весом. */
@@ -26,6 +29,7 @@ export function scoreGames(
       color,
       outcome: outcomeFor(game, color),
       weight: recencyWeight(game.playedAt, now, halfLifeDays),
+      opening: classifyOpening(game.moves),
     });
   }
   return result;

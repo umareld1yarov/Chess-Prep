@@ -1,0 +1,46 @@
+import { Chess } from 'chess.js';
+import bookData from './book.json';
+import { positionKey } from './position-key';
+
+/** Позиция (первые 4 поля FEN) → [ECO, название] из базы lichess-org/chess-openings (CC0). */
+const BOOK = bookData as unknown as Record<string, [eco: string, name: string] | undefined>;
+
+/** Дальше этого полухода в базе позиций нет. */
+const MAX_BOOK_PLY = 40;
+
+export interface ClassifiedOpening {
+  eco: string;
+  /** Полное название: "Sicilian Defense: Najdorf Variation". */
+  name: string;
+  /** Семейство: "Sicilian Defense". */
+  family: string;
+  /** Вариант без семейства: "Najdorf Variation"; null — основное продолжение. */
+  variation: string | null;
+  /** На каком полуходе партия последний раз была «в книге». */
+  ply: number;
+}
+
+export function splitOpeningName(name: string): { family: string; variation: string | null } {
+  const index = name.indexOf(':');
+  if (index === -1) return { family: name.trim(), variation: null };
+  return { family: name.slice(0, index).trim(), variation: name.slice(index + 1).trim() };
+}
+
+/**
+ * Определяет дебют по ходам: самая глубокая позиция партии, найденная в базе.
+ * Поиск идёт по позиции, поэтому перестановки ходов дают тот же дебют.
+ */
+export function classifyOpening(moves: readonly string[]): ClassifiedOpening | null {
+  const chess = new Chess();
+  let found: ClassifiedOpening | null = null;
+  for (const [i, san] of moves.slice(0, MAX_BOOK_PLY).entries()) {
+    try {
+      chess.move(san);
+    } catch {
+      break;
+    }
+    const hit = BOOK[positionKey(chess.fen())];
+    if (hit) found = { eco: hit[0], name: hit[1], ...splitOpeningName(hit[1]), ply: i + 1 };
+  }
+  return found;
+}
