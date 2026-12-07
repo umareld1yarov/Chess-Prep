@@ -39,12 +39,14 @@ async function loadCards(): Promise<{ cards: Map<string, CardState>; signedIn: b
 export async function loadTraining(
   accounts: PlayerAccount[],
   focus?: TrainingFocus,
+  opening?: string,
 ): Promise<LoadedTraining> {
   const [{ games, errors }, { cards, signedIn }] = await Promise.all([
     loadGames(accounts, AbortSignal.timeout(50_000)),
     loadCards(),
   ]);
-  const all = trainingPositions(games, accounts);
+  // Дебют сужает всё, включая счётчики тем; тема — только саму сессию.
+  const all = trainingPositions(games, accounts).filter((p) => !opening || p.opening === opening);
   const positions = all.filter((p) => matchesFocus(p, focus));
   return {
     session: buildSession(positions, cards, Date.now()),

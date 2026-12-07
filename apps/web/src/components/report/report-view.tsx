@@ -13,9 +13,11 @@ import { WeaknessesCard } from './weaknesses-card';
 export function ReportView({
   report,
   perspective,
+  trainHref,
 }: {
   report: RepertoireReport;
   perspective: Perspective;
+  trainHref?: string;
 }) {
   const [selected, setSelected] = useState(0);
   const section = report.sections[selected] ?? report.sections[0];
@@ -54,7 +56,12 @@ export function ReportView({
         insufficientData={section.insufficientData}
         perspective={perspective}
       />
-      <OpeningsCard openings={section.openings} games={section.games} perspective={perspective} />
+      <OpeningsCard
+        openings={section.openings}
+        games={section.games}
+        perspective={perspective}
+        {...(perspective === 'self' && { trainHref })}
+      />
       <MoveTreeCard tree={section.tree} games={section.games} perspective={perspective} />
     </div>
   );

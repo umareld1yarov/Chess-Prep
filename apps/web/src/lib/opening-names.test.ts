@@ -1,0 +1,34 @@
+import { describe, expect, it } from 'vitest';
+import { openingNameRu } from './opening-names';
+
+describe('openingNameRu', () => {
+  it('семейства по словарю', () => {
+    expect(openingNameRu("Queen's Pawn Game")).toBe('Дебют ферзевой пешки');
+    expect(openingNameRu('Ruy Lopez')).toBe('Испанская партия');
+    expect(openingNameRu("Petrov's Defense")).toBe('Русская партия');
+  });
+
+  it('варианты — правилами, имена остаются', () => {
+    expect(openingNameRu('Sicilian Defense: Najdorf Variation')).toBe(
+      'Сицилианская защита: вариант Najdorf',
+    );
+    expect(openingNameRu('French Defense: Advance Variation, Paulsen Attack')).toBe(
+      'Французская защита: вариант с продвижением, атака Paulsen',
+    );
+    expect(openingNameRu("Queen's Gambit Declined: Exchange Variation")).toBe(
+      'Отказанный ферзевый гамбит: разменный вариант',
+    );
+  });
+
+  it('редкое семейство без словаря', () => {
+    expect(openingNameRu('Kangaroo Defense')).toBe('Защита Kangaroo');
+    expect(openingNameRu('Amar Opening: Paris Gambit')).toBe('Дебют Amar: гамбит Paris');
+  });
+
+  it('вариант с запятыми без семейства и два разных дебюта королевской пешки', () => {
+    expect(openingNameRu('Two Knights Defense, Knight Attack, Normal')).toBe(
+      'Защита двух коней, атака конём, обычный',
+    );
+    expect(openingNameRu("King's Pawn Game")).not.toBe(openingNameRu("King's Pawn Opening"));
+  });
+});

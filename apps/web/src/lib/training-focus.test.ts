@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import type { TrainingPosition } from '@chess-prep/engine';
-import { countByFocus, matchesFocus, parseFocus } from './training-focus';
+import { countByFocus, matchesFocus, parseFocus, parseOpening } from './training-focus';
 
 const pos = (phase: TrainingPosition['phase'], kind: TrainingPosition['kind']) =>
   ({ phase, kind }) as TrainingPosition;
@@ -27,5 +27,7 @@ describe('темы тренировки', () => {
     expect(positions.filter((p) => matchesFocus(p, undefined))).toHaveLength(3);
     expect(parseFocus('endgame')).toBe('endgame');
     expect(parseFocus('hack')).toBeUndefined();
+    expect(parseOpening("Queen's Pawn Game")).toBe("Queen's Pawn Game");
+    expect(parseOpening('<script>')).toBeUndefined();
   });
 });

@@ -18,6 +18,19 @@ export function parseFocus(value: string | string[] | undefined): TrainingFocus 
   return parsed.success ? parsed.data : undefined;
 }
 
+/** Название дебюта из адреса (английское, как в базе дебютов). */
+const openingSchema = z
+  .string()
+  .trim()
+  .min(1)
+  .max(80)
+  .regex(/^[\p{L}\p{N} '’.,:()-]+$/u);
+
+export function parseOpening(value: string | string[] | undefined): string | undefined {
+  const parsed = openingSchema.safeParse(Array.isArray(value) ? value[0] : value);
+  return parsed.success ? parsed.data : undefined;
+}
+
 export function matchesFocus(p: TrainingPosition, focus: TrainingFocus | undefined): boolean {
   if (!focus) return true;
   return focus === 'blunders' ? p.kind === 'blunder' : p.phase === focus;

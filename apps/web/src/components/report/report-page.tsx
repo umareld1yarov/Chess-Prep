@@ -47,7 +47,7 @@ async function Report({
           {perspective === 'self' && <ProgressCard progress={progress} planKeys={planKeys(plan)} />}
           <MistakesCard report={mistakes} perspective={perspective} trainHref={trainHref} />
           <TiltCard tilt={tilt} perspective={perspective} />
-          <ReportView report={report} perspective={perspective} />
+          <ReportView report={report} perspective={perspective} trainHref={trainHref} />
         </>
       )}
     </div>

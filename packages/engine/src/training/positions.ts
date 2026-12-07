@@ -3,6 +3,7 @@ import type { Color, Game, PlayerAccount, TimeClass } from '../game';
 import { findMistakes } from '../mistakes/find-mistakes';
 import type { MistakeKind } from '../mistakes/judgement';
 import type { GamePhase } from '../mistakes/phase';
+import { classifyOpening } from '../opening-book/classify';
 import { playerColor } from '../player';
 
 /** Позиция для тренировки: момент из партии игрока, где он ошибся. */
@@ -27,6 +28,8 @@ export interface TrainingPosition {
   url: string;
   playedAt: number;
   timeClass: TimeClass;
+  /** Семейство дебюта партии (английское название из базы); null — не определён. */
+  opening: string | null;
 }
 
 /** Сколько полуходов продолжения показываем. */
@@ -67,7 +70,9 @@ export function trainingPositions(
   for (const game of sorted) {
     const color = playerColor(game, accounts);
     if (!color) continue;
-    for (const m of findMistakes(game, color)?.mistakes ?? []) {
+    const mistakes = findMistakes(game, color)?.mistakes ?? [];
+    const opening = mistakes.length > 0 ? (classifyOpening(game.moves)?.family ?? null) : null;
+    for (const m of mistakes) {
       const bestUci = m.evalAfter.best;
       if (m.kind === 'inaccuracy' || !m.bestSan || !bestUci) continue;
       const key = positionKey(m.fenBefore);
@@ -88,6 +93,7 @@ export function trainingPositions(
         url: m.url,
         playedAt: m.playedAt,
         timeClass: m.timeClass,
+        opening,
       });
     }
   }

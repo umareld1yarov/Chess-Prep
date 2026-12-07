@@ -8,7 +8,8 @@ import { getSavedAccounts } from '@/lib/auth';
 import { ofGamesLabel } from '@/lib/format';
 import { parseQuery } from '@/lib/load-report';
 import { loadTraining } from '@/lib/load-training';
-import { FOCUS_LABEL, parseFocus, type TrainingFocus } from '@/lib/training-focus';
+import { openingNameRu } from '@/lib/opening-names';
+import { FOCUS_LABEL, parseFocus, parseOpening, type TrainingFocus } from '@/lib/training-focus';
 import type { SearchParams } from '@/components/report/report-page';
 
 export const maxDuration = 60;
@@ -20,16 +21,22 @@ const LINK = 'text-ink underline underline-offset-2';
 async function Training({
   accounts,
   focus,
+  opening,
   baseQuery,
 }: {
   accounts: PlayerAccount[];
   focus?: TrainingFocus;
+  opening?: string;
+  /** Ники из адреса — без темы и дебюта. */
   baseQuery: string;
 }) {
   const { session, counts, totalGames, analyzedGames, signedIn, errors } = await loadTraining(
     accounts,
     focus,
+    opening,
   );
+  const tabsQuery = new URLSearchParams(baseQuery);
+  if (opening) tabsQuery.set('opening', opening);
   const stats = (
     <p className="text-sm text-muted">
       Позиций из ваших ошибок: {session.total}, выучено {session.learned}. Взяты из{' '}
@@ -43,7 +50,15 @@ async function Training({
           {e.message}
         </p>
       ))}
-      <FocusTabs current={focus} counts={counts} baseQuery={baseQuery} />
+      {opening && (
+        <p className="text-sm">
+          Дебют: <b>{openingNameRu(opening)}</b> — только позиции из партий с ним.{' '}
+          <Link href={`/train?${baseQuery}`} className={LINK}>
+            Все дебюты
+          </Link>
+        </p>
+      )}
+      <FocusTabs current={focus} counts={counts} baseQuery={tabsQuery.toString()} />
       {stats}
       {session.items.length > 0 ? (
         <TrainingSessionView
@@ -75,6 +90,7 @@ async function Training({
 export default async function TrainPage({ searchParams }: { searchParams: SearchParams }) {
   const params = await searchParams;
   const focus = parseFocus(params.focus);
+  const opening = parseOpening(params.opening);
   const allParams = new URLSearchParams();
   for (const key of ['lichess', 'chesscom']) {
     const value = params[key];
@@ -109,10 +125,15 @@ export default async function TrainPage({ searchParams }: { searchParams: Search
       )}
       {parsed.kind === 'ok' && (
         <Suspense
-          key={JSON.stringify([parsed.accounts, focus])}
+          key={JSON.stringify([parsed.accounts, focus, opening])}
           fallback={<p className="text-sm text-muted">Собираем позиции из ваших ошибок…</p>}
         >
-          <Training accounts={parsed.accounts} focus={focus} baseQuery={allParams.toString()} />
+          <Training
+            accounts={parsed.accounts}
+            focus={focus}
+            opening={opening}
+            baseQuery={allParams.toString()}
+          />
         </Suspense>
       )}
     </main>

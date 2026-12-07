@@ -3,9 +3,10 @@ import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/com
 import { formatLine, inGamesLabel, percent } from '@/lib/format';
 import { PERSPECTIVE_TEXT, type Perspective } from '@/lib/perspective';
 import { EvidenceLinks } from './evidence-links';
+import { openingNameRu } from '@/lib/opening-names';
 
 function WeaknessTitle({ weakness }: { weakness: OpeningWeakness }) {
-  if (weakness.kind === 'opening') return <>Дебют {weakness.name}</>;
+  if (weakness.kind === 'opening') return <>Дебют «{openingNameRu(weakness.name ?? '')}»</>;
   return (
     <>
       После <span className="font-mono">{formatLine(weakness.moves)}</span>
@@ -55,7 +56,9 @@ export function WeaknessesCard({ weaknesses, insufficientData, perspective }: Pr
                 <div className="font-medium">
                   <WeaknessTitle weakness={w} />
                 </div>
-                {w.kind === 'line' && w.name && <div className="text-xs text-muted">{w.name}</div>}
+                {w.kind === 'line' && w.name && (
+                  <div className="text-xs text-muted">{openingNameRu(w.name)}</div>
+                )}
                 <div className="text-sm">
                   {text.scores} <b className="text-loss">{percent(w.stats.score)}</b> в{' '}
                   {inGamesLabel(w.stats.games)} (+{w.stats.wins} ={w.stats.draws} −{w.stats.losses}

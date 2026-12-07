@@ -1,6 +1,7 @@
 import type { GamePhase, PlanTask } from '@chess-prep/engine';
 import { formatLine, gamesLabel, moveLabel, percent, TIME_CLASS_LABEL } from '@/lib/format';
 import type { TrainingFocus } from '@/lib/training-focus';
+import { openingNameRu } from '@/lib/opening-names';
 
 /** Текст задачи плана: что делаем, почему (с цифрами) и куда идти. */
 export interface TaskText {
@@ -60,7 +61,9 @@ export function taskText(t: PlanTask): TaskText {
       const line = t.moves.length > 0 ? formatLine(t.moves) : null;
       const last = t.moves.at(-1);
       return {
-        title: `Дебют ${COLOR_BY[t.color]}: ${t.name ?? line ?? 'без названия'}`,
+        title: t.name
+          ? `«${openingNameRu(t.name)}» ${COLOR_BY[t.color]}`
+          : `Дебют ${COLOR_BY[t.color]}: ${line ?? 'без названия'}`,
         why:
           `${gamesLabel(t.games)}, вы набираете ${percent(t.score)} при обычных ` +
           `${percent(t.baseline)} (${TIME_CLASS_LABEL[t.timeClass].toLowerCase()}).`,

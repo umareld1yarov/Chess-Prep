@@ -3,6 +3,7 @@ import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/com
 import { cn } from '@/lib/utils';
 import { VERDICT_CLASS, VERDICT_LABEL } from '@/lib/matchup-text';
 import { ResultBar } from '../report/result-bar';
+import { openingNameRu } from '@/lib/opening-names';
 
 const MAX_ROWS = 6;
 
@@ -33,7 +34,7 @@ export function MeetingsCard({ meetings }: { meetings: Meeting[] }) {
             <tbody>
               {meetings.slice(0, MAX_ROWS).map((m) => (
                 <tr key={m.name} className="border-t border-stone-100">
-                  <td className="py-2.5 pr-3 font-medium">{m.name}</td>
+                  <td className="py-2.5 pr-3 font-medium">{openingNameRu(m.name)}</td>
                   <td className="py-2.5 pr-3">
                     <div className="flex items-center gap-2">
                       <ResultBar stats={m.me} />

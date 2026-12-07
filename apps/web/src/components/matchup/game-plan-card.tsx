@@ -3,6 +3,7 @@ import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/com
 import { formatLine, gamesLabel, inGamesLabel, percent } from '@/lib/format';
 import { lineEndText } from '@/lib/matchup-text';
 import { EvidenceLinks } from '../report/evidence-links';
+import { openingNameRu } from '@/lib/opening-names';
 
 function SteerItem({ item }: { item: Extract<PlanItem, { kind: 'steer' }> }) {
   const w = item.weakness;
@@ -12,7 +13,7 @@ function SteerItem({ item }: { item: Extract<PlanItem, { kind: 'steer' }> }) {
         Ведите в линию <span className="font-mono">{formatLine(w.moves)}</span>
       </>
     ) : (
-      <>Ведите в дебют {w.name}</>
+      <>Ведите в дебют «{openingNameRu(w.name ?? '')}»</>
     );
   return (
     <>
@@ -35,7 +36,7 @@ function MeetingItem({ item }: { item: Extract<PlanItem, { kind: 'favorable' | '
   return (
     <>
       <div className="font-medium">
-        {m.name} — {favorable ? 'ваша зона' : 'зона риска'}
+        {openingNameRu(m.name)} — {favorable ? 'ваша зона' : 'зона риска'}
       </div>
       <div className="text-sm">
         Вы набираете {percent(m.me.score)} в {inGamesLabel(m.me.games)}, соперник —{' '}

@@ -52,4 +52,22 @@ describe('groupOpenings', () => {
     expect(first!.share).toBeCloseTo(0.8);
     expect(second!.share).toBeCloseTo(0.2);
   });
+
+  it('считает ошибки в дебюте по разобранным партиям', () => {
+    // 1. e4 e5 2. Bc4 Nc6 3. Qh5 Nf6?? — зевок чёрных на 6-м полуходе (фаза дебюта).
+    const blunder = () =>
+      makeGame({
+        moves: ['e4', 'e5', 'Bc4', 'Nc6', 'Qh5', 'Nf6', 'Qxf7#'],
+        evals: [{ cp: 30 }, { cp: 30 }, { cp: 20 }, { cp: 30 }, { cp: 20 }, { mate: 1 }],
+        white: { username: 'villain' },
+        black: { username: 'hero' },
+      });
+    const games = scoreGames([blunder(), blunder(), blunder(), makeGame()], ACCOUNTS, NOW);
+    const errorsByName = Object.fromEntries(
+      groupOpenings(games).map((o) => [o.name, o.openingErrors]),
+    );
+    expect(Object.values(errorsByName)).toContainEqual({ analyzedGames: 3, errors: 3, perGame: 1 });
+    // Партия без оценок движка не разобрана — вывода об ошибках нет.
+    expect(errorsByName['Ruy Lopez']).toEqual({ analyzedGames: 0, errors: 0, perGame: null });
+  });
 });
