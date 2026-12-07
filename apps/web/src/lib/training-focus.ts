@@ -22,3 +22,15 @@ export function matchesFocus(p: TrainingPosition, focus: TrainingFocus | undefin
   if (!focus) return true;
   return focus === 'blunders' ? p.kind === 'blunder' : p.phase === focus;
 }
+
+/** Сколько позиций в каждой теме (зевки пересекаются с фазами) и всего. */
+export function countByFocus(
+  positions: readonly TrainingPosition[],
+): Record<TrainingFocus | 'all', number> {
+  const counts = { all: positions.length, opening: 0, middlegame: 0, endgame: 0, blunders: 0 };
+  for (const p of positions) {
+    counts[p.phase] += 1;
+    if (p.kind === 'blunder') counts.blunders += 1;
+  }
+  return counts;
+}

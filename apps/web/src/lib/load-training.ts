@@ -9,10 +9,12 @@ import { getTrainingCards } from '@chess-prep/db';
 import type { AccountError } from '@chess-prep/game-sources';
 import { loadGames } from './games';
 import { createUserClient } from './supabase/server';
-import { matchesFocus, type TrainingFocus } from './training-focus';
+import { countByFocus, matchesFocus, type TrainingFocus } from './training-focus';
 
 export interface LoadedTraining {
   session: TrainingSession;
+  /** Позиций в каждой теме — для переключателя (без учёта выбранной темы). */
+  counts: ReturnType<typeof countByFocus>;
   /** Партий всего и разобранных движком: позиции берутся только из разобранных. */
   totalGames: number;
   analyzedGames: number;
@@ -42,9 +44,11 @@ export async function loadTraining(
     loadGames(accounts, AbortSignal.timeout(50_000)),
     loadCards(),
   ]);
-  const positions = trainingPositions(games, accounts).filter((p) => matchesFocus(p, focus));
+  const all = trainingPositions(games, accounts);
+  const positions = all.filter((p) => matchesFocus(p, focus));
   return {
     session: buildSession(positions, cards, Date.now()),
+    counts: countByFocus(all),
     totalGames: games.length,
     analyzedGames: games.filter((g) => g.evals && g.evals.length > 0).length,
     signedIn,

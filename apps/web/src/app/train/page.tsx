@@ -2,6 +2,7 @@ import { Suspense } from 'react';
 import type { Metadata } from 'next';
 import Link from 'next/link';
 import type { PlayerAccount } from '@chess-prep/engine';
+import { FocusTabs } from '@/components/training/focus-tabs';
 import { TrainingSessionView } from '@/components/training/training-session';
 import { getSavedAccounts } from '@/lib/auth';
 import { ofGamesLabel } from '@/lib/format';
@@ -19,13 +20,13 @@ const LINK = 'text-ink underline underline-offset-2';
 async function Training({
   accounts,
   focus,
-  allHref,
+  baseQuery,
 }: {
   accounts: PlayerAccount[];
   focus?: TrainingFocus;
-  allHref: string;
+  baseQuery: string;
 }) {
-  const { session, totalGames, analyzedGames, signedIn, errors } = await loadTraining(
+  const { session, counts, totalGames, analyzedGames, signedIn, errors } = await loadTraining(
     accounts,
     focus,
   );
@@ -42,14 +43,7 @@ async function Training({
           {e.message}
         </p>
       ))}
-      {focus && (
-        <p className="text-sm">
-          Фокус недели: <b>{FOCUS_LABEL[focus]}</b> — только такие позиции.{' '}
-          <Link href={allHref} className={LINK}>
-            Все позиции
-          </Link>
-        </p>
-      )}
+      <FocusTabs current={focus} counts={counts} baseQuery={baseQuery} />
       {stats}
       {session.items.length > 0 ? (
         <TrainingSessionView
@@ -59,9 +53,11 @@ async function Training({
         />
       ) : (
         <p className="text-sm">
-          {session.total === 0
-            ? 'Пока нечего тренировать: позиции появятся, когда партии будут разобраны движком.'
-            : 'На сегодня всё повторено. Следующие позиции вернутся позже — загляните завтра.'}
+          {session.total === 0 && focus
+            ? `Позиций по теме «${FOCUS_LABEL[focus]}» пока нет — выберите другую тему.`
+            : session.total === 0
+              ? 'Пока нечего тренировать: позиции появятся, когда партии будут разобраны движком.'
+              : 'На сегодня всё повторено. Следующие позиции вернутся позже — загляните завтра.'}
         </p>
       )}
       {!signedIn && (
@@ -84,7 +80,6 @@ export default async function TrainPage({ searchParams }: { searchParams: Search
     const value = params[key];
     if (typeof value === 'string') allParams.set(key, value);
   }
-  const allHref = `/train?${allParams.toString()}`;
   let parsed = parseQuery(params);
   if (parsed.kind === 'empty') {
     const saved = await getSavedAccounts();
@@ -117,7 +112,7 @@ export default async function TrainPage({ searchParams }: { searchParams: Search
           key={JSON.stringify([parsed.accounts, focus])}
           fallback={<p className="text-sm text-muted">Собираем позиции из ваших ошибок…</p>}
         >
-          <Training accounts={parsed.accounts} focus={focus} allHref={allHref} />
+          <Training accounts={parsed.accounts} focus={focus} baseQuery={allParams.toString()} />
         </Suspense>
       )}
     </main>

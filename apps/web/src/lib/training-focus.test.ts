@@ -1,0 +1,31 @@
+import { describe, expect, it } from 'vitest';
+import type { TrainingPosition } from '@chess-prep/engine';
+import { countByFocus, matchesFocus, parseFocus } from './training-focus';
+
+const pos = (phase: TrainingPosition['phase'], kind: TrainingPosition['kind']) =>
+  ({ phase, kind }) as TrainingPosition;
+
+describe('темы тренировки', () => {
+  const positions = [
+    pos('endgame', 'blunder'),
+    pos('endgame', 'mistake'),
+    pos('opening', 'blunder'),
+  ];
+
+  it('считает фазы и зевки (зевки пересекаются с фазами)', () => {
+    expect(countByFocus(positions)).toEqual({
+      all: 3,
+      opening: 1,
+      middlegame: 0,
+      endgame: 2,
+      blunders: 2,
+    });
+  });
+
+  it('фильтр и разбор адреса', () => {
+    expect(positions.filter((p) => matchesFocus(p, 'blunders'))).toHaveLength(2);
+    expect(positions.filter((p) => matchesFocus(p, undefined))).toHaveLength(3);
+    expect(parseFocus('endgame')).toBe('endgame');
+    expect(parseFocus('hack')).toBeUndefined();
+  });
+});
