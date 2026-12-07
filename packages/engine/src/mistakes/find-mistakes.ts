@@ -1,0 +1,99 @@
+import { Chess } from 'chess.js';
+import type { Color, Game, MoveEval } from '../game';
+import { chanceLoss, judge, START_EVAL, type MistakeKind } from './judgement';
+import { phaseOf, type GamePhase } from './phase';
+
+/** Неудачный ход в партии — позиция-доказательство и будущее упражнение. */
+export interface Mistake {
+  gameId: string;
+  url: string;
+  playedAt: number;
+  timeClass: Game['timeClass'];
+  /** Номер полухода с нуля: ход `moves[ply]`. */
+  ply: number;
+  /** Номер хода, как пишут в нотации (1. e4 e5 — оба ход 1). */
+  moveNumber: number;
+  color: Color;
+  san: string;
+  kind: MistakeKind;
+  /** Потеря шансов на победу, 0..2. */
+  loss: number;
+  phase: GamePhase;
+  /** Позиция перед ошибкой: из неё и решают упражнение. */
+  fenBefore: string;
+  evalBefore: MoveEval;
+  evalAfter: MoveEval;
+  /** Лучший ход в SAN, если движок его сообщил. */
+  bestSan?: string;
+}
+
+/** Сколько ходов сделал игрок в каждой фазе — знаменатель для частоты ошибок. */
+export type PhaseMoves = Record<GamePhase, number>;
+
+export interface GameMistakes {
+  mistakes: Mistake[];
+  movesByPhase: PhaseMoves;
+}
+
+function uciToSan(fen: string, uci: string): string | undefined {
+  try {
+    const promotion = uci.length > 4 ? uci[4] : undefined;
+    const move = new Chess(fen).move({ from: uci.slice(0, 2), to: uci.slice(2, 4), promotion });
+    return move.san;
+  } catch {
+    return undefined;
+  }
+}
+
+/**
+ * Ошибки игрока цветом `color` в партии с оценками движка.
+ * null — у партии нет оценок (её ещё не разбирали).
+ */
+export function findMistakes(game: Game, color: Color): GameMistakes | null {
+  const evals = game.evals;
+  if (!evals || evals.length === 0) return null;
+  const chess = new Chess();
+  const mistakes: Mistake[] = [];
+  const movesByPhase: PhaseMoves = { opening: 0, middlegame: 0, endgame: 0 };
+  const plies = Math.min(game.moves.length, evals.length);
+
+  for (let ply = 0; ply < plies; ply++) {
+    const fenBefore = chess.fen();
+    let san: string;
+    try {
+      san = chess.move(game.moves[ply] ?? '').san;
+    } catch {
+      break; // Ходы не сходятся с правилами — дальше анализировать нечего.
+    }
+    const mover: Color = ply % 2 === 0 ? 'white' : 'black';
+    if (mover !== color) continue;
+    const before = ply === 0 ? START_EVAL : evals[ply - 1];
+    const after = evals[ply];
+    if (!before || !after) continue;
+
+    const phase = phaseOf(fenBefore, ply);
+    movesByPhase[phase] += 1;
+    const loss = chanceLoss(before, after, mover);
+    const kind = judge(loss);
+    if (!kind) continue;
+    const bestSan = after.best ? uciToSan(fenBefore, after.best) : undefined;
+    mistakes.push({
+      gameId: game.id,
+      url: game.url,
+      playedAt: game.playedAt,
+      timeClass: game.timeClass,
+      ply,
+      moveNumber: Math.floor(ply / 2) + 1,
+      color: mover,
+      san,
+      kind,
+      loss,
+      phase,
+      fenBefore,
+      evalBefore: before,
+      evalAfter: after,
+      ...(bestSan && { bestSan }),
+    });
+  }
+  return { mistakes, movesByPhase };
+}

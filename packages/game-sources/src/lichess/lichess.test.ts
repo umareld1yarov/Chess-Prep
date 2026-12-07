@@ -24,7 +24,12 @@ const lines = [
   { ...base, id: 'bbb', status: 'draw', winner: undefined, speed: 'ultraBullet' },
   { ...base, id: 'ccc', variant: 'chess960' },
   { ...base, id: 'ddd', status: 'aborted', moves: '' },
-  { ...base, id: 'eee', players: { white: { aiLevel: 3 }, black: base.players.black } },
+  {
+    ...base,
+    id: 'eee',
+    players: { white: { aiLevel: 3 }, black: base.players.black },
+    analysis: [{ eval: 18 }, { eval: 25 }, { eval: 90, best: 'g8f6' }, { mate: -4 }],
+  },
   { broken: true },
 ];
 
@@ -65,6 +70,13 @@ describe('fetchLichessGames', () => {
     });
     expect(games[1]).toMatchObject({ winner: 'draw', timeClass: 'bullet' });
     expect(games[2]!.white.username).toBe('Stockfish (уровень 3)');
+    expect(games[2]!.evals).toEqual([
+      { cp: 18 },
+      { cp: 25 },
+      { cp: 90, best: 'g8f6' },
+      { mate: -4 },
+    ]);
+    expect(games[0]).not.toHaveProperty('evals');
   });
 
   it('передаёт параметры выгрузки', () => {

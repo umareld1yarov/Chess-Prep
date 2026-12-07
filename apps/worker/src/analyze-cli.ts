@@ -3,16 +3,9 @@
  *   pnpm --filter @chess-prep/worker analyze lichess:<ник> chesscom:<ник>
  * Очередь задач (pg-boss / Supabase Queues) подключим на следующем шаге.
  */
-import { analyzeRepertoire, type Platform, type PlayerAccount } from '@chess-prep/engine';
+import { analyzeRepertoire } from '@chess-prep/engine';
 import { fetchPlayerGames } from '@chess-prep/game-sources';
-
-function parseAccount(arg: string): PlayerAccount {
-  const [platform, username] = arg.split(':');
-  if ((platform !== 'lichess' && platform !== 'chesscom') || !username) {
-    throw new Error(`Ожидается lichess:<ник> или chesscom:<ник>, получено «${arg}»`);
-  }
-  return { platform: platform satisfies Platform, username };
-}
+import { parseAccount } from './cli-args';
 
 async function main() {
   const accounts = process.argv.slice(2).map(parseAccount);

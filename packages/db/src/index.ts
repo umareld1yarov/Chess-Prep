@@ -5,5 +5,13 @@
 export { createAdminClient, type Db } from './client';
 export type { Database } from './database.types';
 export { getMyAccounts, saveMyAccounts } from './accounts';
+export { getTrainingCard, getTrainingCards, saveTrainingCard } from './training';
 export { loadCachedGames, type CachedGames, type LoadCachedOptions } from './game-cache/load';
 export { CACHE_FRESH_MS } from './game-cache/fetch-plan';
+export {
+  readPositionEvals,
+  readUnanalyzedGames,
+  saveGameEvals,
+  savePositionEvals,
+  type StoredEval,
+} from './evals/store';

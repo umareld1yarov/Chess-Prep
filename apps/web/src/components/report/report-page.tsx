@@ -4,6 +4,7 @@ import Link from 'next/link';
 import { getSavedAccounts } from '@/lib/auth';
 import { accountsToQuery, loadReport, parseQuery } from '@/lib/load-report';
 import { PERSPECTIVE_TEXT, type Perspective } from '@/lib/perspective';
+import { MistakesCard } from './mistakes-card';
 import { ReportSummary } from './report-summary';
 import { ReportView } from './report-view';
 import { SearchForm } from './search-form';
@@ -18,7 +19,7 @@ async function Report({
   accounts: PlayerAccount[];
   perspective: Perspective;
 }) {
-  const { report, tilt, errors } = await loadReport(accounts, perspective);
+  const { report, tilt, mistakes, errors } = await loadReport(accounts, perspective);
   return (
     <div className="grid gap-6">
       <ReportSummary report={report} errors={errors} />
@@ -26,6 +27,11 @@ async function Report({
         <p className="text-sm text-muted">Партий не найдено — отчёт строить не из чего.</p>
       ) : (
         <>
+          <MistakesCard
+            report={mistakes}
+            perspective={perspective}
+            trainHref={`/train?${new URLSearchParams({ ...accountsToQuery(accounts) }).toString()}`}
+          />
           <TiltCard tilt={tilt} perspective={perspective} />
           <ReportView report={report} perspective={perspective} />
         </>

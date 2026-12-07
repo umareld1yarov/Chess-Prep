@@ -1,7 +1,9 @@
 import { z } from 'zod';
 import {
+  analyzeMistakes,
   analyzeRepertoire,
   analyzeTilt,
+  type MistakeReport,
   type PlayerAccount,
   type RepertoireReport,
   type TiltReport,
@@ -68,6 +70,7 @@ export function accountsToQuery(accounts: readonly PlayerAccount[]): ReportQuery
 export interface LoadedReport {
   report: RepertoireReport;
   tilt: TiltReport;
+  mistakes: MistakeReport;
   errors: AccountError[];
 }
 
@@ -83,6 +86,7 @@ export async function loadReport(
   return {
     report: analyzeRepertoire(games, accounts, { now, weaknessChoices }),
     tilt: analyzeTilt(games, accounts, now),
+    mistakes: analyzeMistakes(games, accounts, now),
     errors,
   };
 }

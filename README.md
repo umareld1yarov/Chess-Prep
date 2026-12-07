@@ -17,6 +17,20 @@ Supabase (проект «Chess Prep»): вход по ссылке на почт
 и общий кеш партий. Схема — в `packages/db/migrations`. Без `SUPABASE_SECRET_KEY` сайт работает,
 но без кеша (партии каждый раз качаются с площадок).
 
+Разбор партий Stockfish (ошибки, зевки, позиции для тренировки). Берёт из кеша партии без оценок,
+быстро оценивает все позиции, критические моменты пересчитывает глубже; оценки позиций кешируются
+по FEN для всех пользователей. Партии, уже разобранные на Lichess, приходят с готовыми оценками.
+
+```bash
+pnpm --filter @chess-prep/worker evaluate                         # вся очередь (по 20 партий)
+pnpm --filter @chess-prep/worker evaluate lichess:<ник> --limit 50 --threads 4
+pnpm --filter @chess-prep/worker evaluate --watch                 # фоновый режим
+```
+
+По умолчанию — WASM-сборка из npm-пакета `stockfish`; `STOCKFISH_PATH=<путь к stockfish>` —
+нативный движок (в несколько раз быстрее). Stockfish распространяется под GPL-3.0: работает
+только на сервере, в браузер не отдаётся.
+
 Проверка конвейера без веб-интерфейса:
 
 ```bash
@@ -37,8 +51,8 @@ pnpm check    # lint + typecheck + test + format:check
 | `packages/game-sources` | Lichess (NDJSON-стрим) и Chess.com (помесячные архивы) → `Game`, Zod на границе |
 | `packages/ai-provider`  | Интерфейс AI-провайдера (без реализаций)                                        |
 | `packages/db`           | Supabase: миграции, аккаунты пользователя, общий кеш партий                     |
-| `apps/web`              | Next.js: «Моя игра», «Я против соперника», «Соперник», вход по почте            |
-| `apps/worker`           | Пока CLI `analyze`; очередь задач подключим позже                               |
+| `apps/web`              | Next.js: «Моя игра», «Тренировка», «Я против соперника», «Соперник», вход       |
+| `apps/worker`           | Разбор партий Stockfish (`evaluate`) и CLI `analyze`                            |
 
 ## Данные
 

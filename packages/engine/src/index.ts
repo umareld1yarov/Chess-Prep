@@ -4,6 +4,7 @@ export type {
   GameOpening,
   GamePlayer,
   GameWinner,
+  MoveEval,
   Platform,
   PlayerAccount,
   TimeClass,
@@ -22,6 +23,24 @@ export {
   type WeaknessChoices,
 } from './weaknesses';
 export { analyzeTilt, TILT_MIN_GAMES, type TiltReport } from './tilt';
+export {
+  analyzeMistakes,
+  MISTAKES_MIN_GAMES,
+  type MistakeReport,
+  type MistakeSection,
+  type PhaseRate,
+} from './mistakes/report';
+export { findMistakes, type Mistake } from './mistakes/find-mistakes';
+export { winningChances, type MistakeKind } from './mistakes/judgement';
+export { GAME_PHASES, type GamePhase } from './mistakes/phase';
+export { trainingPositions, type TrainingPosition } from './training/positions';
+export {
+  buildSession,
+  LEARNED_INTERVAL_DAYS,
+  reviewCard,
+  type CardState,
+  type TrainingSession,
+} from './training/spaced-repetition';
 export { analyzeMatchup, type MatchupSection } from './matchup/matchup';
 export type { ExpectedLine, LineEnd, LinePly, Side } from './matchup/expected-line';
 export { MEETING_MIN_GAMES, type Meeting, type MeetingVerdict } from './matchup/meetings';

@@ -14,7 +14,7 @@ export function lichessGamesUrl(username: string, options: FetchGamesOptions): s
     moves: 'true',
     opening: 'true',
     clocks: 'false',
-    evals: 'false',
+    evals: 'true',
     pgnInJson: 'false',
     sort: 'dateDesc',
   });

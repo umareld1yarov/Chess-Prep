@@ -84,6 +84,63 @@ export type Database = {
         };
         Relationships: [];
       };
+      training_cards: {
+        Row: {
+          due_at: string;
+          interval_days: number;
+          lapses: number;
+          position_id: string;
+          reps: number;
+          reviewed_at: string;
+          user_id: string;
+        };
+        Insert: {
+          due_at: string;
+          interval_days?: number;
+          lapses?: number;
+          position_id: string;
+          reps?: number;
+          reviewed_at?: string;
+          user_id?: string;
+        };
+        Update: {
+          due_at?: string;
+          interval_days?: number;
+          lapses?: number;
+          position_id?: string;
+          reps?: number;
+          reviewed_at?: string;
+          user_id?: string;
+        };
+        Relationships: [];
+      };
+      position_evals: {
+        Row: {
+          best: string | null;
+          cp: number | null;
+          depth: number;
+          evaluated_at: string;
+          fen: string;
+          mate: number | null;
+        };
+        Insert: {
+          best?: string | null;
+          cp?: number | null;
+          depth: number;
+          evaluated_at?: string;
+          fen: string;
+          mate?: number | null;
+        };
+        Update: {
+          best?: string | null;
+          cp?: number | null;
+          depth?: number;
+          evaluated_at?: string;
+          fen?: string;
+          mate?: number | null;
+        };
+        Relationships: [];
+      };
     };
     Views: { [_ in never]: never };
     Functions: { [_ in never]: never };

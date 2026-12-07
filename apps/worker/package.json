@@ -3,14 +3,18 @@
   "version": "0.1.0",
   "private": true,
   "type": "module",
-  "description": "Фоновый воркер: скачивание и анализ партий. Пока — CLI для ручной проверки конвейера.",
+  "description": "Фоновый воркер: разбор партий Stockfish (evaluate) и CLI для проверки конвейера (analyze).",
   "scripts": {
     "analyze": "tsx src/analyze-cli.ts",
+    "evaluate": "tsx src/evaluate-cli.ts",
     "typecheck": "tsc -p ."
   },
   "dependencies": {
+    "@chess-prep/db": "workspace:*",
     "@chess-prep/engine": "workspace:*",
-    "@chess-prep/game-sources": "workspace:*"
+    "@chess-prep/game-sources": "workspace:*",
+    "chess.js": "^1.4.0",
+    "stockfish": "^19.0.1"
   },
   "devDependencies": {
     "@types/node": "^26.6.11",

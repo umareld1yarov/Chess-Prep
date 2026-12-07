@@ -1,4 +1,4 @@
-import type { Game, GamePlayer, TimeClass } from '@chess-prep/engine';
+import type { Game, GamePlayer, MoveEval, TimeClass } from '@chess-prep/engine';
 import type { LichessGame } from './schema';
 
 const SPEEDS: Record<string, TimeClass> = {
@@ -42,5 +42,13 @@ export function mapLichessGame(g: LichessGame): Game | null {
     winner: g.winner ?? 'draw',
     moves,
     ...(g.opening && { opening: { eco: g.opening.eco, name: g.opening.name } }),
+    ...(g.analysis && g.analysis.length > 0 && { evals: g.analysis.map(mapEval) }),
+  };
+}
+
+function mapEval(a: NonNullable<LichessGame['analysis']>[number]): MoveEval {
+  return {
+    ...(a.mate !== undefined ? { mate: a.mate } : { cp: a.eval ?? 0 }),
+    ...(a.best && { best: a.best }),
   };
 }

@@ -1,0 +1,81 @@
+import { Chess } from 'chess.js';
+import { winningChances, type Game, type MoveEval } from '@chess-prep/engine';
+
+/** Быстрый проход по всем позициям партии. */
+export const SHALLOW_DEPTH = 10;
+/** Глубокая перепроверка только критических моментов. */
+export const DEEP_DEPTH = 16;
+/** Ход критический, если по быстрой оценке шансы упали хотя бы на столько (порог неточности). */
+const CRITICAL_LOSS = 0.1;
+
+/** Оценки позиций по ключу `positionKey(fen)`: из кеша или от движка. */
+export type Evaluate = (fens: readonly string[], depth: number) => Promise<Map<string, MoveEval>>;
+
+/** Ключ позиции для кеша: расстановка, очередь хода, рокировки, взятие на проходе. */
+export function positionKey(fen: string): string {
+  return fen.split(' ').slice(0, 4).join(' ');
+}
+
+const START_FEN = new Chess().fen();
+
+function lossAt(ply: number, evals: readonly (MoveEval | undefined)[]): number {
+  const before = ply === 0 ? { cp: 20 } : evals[ply - 1];
+  const after = evals[ply];
+  if (!before || !after) return 0;
+  const delta = winningChances(before) - winningChances(after);
+  return Math.max(0, ply % 2 === 0 ? delta : -delta);
+}
+
+/** Позиции после каждого хода; после мата позиции нет — оценивать там нечего. */
+function replay(game: Game): string[] {
+  const chess = new Chess();
+  const fens: string[] = [];
+  for (const san of game.moves) {
+    try {
+      chess.move(san);
+    } catch {
+      break;
+    }
+    if (chess.isCheckmate()) break;
+    fens.push(chess.fen());
+  }
+  return fens;
+}
+
+/**
+ * Оценки Stockfish для партии в формате `Game.evals`: всё на малой глубине,
+ * затем ходы с заметной потерей — заново на большой. Лучший ход сохраняется
+ * только у неудачных ходов (как у Lichess), чтобы не раздувать партию.
+ */
+export async function analyzeGame(game: Game, evaluate: Evaluate): Promise<MoveEval[]> {
+  const fens = replay(game);
+  if (fens.length === 0) return [];
+  const shallow = await evaluate([START_FEN, ...fens], SHALLOW_DEPTH);
+  const at = (map: Map<string, MoveEval>, fen: string | undefined) =>
+    fen === undefined ? undefined : map.get(positionKey(fen));
+  const quick = fens.map((fen) => at(shallow, fen));
+
+  const critical = new Set<string>();
+  quick.forEach((_, ply) => {
+    if (lossAt(ply, quick) < CRITICAL_LOSS) return;
+    critical.add(ply === 0 ? START_FEN : (fens[ply - 1] ?? START_FEN));
+    const after = fens[ply];
+    if (after) critical.add(after);
+  });
+  const deep = await evaluate([...critical], DEEP_DEPTH);
+  const best = (fen: string | undefined) => at(deep, fen) ?? at(shallow, fen);
+
+  const final = fens.map((fen) => best(fen));
+  const result: MoveEval[] = [];
+  for (let ply = 0; ply < fens.length; ply++) {
+    const e = final[ply];
+    if (!e) break;
+    const score: MoveEval = e.mate !== undefined ? { mate: e.mate } : { cp: e.cp ?? 0 };
+    if (lossAt(ply, final) >= CRITICAL_LOSS) {
+      const bestMove = best(ply === 0 ? START_FEN : fens[ply - 1])?.best;
+      if (bestMove) score.best = bestMove;
+    }
+    result.push(score);
+  }
+  return result;
+}

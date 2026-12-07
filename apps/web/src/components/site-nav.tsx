@@ -7,6 +7,7 @@ import { PERSPECTIVE_TEXT } from '@/lib/perspective';
 
 const LINKS = [
   PERSPECTIVE_TEXT.self,
+  { path: '/train', navLabel: 'Тренировка' },
   { path: '/vs', navLabel: 'Я против соперника' },
   PERSPECTIVE_TEXT.opponent,
 ];

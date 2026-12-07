@@ -17,4 +17,13 @@ export const cachedGameSchema = z.object({
   winner: z.enum(['white', 'black', 'draw']),
   moves: z.array(z.string()),
   opening: z.object({ eco: z.string().optional(), name: z.string().optional() }).optional(),
+  evals: z
+    .array(
+      z.object({
+        cp: z.number().optional(),
+        mate: z.number().optional(),
+        best: z.string().optional(),
+      }),
+    )
+    .optional(),
 }) satisfies z.ZodType<Game>;

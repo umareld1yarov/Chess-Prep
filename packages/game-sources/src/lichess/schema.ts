@@ -6,6 +6,12 @@ const playerSchema = z.object({
   aiLevel: z.number().optional(),
 });
 
+const analysisEntry = z.object({
+  eval: z.number().optional(),
+  mate: z.number().optional(),
+  best: z.string().optional(),
+});
+
 /** Партия из выгрузки `GET /api/games/user/{username}` (NDJSON, opening=true, moves=true). */
 export const lichessGameSchema = z.object({
   id: z.string(),
@@ -20,6 +26,8 @@ export const lichessGameSchema = z.object({
   moves: z.string().default(''),
   clock: z.object({ initial: z.number(), increment: z.number() }).optional(),
   daysPerTurn: z.number().optional(),
+  /** Есть, только если партию разобрали на Lichess (evals=true). analysis[i] — после хода i. */
+  analysis: z.array(analysisEntry).optional(),
 });
 
 export type LichessGame = z.infer<typeof lichessGameSchema>;
