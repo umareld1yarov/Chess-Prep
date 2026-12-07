@@ -1,5 +1,9 @@
 /**
- * Доступ к Supabase (PostgreSQL, Auth). Подключается на следующем шаге:
- * кеш партий, кеш оценок позиций по FEN, отчёты и очередь задач.
+ * Доступ к Supabase (PostgreSQL, Auth): аккаунты пользователей и общий кеш партий.
+ * Миграции схемы — в packages/db/migrations.
  */
-export {};
+export { createAdminClient, type Db } from './client';
+export type { Database } from './database.types';
+export { getMyAccounts, saveMyAccounts } from './accounts';
+export { loadCachedGames, type CachedGames, type LoadCachedOptions } from './game-cache/load';
+export { CACHE_FRESH_MS } from './game-cache/fetch-plan';

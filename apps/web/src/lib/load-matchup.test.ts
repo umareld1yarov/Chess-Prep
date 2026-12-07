@@ -25,6 +25,20 @@ describe('parseMatchupQuery', () => {
     });
   });
 
+  it('берёт сохранённые аккаунты, если свои ники не введены', () => {
+    const saved = [{ platform: 'chesscom' as const, username: 'hero_cc' }];
+    expect(parseMatchupQuery({ lichess: 'rival' }, saved)).toMatchObject({
+      kind: 'ok',
+      me: saved,
+      query: { me: { chesscom: 'hero_cc' } },
+    });
+    // Пустая страница: ошибки нет, свои ники уже в форме.
+    expect(parseMatchupQuery({}, saved)).toEqual({
+      kind: 'empty',
+      query: { me: { chesscom: 'hero_cc' } },
+    });
+  });
+
   it('говорит, чей ник неверный', () => {
     expect(parseMatchupQuery({ me_lichess: 'a b', lichess: 'rival' })).toMatchObject({
       kind: 'invalid',

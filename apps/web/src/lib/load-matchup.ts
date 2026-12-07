@@ -8,7 +8,14 @@ import {
   type TiltReport,
 } from '@chess-prep/engine';
 import type { AccountError } from '@chess-prep/game-sources';
-import { loadGames, parseQuery, type QueryParams, type ReportQuery } from './load-report';
+import { loadGames } from './games';
+import {
+  accountsToQuery,
+  parseQuery,
+  type ParsedQuery,
+  type QueryParams,
+  type ReportQuery,
+} from './load-report';
 
 /** Поля формы «вы» идут с этим префиксом, поля соперника — без него. */
 export const ME_PREFIX = 'me_';
@@ -19,19 +26,32 @@ export interface MatchupQuery {
 }
 
 export type ParsedMatchupQuery =
-  | { kind: 'empty' }
+  | { kind: 'empty'; query?: MatchupQuery }
   | { kind: 'invalid'; message: string; query: MatchupQuery }
   | { kind: 'ok'; me: PlayerAccount[]; opponent: PlayerAccount[]; query: MatchupQuery };
 
-/** Разбирает ?me_lichess=…&me_chesscom=…&lichess=…&chesscom=…. Нужны оба игрока. */
-export function parseMatchupQuery(params: QueryParams): ParsedMatchupQuery {
-  const me = parseQuery(params, ME_PREFIX);
+/**
+ * Разбирает ?me_lichess=…&me_chesscom=…&lichess=…&chesscom=…. Нужны оба игрока.
+ * Свои ники можно не вводить: тогда берутся сохранённые аккаунты (`savedMe`).
+ */
+export function parseMatchupQuery(
+  params: QueryParams,
+  savedMe: readonly PlayerAccount[] = [],
+): ParsedMatchupQuery {
+  const typed = parseQuery(params, ME_PREFIX);
+  const me: ParsedQuery =
+    typed.kind === 'empty' && savedMe.length > 0
+      ? { kind: 'ok', accounts: [...savedMe], query: accountsToQuery(savedMe) }
+      : typed;
   const opponent = parseQuery(params, '');
   const query: MatchupQuery = {
     ...(me.kind !== 'empty' && { me: me.query }),
     ...(opponent.kind !== 'empty' && { opponent: opponent.query }),
   };
-  if (me.kind === 'empty' && opponent.kind === 'empty') return { kind: 'empty' };
+  // Ничего не введено: форма пустая, но свои сохранённые ники уже подставлены.
+  if (typed.kind === 'empty' && opponent.kind === 'empty') {
+    return me.kind === 'ok' ? { kind: 'empty', query } : { kind: 'empty' };
+  }
   if (me.kind === 'invalid') return { kind: 'invalid', message: `Вы: ${me.message}`, query };
   if (opponent.kind === 'invalid') {
     return { kind: 'invalid', message: `Соперник: ${opponent.message}`, query };

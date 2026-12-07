@@ -1,6 +1,7 @@
 import type { Metadata, Viewport } from 'next';
 import type { ReactNode } from 'react';
 import { SiteNav } from '@/components/site-nav';
+import { getCurrentUser } from '@/lib/auth';
 import './globals.css';
 
 export const metadata: Metadata = {
@@ -10,11 +11,12 @@ export const metadata: Metadata = {
 
 export const viewport: Viewport = { themeColor: '#faf8f5' };
 
-export default function RootLayout({ children }: { children: ReactNode }) {
+export default async function RootLayout({ children }: { children: ReactNode }) {
+  const user = await getCurrentUser();
   return (
     <html lang="ru">
       <body className="min-h-dvh font-sans antialiased">
-        <SiteNav />
+        <SiteNav signedIn={user !== null} />
         {children}
       </body>
     </html>

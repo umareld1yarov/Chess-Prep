@@ -9,5 +9,10 @@
   },
   "scripts": {
     "typecheck": "tsc -p ."
+  },
+  "dependencies": {
+    "@chess-prep/engine": "workspace:*",
+    "@supabase/supabase-js": "^2.120.0",
+    "zod": "^4.6.7"
   }
 }

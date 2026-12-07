@@ -6,11 +6,9 @@ import {
   type RepertoireReport,
   type TiltReport,
 } from '@chess-prep/engine';
-import { fetchPlayerGames, type AccountError } from '@chess-prep/game-sources';
+import type { AccountError } from '@chess-prep/game-sources';
+import { loadGames } from './games';
 import type { Perspective } from './perspective';
-
-/** Сколько последних партий берём с каждой платформы. */
-export const GAMES_PER_PLATFORM = 100;
 
 const username = z
   .string()
@@ -59,20 +57,18 @@ export function parseQuery(params: QueryParams, prefix = ''): ParsedQuery {
   return { kind: 'ok', accounts, query };
 }
 
+/** Аккаунты → поля формы (для сохранённых аккаунтов пользователя). */
+export function accountsToQuery(accounts: readonly PlayerAccount[]): ReportQuery {
+  const find = (p: PlayerAccount['platform']) => accounts.find((a) => a.platform === p)?.username;
+  const lichess = find('lichess');
+  const chesscom = find('chesscom');
+  return { ...(lichess && { lichess }), ...(chesscom && { chesscom }) };
+}
+
 export interface LoadedReport {
   report: RepertoireReport;
   tilt: TiltReport;
   errors: AccountError[];
-}
-
-/** Последние партии всех аккаунтов игрока. */
-export function loadGames(accounts: PlayerAccount[], signal: AbortSignal) {
-  const userAgent = process.env.CHESSCOM_USER_AGENT;
-  return fetchPlayerGames(accounts, {
-    max: GAMES_PER_PLATFORM,
-    signal,
-    ...(userAgent && { userAgent }),
-  });
 }
 
 /** Скачивает партии игрока и строит отчёт: про соперника или про свою игру. */

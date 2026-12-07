@@ -1,6 +1,8 @@
 import { Suspense } from 'react';
 import type { PlayerAccount } from '@chess-prep/engine';
-import { loadReport, parseQuery } from '@/lib/load-report';
+import Link from 'next/link';
+import { getSavedAccounts } from '@/lib/auth';
+import { accountsToQuery, loadReport, parseQuery } from '@/lib/load-report';
 import { PERSPECTIVE_TEXT, type Perspective } from '@/lib/perspective';
 import { ReportSummary } from './report-summary';
 import { ReportView } from './report-view';
@@ -51,7 +53,12 @@ export async function ReportPage({
   searchParams: SearchParams;
 }) {
   const text = PERSPECTIVE_TEXT[perspective];
-  const parsed = parseQuery(await searchParams);
+  let parsed = parseQuery(await searchParams);
+  // «Моя игра» без ников в адресе — берём сохранённые аккаунты вошедшего пользователя.
+  if (perspective === 'self' && parsed.kind === 'empty') {
+    const saved = await getSavedAccounts();
+    if (saved.length > 0) parsed = { kind: 'ok', accounts: saved, query: accountsToQuery(saved) };
+  }
   const query = parsed.kind === 'empty' ? undefined : parsed.query;
 
   return (
@@ -59,6 +66,14 @@ export async function ReportPage({
       <header className="grid gap-2">
         <h1 className="text-3xl font-semibold tracking-tight">{text.title}</h1>
         <p className="max-w-2xl text-muted">{text.intro}</p>
+        {perspective === 'self' && parsed.kind === 'empty' && (
+          <p className="text-sm text-muted">
+            <Link href="/account" className="text-ink underline underline-offset-2">
+              Сохраните свои ники
+            </Link>{' '}
+            — и этот отчёт будет открываться сразу.
+          </p>
+        )}
       </header>
 
       <SearchForm query={query} perspective={perspective} />

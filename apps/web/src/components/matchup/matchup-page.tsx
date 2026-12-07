@@ -1,5 +1,6 @@
 import { Suspense } from 'react';
 import type { PlayerAccount, RepertoireReport } from '@chess-prep/engine';
+import { getSavedAccounts } from '@/lib/auth';
 import { gamesLabel } from '@/lib/format';
 import { loadMatchup, parseMatchupQuery } from '@/lib/load-matchup';
 import type { QueryParams } from '@/lib/load-report';
@@ -66,8 +67,8 @@ function MatchupSkeleton() {
 }
 
 export async function MatchupPage({ searchParams }: { searchParams: Promise<QueryParams> }) {
-  const parsed = parseMatchupQuery(await searchParams);
-  const query = parsed.kind === 'empty' ? undefined : parsed.query;
+  const parsed = parseMatchupQuery(await searchParams, await getSavedAccounts());
+  const query = parsed.query;
 
   return (
     <main className="mx-auto grid max-w-5xl gap-8 px-4 py-10 sm:px-6">
