@@ -1,5 +1,5 @@
 import { Suspense } from 'react';
-import type { PlayerAccount } from '@chess-prep/engine';
+import { buildWeeklyPlan, type PlayerAccount } from '@chess-prep/engine';
 import Link from 'next/link';
 import { getSavedAccounts } from '@/lib/auth';
 import { accountsToQuery, loadReport, parseQuery } from '@/lib/load-report';
@@ -9,6 +9,7 @@ import { ReportSummary } from './report-summary';
 import { ReportView } from './report-view';
 import { SearchForm } from './search-form';
 import { TiltCard } from './tilt-card';
+import { WeeklyPlanCard } from './weekly-plan-card';
 
 export type SearchParams = Promise<Record<string, string | string[] | undefined>>;
 
@@ -20,6 +21,7 @@ async function Report({
   perspective: Perspective;
 }) {
   const { report, tilt, mistakes, errors } = await loadReport(accounts, perspective);
+  const trainHref = `/train?${new URLSearchParams({ ...accountsToQuery(accounts) }).toString()}`;
   return (
     <div className="grid gap-6">
       <ReportSummary report={report} errors={errors} />
@@ -27,11 +29,14 @@ async function Report({
         <p className="text-sm text-muted">Партий не найдено — отчёт строить не из чего.</p>
       ) : (
         <>
-          <MistakesCard
-            report={mistakes}
-            perspective={perspective}
-            trainHref={`/train?${new URLSearchParams({ ...accountsToQuery(accounts) }).toString()}`}
-          />
+          {perspective === 'self' && (
+            <WeeklyPlanCard
+              plan={buildWeeklyPlan(mistakes, report, tilt)}
+              trainHref={trainHref}
+              now={Date.now()}
+            />
+          )}
+          <MistakesCard report={mistakes} perspective={perspective} trainHref={trainHref} />
           <TiltCard tilt={tilt} perspective={perspective} />
           <ReportView report={report} perspective={perspective} />
         </>

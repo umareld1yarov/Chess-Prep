@@ -47,6 +47,13 @@ export {
   type CardState,
   type TrainingSession,
 } from './training/spaced-repetition';
+export {
+  buildWeeklyPlan,
+  BLUNDERS_TASK_MIN,
+  MAX_PLAN_TASKS,
+  type PlanTask,
+  type WeeklyPlan,
+} from './weekly-plan/plan';
 export { analyzeMatchup, type MatchupSection } from './matchup/matchup';
 export type { ExpectedLine, LineEnd, LinePly, Side } from './matchup/expected-line';
 export { MEETING_MIN_GAMES, type Meeting, type MeetingVerdict } from './matchup/meetings';

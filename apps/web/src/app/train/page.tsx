@@ -7,6 +7,7 @@ import { getSavedAccounts } from '@/lib/auth';
 import { ofGamesLabel } from '@/lib/format';
 import { parseQuery } from '@/lib/load-report';
 import { loadTraining } from '@/lib/load-training';
+import { FOCUS_LABEL, parseFocus, type TrainingFocus } from '@/lib/training-focus';
 import type { SearchParams } from '@/components/report/report-page';
 
 export const maxDuration = 60;
@@ -15,8 +16,19 @@ export const metadata: Metadata = { title: 'Тренировка — Chess Prep'
 
 const LINK = 'text-ink underline underline-offset-2';
 
-async function Training({ accounts }: { accounts: PlayerAccount[] }) {
-  const { session, totalGames, analyzedGames, signedIn, errors } = await loadTraining(accounts);
+async function Training({
+  accounts,
+  focus,
+  allHref,
+}: {
+  accounts: PlayerAccount[];
+  focus?: TrainingFocus;
+  allHref: string;
+}) {
+  const { session, totalGames, analyzedGames, signedIn, errors } = await loadTraining(
+    accounts,
+    focus,
+  );
   const stats = (
     <p className="text-sm text-muted">
       Позиций из ваших ошибок: {session.total}, выучено {session.learned}. Взяты из{' '}
@@ -30,6 +42,14 @@ async function Training({ accounts }: { accounts: PlayerAccount[] }) {
           {e.message}
         </p>
       ))}
+      {focus && (
+        <p className="text-sm">
+          Фокус недели: <b>{FOCUS_LABEL[focus]}</b> — только такие позиции.{' '}
+          <Link href={allHref} className={LINK}>
+            Все позиции
+          </Link>
+        </p>
+      )}
       {stats}
       {session.items.length > 0 ? (
         <TrainingSessionView
@@ -57,7 +77,15 @@ async function Training({ accounts }: { accounts: PlayerAccount[] }) {
 }
 
 export default async function TrainPage({ searchParams }: { searchParams: SearchParams }) {
-  let parsed = parseQuery(await searchParams);
+  const params = await searchParams;
+  const focus = parseFocus(params.focus);
+  const allParams = new URLSearchParams();
+  for (const key of ['lichess', 'chesscom']) {
+    const value = params[key];
+    if (typeof value === 'string') allParams.set(key, value);
+  }
+  const allHref = `/train?${allParams.toString()}`;
+  let parsed = parseQuery(params);
   if (parsed.kind === 'empty') {
     const saved = await getSavedAccounts();
     if (saved.length > 0) parsed = { kind: 'ok', accounts: saved, query: {} };
@@ -86,10 +114,10 @@ export default async function TrainPage({ searchParams }: { searchParams: Search
       )}
       {parsed.kind === 'ok' && (
         <Suspense
-          key={JSON.stringify(parsed.accounts)}
+          key={JSON.stringify([parsed.accounts, focus])}
           fallback={<p className="text-sm text-muted">Собираем позиции из ваших ошибок…</p>}
         >
-          <Training accounts={parsed.accounts} />
+          <Training accounts={parsed.accounts} focus={focus} allHref={allHref} />
         </Suspense>
       )}
     </main>

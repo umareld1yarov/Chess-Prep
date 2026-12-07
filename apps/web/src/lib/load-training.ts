@@ -9,6 +9,7 @@ import { getTrainingCards } from '@chess-prep/db';
 import type { AccountError } from '@chess-prep/game-sources';
 import { loadGames } from './games';
 import { createUserClient } from './supabase/server';
+import { matchesFocus, type TrainingFocus } from './training-focus';
 
 export interface LoadedTraining {
   session: TrainingSession;
@@ -33,12 +34,15 @@ async function loadCards(): Promise<{ cards: Map<string, CardState>; signedIn: b
 }
 
 /** Сессия тренировки: позиции из своих ошибок, что пора повторить, и новые. */
-export async function loadTraining(accounts: PlayerAccount[]): Promise<LoadedTraining> {
+export async function loadTraining(
+  accounts: PlayerAccount[],
+  focus?: TrainingFocus,
+): Promise<LoadedTraining> {
   const [{ games, errors }, { cards, signedIn }] = await Promise.all([
     loadGames(accounts, AbortSignal.timeout(50_000)),
     loadCards(),
   ]);
-  const positions = trainingPositions(games, accounts);
+  const positions = trainingPositions(games, accounts).filter((p) => matchesFocus(p, focus));
   return {
     session: buildSession(positions, cards, Date.now()),
     totalGames: games.length,
