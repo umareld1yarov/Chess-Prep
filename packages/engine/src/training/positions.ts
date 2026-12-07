@@ -50,7 +50,6 @@ export function legalLine(fen: string, bestSan: string, line: readonly string[] 
   return legal.length > 0 ? legal : [bestSan];
 }
 
-
 /** Первые четыре поля FEN: одна и та же позиция из разных партий — одно упражнение. */
 const positionKey = (fen: string) => fen.split(' ').slice(0, 4).join(' ');
 

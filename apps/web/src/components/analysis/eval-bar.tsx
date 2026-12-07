@@ -11,7 +11,7 @@ export function EvalBar({ line, orientation }: { line?: EngineLine; orientation:
 
   return (
     <div
-      className="relative w-5 shrink-0 overflow-hidden rounded-sm bg-stone-700"
+      className="relative w-5 shrink-0 overflow-hidden rounded-sm bg-stone-700 ring-1 ring-stone-300"
       title="Оценка Stockfish"
       aria-label={`Оценка ${label}`}
     >

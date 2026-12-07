@@ -35,6 +35,12 @@ export { winningChances, type MistakeKind } from './mistakes/judgement';
 export { GAME_PHASES, type GamePhase } from './mistakes/phase';
 export { trainingPositions, type TrainingPosition } from './training/positions';
 export {
+  ANSWER_TOLERANCE,
+  judgeAnswer,
+  type AnswerEval,
+  type AnswerVerdict,
+} from './training/answer';
+export {
   buildSession,
   LEARNED_INTERVAL_DAYS,
   reviewCard,

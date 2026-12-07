@@ -1,19 +1,26 @@
-import type { TrainingPosition } from '@chess-prep/engine';
+import type { AnswerEval, TrainingPosition } from '@chess-prep/engine';
 import { KIND_LABEL, PHASE_LABEL } from '@/components/report/mistake-row';
+import type { CheckedAnswer } from '@/lib/analysis/check-answer';
+import { formatScore } from '@/lib/analysis/uci-info';
 import { formatDate, TIME_CLASS_LABEL } from '@/lib/format';
 import type { PuzzleStatus } from './puzzle';
 
 const SIDE = { white: 'белыми', black: 'чёрными' } as const;
+
+const score = (e: AnswerEval) => (e.checkmate ? 'мат' : formatScore(e));
+const Mono = ({ children }: { children: string }) => <span className="font-mono">{children}</span>;
 
 /** Условие задачи и разбор после ответа. */
 export function PuzzleFeedback({
   position: p,
   status,
   tried,
+  checked,
 }: {
   position: TrainingPosition;
   status: PuzzleStatus;
   tried: string | null;
+  checked: CheckedAnswer | null;
 }) {
   const source = (
     <a
@@ -25,6 +32,13 @@ export function PuzzleFeedback({
       партии {formatDate(p.playedAt)}
     </a>
   );
+  const inGame = (
+    <>
+      В {source} вы сыграли <Mono>{p.playedSan}</Mono>.
+    </>
+  );
+  const alternative = status === 'correct' && tried !== null && tried !== p.bestSan;
+
   return (
     <div className="grid gap-2 text-sm">
       <p className="text-muted">
@@ -36,11 +50,26 @@ export function PuzzleFeedback({
           В этой позиции вы допустили {KIND_LABEL[p.kind]}. Найдите лучший ход.
         </p>
       )}
-      {status === 'correct' && (
-        <p className="text-base font-medium text-win">
-          Верно: <span className="font-mono">{p.bestSan}</span>. В {source} вы сыграли{' '}
-          <span className="font-mono">{p.playedSan}</span>.
+      {status === 'checking' && (
+        <p className="text-base font-medium">
+          Проверяю ход <Mono>{tried ?? ''}</Mono>…
         </p>
+      )}
+      {status === 'correct' && !alternative && (
+        <p className="text-base font-medium text-win">
+          Лучший ход: <Mono>{p.bestSan}</Mono>. {inGame}
+        </p>
+      )}
+      {alternative && (
+        <>
+          <p className="text-base font-medium text-win">
+            Тоже сильный ход: <Mono>{tried}</Mono> — засчитано.
+          </p>
+          <p>
+            {checked?.verdict.slowerMate ? 'Мат есть, но быстрее ставит ' : 'Движок предпочитает '}
+            <Mono>{p.bestSan}</Mono> (зелёная стрелка). {inGame}
+          </p>
+        </>
       )}
       {status === 'wrong' && (
         <>
@@ -51,13 +80,21 @@ export function PuzzleFeedback({
             {tried === p.playedSan
               ? 'Это тот же ход, что в партии, — он и был ошибкой.'
               : tried
-                ? `Ваш ход ${tried} — не тот, что предлагает движок.`
+                ? `Ваш ход ${tried} заметно слабее.`
                 : 'Позиция вернётся на повторение позже.'}{' '}
-            В {source} было <span className="font-mono">{p.playedSan}</span>.
+            {checked && (
+              <>
+                Оценка после него <Mono>{score(checked.tried)}</Mono>, после лучшего —{' '}
+                <Mono>{score(checked.best)}</Mono>.{' '}
+              </>
+            )}
+            {inGame}
           </p>
         </>
       )}
-      <p className="text-xs text-muted">Засчитывается лучший ход по оценке Stockfish.</p>
+      <p className="text-xs text-muted">
+        Засчитывается лучший ход Stockfish и любой почти равный ему.
+      </p>
     </div>
   );
 }

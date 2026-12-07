@@ -9,9 +9,14 @@ const MAX_DEPTH = 20;
 
 interface Search {
   fen: string;
+  depth: number;
   onUpdate: (lines: EngineLine[]) => void;
+  /** Конец поиска: линии, если он дошёл до глубины, или null, если его прервали. */
+  onDone?: (lines: EngineLine[] | null) => void;
   lines: Map<number, EngineLine>;
 }
+
+const sorted = (s: Search) => [...s.lines.values()].sort((a, b) => a.multipv - b.multipv);
 
 /**
  * Один Web Worker со Stockfish на всю страницу. Новая позиция прерывает старый анализ:
@@ -35,23 +40,43 @@ class BrowserEngine {
 
   /** Анализ позиции; линии приходят по мере углубления. Возвращает отмену. */
   analyze(fen: string, onUpdate: (lines: EngineLine[]) => void): () => void {
-    const search: Search = { fen, onUpdate, lines: new Map() };
+    const search = this.request({ fen, depth: MAX_DEPTH, onUpdate, lines: new Map() });
+    return () => this.cancel(search);
+  }
+
+  /** Разовая оценка до глубины `depth`: лучшая линия или null, если поиск прервали. */
+  evaluate(fen: string, depth: number): Promise<EngineLine | null> {
+    return new Promise((resolve) => {
+      this.request({
+        fen,
+        depth,
+        onUpdate: () => undefined,
+        onDone: (lines) => resolve(lines?.[0] ?? null),
+        lines: new Map(),
+      });
+    });
+  }
+
+  private request(search: Search): Search {
     if (this.current) {
+      this.pending?.onDone?.(null);
       this.pending = search;
       this.stop();
     } else {
       this.start(search);
     }
-    return () => {
-      if (this.pending === search) this.pending = null;
-      if (this.current === search) this.stop();
-    };
+    return search;
+  }
+
+  private cancel(search: Search): void {
+    if (this.pending === search) this.pending = null;
+    if (this.current === search) this.stop();
   }
 
   private start(search: Search): void {
     this.current = search;
     this.send(`position fen ${search.fen}`);
-    this.send(`go depth ${MAX_DEPTH}`);
+    this.send(`go depth ${search.depth}`);
   }
 
   private stop(): void {
@@ -74,6 +99,8 @@ class BrowserEngine {
       return;
     }
     if (line.startsWith('bestmove')) {
+      const done = this.current;
+      done?.onDone?.(this.stopping ? null : sorted(done));
       this.current = null;
       this.stopping = false;
       const next = this.pending;
@@ -86,7 +113,7 @@ class BrowserEngine {
     const info = parseInfo(line, search.fen);
     if (!info) return;
     search.lines.set(info.multipv, info);
-    search.onUpdate([...search.lines.values()].sort((a, b) => a.multipv - b.multipv));
+    search.onUpdate(sorted(search));
   }
 }
 

@@ -1,17 +1,19 @@
 'use client';
 
-import { useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { Chess } from 'chess.js';
 import { Chessboard, type PieceDropHandlerArgs } from 'react-chessboard';
 import type { TrainingPosition } from '@chess-prep/engine';
 import { AnalysisBoard } from '@/components/analysis/analysis-board';
 import { Button } from '@/components/ui/button';
+import { checkAlternative, type CheckedAnswer } from '@/lib/analysis/check-answer';
 import { PuzzleFeedback } from './puzzle-feedback';
 
-export type PuzzleStatus = 'solving' | 'correct' | 'wrong';
+export type PuzzleStatus = 'solving' | 'checking' | 'correct' | 'wrong';
 
 const GREEN = 'rgba(22, 163, 74, 0.8)';
 const RED = 'rgba(220, 38, 38, 0.7)';
+const AMBER = 'rgba(217, 119, 6, 0.75)';
 
 const arrow = (uci: string, color: string) => ({
   startSquare: uci.slice(0, 2),
@@ -20,8 +22,8 @@ const arrow = (uci: string, color: string) => ({
 });
 
 /**
- * Одна позиция: игрок ищет лучший ход. Засчитывается ход, который предложил движок.
- * После ответа доска становится доской анализа: линия движка и свободные ходы.
+ * Одна позиция: игрок ищет лучший ход. Засчитывается ход движка и любой другой,
+ * который по проверке Stockfish почти не хуже. После ответа — доска анализа.
  */
 export function Puzzle({
   position,
@@ -31,7 +33,16 @@ export function Puzzle({
   onAnswer: (correct: boolean) => void;
 }) {
   const [status, setStatus] = useState<PuzzleStatus>('solving');
-  const [tried, setTried] = useState<{ san: string; uci: string } | null>(null);
+  const [tried, setTried] = useState<{ san: string; uci: string; fen: string } | null>(null);
+  const [checked, setChecked] = useState<CheckedAnswer | null>(null);
+  // Проверка идёт асинхронно: если позицию уже сменили, её результат не нужен.
+  const mounted = useRef(true);
+  useEffect(() => {
+    mounted.current = true;
+    return () => {
+      mounted.current = false;
+    };
+  }, []);
 
   const finish = (correct: boolean) => {
     setStatus(correct ? 'correct' : 'wrong');
@@ -47,30 +58,46 @@ export function Puzzle({
     } catch {
       return false; // Невозможный ход — фигура вернётся на место, попытка не тратится.
     }
-    setTried({ san: move.san, uci: move.lan });
-    finish(move.lan === position.bestUci);
-    return move.lan === position.bestUci;
+    setTried({ san: move.san, uci: move.lan, fen: chess.fen() });
+    if (move.lan === position.bestUci) {
+      finish(true);
+    } else if (move.san === position.playedSan) {
+      finish(false); // Ход из партии и был ошибкой — проверять нечего.
+    } else {
+      setStatus('checking');
+      void checkAlternative(position.fen, position.bestUci, move.lan, position.color).then(
+        (result) => {
+          if (!mounted.current) return;
+          setChecked(result);
+          finish(result?.verdict.kind === 'good');
+        },
+      );
+    }
+    return true;
   };
 
   // id идёт в CSS-селекторы доски: только буквы, цифры и дефис.
   const boardId = `board-${position.id.replace(/[^A-Za-z0-9-]/g, '-')}`;
   const feedback = (
-    <PuzzleFeedback position={position} status={status} tried={tried?.san ?? null} />
+    <PuzzleFeedback
+      position={position}
+      status={status}
+      tried={tried?.san ?? null}
+      checked={checked}
+    />
   );
 
-  if (status !== 'solving') {
-    // Верно — на доске уже лучший ход; ошибка — стартовая позиция со стрелками.
+  if (status === 'correct' || status === 'wrong') {
+    const exact = tried?.uci === position.bestUci;
+    // Ход движка — он уже на доске; иначе стартовая позиция: зелёная — лучший ход, рядом ваш.
+    const triedArrow = tried && !exact ? [arrow(tried.uci, status === 'wrong' ? RED : AMBER)] : [];
     return (
       <AnalysisBoard
         id={boardId}
         startFen={position.fen}
-        initial={{ moves: [...position.line], cursor: status === 'correct' ? 1 : 0 }}
+        initial={{ moves: [...position.line], cursor: exact ? 1 : 0 }}
         orientation={position.color}
-        hintArrows={
-          status === 'wrong'
-            ? [arrow(position.bestUci, GREEN), ...(tried ? [arrow(tried.uci, RED)] : [])]
-            : []
-        }
+        hintArrows={exact ? [] : [arrow(position.bestUci, GREEN), ...triedArrow]}
       >
         {feedback}
       </AnalysisBoard>
@@ -86,22 +113,25 @@ export function Puzzle({
           <Chessboard
             options={{
               id: boardId,
-              position: position.fen,
+              position: status === 'checking' && tried ? tried.fen : position.fen,
               boardOrientation: position.color,
               onPieceDrop,
               allowDrawingArrows: false,
+              allowDragging: status === 'solving',
             }}
           />
         </div>
       </div>
       <div className="grid gap-3">
         {feedback}
-        <Button
-          className="w-fit bg-stone-200 text-ink hover:bg-stone-300"
-          onClick={() => finish(false)}
-        >
-          Показать ответ
-        </Button>
+        {status === 'solving' && (
+          <Button
+            className="w-fit bg-stone-200 text-ink hover:bg-stone-300"
+            onClick={() => finish(false)}
+          >
+            Показать ответ
+          </Button>
+        )}
       </div>
     </div>
   );
