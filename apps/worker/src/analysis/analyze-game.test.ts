@@ -1,5 +1,6 @@
 import { describe, expect, it } from 'vitest';
-import { findMistakes, type Game, type MoveEval } from '@chess-prep/engine';
+import { findMistakes, type Game } from '@chess-prep/engine';
+import type { EngineEval } from '../stockfish/uci-engine';
 import { analyzeGame, DEEP_DEPTH, positionKey, SHALLOW_DEPTH, type Evaluate } from './analyze-game';
 
 // 1. e4 e5 2. Bc4 Nc6 3. Qh5 Nf6?? 4. Qxf7#
@@ -23,11 +24,11 @@ function fakeEngine() {
   const calls: { depth: number; count: number }[] = [];
   const evaluate: Evaluate = (fens, depth) => {
     calls.push({ depth, count: fens.length });
-    const map = new Map<string, MoveEval>();
+    const map = new Map<string, EngineEval>();
     for (const fen of fens) {
       const key = positionKey(fen);
       if (key.startsWith('r1bqkb1r/pppp1ppp/2n2n2')) map.set(key, { mate: 1, best: 'h5f7' });
-      else if (key === BEFORE_BLUNDER) map.set(key, { cp: 20, best: 'd8e7' });
+      else if (key === BEFORE_BLUNDER) map.set(key, { cp: 20, best: 'd8e7', pv: ['d8e7', 'h5e5', 'c6e5'] });
       else map.set(key, { cp: 25, best: 'a2a3' });
     }
     return Promise.resolve(map);
@@ -42,7 +43,7 @@ describe('analyzeGame', () => {
 
     // После мата позиции нет: оценок на одну меньше, чем ходов.
     expect(evals).toHaveLength(6);
-    expect(evals[5]).toEqual({ mate: 1, best: 'd8e7' });
+    expect(evals[5]).toEqual({ mate: 1, best: 'd8e7', line: ['Qe7', 'Qxe5', 'Nxe5'] });
     expect(evals.slice(0, 5).every((e) => e.best === undefined)).toBe(true);
     expect(calls).toEqual([
       { depth: SHALLOW_DEPTH, count: 7 },

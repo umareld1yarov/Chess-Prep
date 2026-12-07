@@ -23,6 +23,7 @@ export const cachedGameSchema = z.object({
         cp: z.number().optional(),
         mate: z.number().optional(),
         best: z.string().optional(),
+        line: z.array(z.string()).optional(),
       }),
     )
     .optional(),

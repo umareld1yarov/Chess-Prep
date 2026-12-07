@@ -1,3 +1,4 @@
+import { Chess } from 'chess.js';
 import type { Color, Game, PlayerAccount, TimeClass } from '../game';
 import { findMistakes } from '../mistakes/find-mistakes';
 import type { MistakeKind } from '../mistakes/judgement';
@@ -17,6 +18,8 @@ export interface TrainingPosition {
   /** Что предлагал движок. */
   bestSan: string;
   bestUci: string;
+  /** Продолжение после лучшего хода (SAN, начиная с него), проверенное по правилам. */
+  line: string[];
   kind: Exclude<MistakeKind, 'inaccuracy'>;
   phase: GamePhase;
   /** Потеря шансов, 0..2: чем больше, тем важнее позиция. */
@@ -25,6 +28,28 @@ export interface TrainingPosition {
   playedAt: number;
   timeClass: TimeClass;
 }
+
+/** Сколько полуходов продолжения показываем. */
+const MAX_LINE = 10;
+
+/**
+ * Продолжение из оценки движка, обрезанное на первом невозможном ходе. Линия должна начинаться
+ * с лучшего хода — иначе это не та линия, показываем только сам ход.
+ */
+export function legalLine(fen: string, bestSan: string, line: readonly string[] = []): string[] {
+  if (line[0] !== bestSan) return [bestSan];
+  const chess = new Chess(fen);
+  const legal: string[] = [];
+  for (const san of line.slice(0, MAX_LINE)) {
+    try {
+      legal.push(chess.move(san).san);
+    } catch {
+      break;
+    }
+  }
+  return legal.length > 0 ? legal : [bestSan];
+}
+
 
 /** Первые четыре поля FEN: одна и та же позиция из разных партий — одно упражнение. */
 const positionKey = (fen: string) => fen.split(' ').slice(0, 4).join(' ');
@@ -57,6 +82,7 @@ export function trainingPositions(
         playedSan: m.san,
         bestSan: m.bestSan,
         bestUci,
+        line: legalLine(m.fenBefore, m.bestSan, m.evalAfter.line),
         kind: m.kind,
         phase: m.phase,
         loss: m.loss,

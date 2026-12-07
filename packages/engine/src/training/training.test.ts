@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import type { MoveEval } from '../game';
 import { makeGame, NOW } from '../testing';
-import { trainingPositions } from './positions';
+import { legalLine, trainingPositions } from './positions';
 import { buildSession, reviewCard, type CardState } from './spaced-repetition';
 
 // 1. e4 e5 2. Bc4 Nc6 3. Qh5 Nf6?? 4. Qxf7# — hero играет чёрными и зевает мат.
@@ -11,7 +11,7 @@ const EVALS: MoveEval[] = [
   { cp: 20 },
   { cp: 30 },
   { cp: 20 },
-  { mate: 1, best: 'd8e7' },
+  { mate: 1, best: 'd8e7', line: ['Qe7', 'Qxe5', 'Nxe5', 'Zz9'] },
 ];
 const mated = (id: string, playedAt = NOW) =>
   makeGame({
@@ -36,12 +36,23 @@ describe('trainingPositions', () => {
       bestSan: 'Qe7',
       bestUci: 'd8e7',
       kind: 'blunder',
+      // Невозможный ход в конце линии отрезан.
+      line: ['Qe7', 'Qxe5', 'Nxe5'],
     });
   });
 
   it('у соперника в этой партии тренироваться нечему', () => {
     const villain = [{ platform: 'lichess' as const, username: 'villain' }];
     expect(trainingPositions([mated('a')], villain)).toEqual([]);
+  });
+});
+
+describe('legalLine', () => {
+  it('линия не с лучшего хода — показываем только лучший ход', () => {
+    const start = 'rnbqkbnr/pppppppp/8/8/8/8/PPPPPPPP/RNBQKBNR w KQkq - 0 1';
+    expect(legalLine(start, 'e4', ['d4', 'd5'])).toEqual(['e4']);
+    expect(legalLine(start, 'e4', undefined)).toEqual(['e4']);
+    expect(legalLine(start, 'e4', ['e4', 'e5', 'Nf3'])).toEqual(['e4', 'e5', 'Nf3']);
   });
 });
 

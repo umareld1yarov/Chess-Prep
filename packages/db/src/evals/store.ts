@@ -6,6 +6,8 @@ import { cachedGameSchema } from '../game-cache/game-schema';
 /** Оценка позиции из общего кеша: с точки зрения белых, с глубиной расчёта. */
 export interface StoredEval extends MoveEval {
   depth: number;
+  /** Главная линия движка в UCI, начиная с лучшего хода. */
+  pv?: string[];
 }
 
 const fail = (what: string, message: string) => new Error(`Оценки: не удалось ${what}: ${message}`);
@@ -73,7 +75,7 @@ export async function readPositionEvals(
   for (let i = 0; i < unique.length; i += CHUNK) {
     const { data, error } = await db
       .from('position_evals')
-      .select('fen, depth, cp, mate, best')
+      .select('fen, depth, cp, mate, best, pv')
       .in('fen', unique.slice(i, i + CHUNK))
       .gte('depth', minDepth);
     if (error) throw fail('прочитать кеш позиций', error.message);
@@ -82,6 +84,7 @@ export async function readPositionEvals(
         depth: row.depth,
         ...(row.mate !== null ? { mate: row.mate } : { cp: row.cp ?? 0 }),
         ...(row.best && { best: row.best }),
+        ...(row.pv && { pv: row.pv.split(' ') }),
       });
     }
   }
@@ -100,6 +103,7 @@ export async function savePositionEvals(
     cp: e.mate === undefined ? (e.cp ?? 0) : null,
     mate: e.mate ?? null,
     best: e.best ?? null,
+    pv: e.pv?.join(' ') ?? null,
   }));
   const { error } = await db.from('position_evals').upsert(rows, { onConflict: 'fen' });
   if (error) throw fail('сохранить кеш позиций', error.message);

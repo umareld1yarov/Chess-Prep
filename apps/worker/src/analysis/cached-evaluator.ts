@@ -1,6 +1,5 @@
-import type { MoveEval } from '@chess-prep/engine';
 import { readPositionEvals, savePositionEvals, type Db, type StoredEval } from '@chess-prep/db';
-import type { UciEngine } from '../stockfish/uci-engine';
+import type { EngineEval, UciEngine } from '../stockfish/uci-engine';
 import { positionKey, type Evaluate } from './analyze-game';
 
 export interface EvalStats {
@@ -14,14 +13,15 @@ export interface EvalStats {
  */
 export function cachedEvaluator(db: Db, engine: UciEngine, stats: EvalStats): Evaluate {
   return async (fens, depth) => {
-    const result = new Map<string, MoveEval>();
+    const result = new Map<string, EngineEval>();
     const cached = await readPositionEvals(db, fens.map(positionKey), depth);
     const fresh = new Map<string, StoredEval>();
     for (const fen of fens) {
       const key = positionKey(fen);
       if (result.has(key)) continue;
       const hit = cached.get(key);
-      if (hit) {
+      // Старые оценки без линии продолжения считаем заново (линия нужна для тренировки).
+      if (hit?.pv) {
         result.set(key, hit);
         stats.cached += 1;
         continue;

@@ -1,5 +1,6 @@
 import { Chess } from 'chess.js';
 import { winningChances, type Game, type MoveEval } from '@chess-prep/engine';
+import type { EngineEval } from '../stockfish/uci-engine';
 
 /** Быстрый проход по всем позициям партии. */
 export const SHALLOW_DEPTH = 10;
@@ -9,7 +10,7 @@ export const DEEP_DEPTH = 16;
 const CRITICAL_LOSS = 0.1;
 
 /** Оценки позиций по ключу `positionKey(fen)`: из кеша или от движка. */
-export type Evaluate = (fens: readonly string[], depth: number) => Promise<Map<string, MoveEval>>;
+export type Evaluate = (fens: readonly string[], depth: number) => Promise<Map<string, EngineEval>>;
 
 /** Ключ позиции для кеша: расстановка, очередь хода, рокировки, взятие на проходе. */
 export function positionKey(fen: string): string {
@@ -17,6 +18,22 @@ export function positionKey(fen: string): string {
 }
 
 const START_FEN = new Chess().fen();
+
+/** Линия движка UCI → SAN; обрывается на первом невозможном ходе. */
+function uciLineToSan(fen: string, uci: readonly string[]): string[] {
+  const chess = new Chess(fen);
+  const san: string[] = [];
+  for (const move of uci) {
+    try {
+      san.push(
+        chess.move({ from: move.slice(0, 2), to: move.slice(2, 4), promotion: move[4] }).san,
+      );
+    } catch {
+      break;
+    }
+  }
+  return san;
+}
 
 function lossAt(ply: number, evals: readonly (MoveEval | undefined)[]): number {
   const before = ply === 0 ? { cp: 20 } : evals[ply - 1];
@@ -51,7 +68,7 @@ export async function analyzeGame(game: Game, evaluate: Evaluate): Promise<MoveE
   const fens = replay(game);
   if (fens.length === 0) return [];
   const shallow = await evaluate([START_FEN, ...fens], SHALLOW_DEPTH);
-  const at = (map: Map<string, MoveEval>, fen: string | undefined) =>
+  const at = (map: Map<string, EngineEval>, fen: string | undefined) =>
     fen === undefined ? undefined : map.get(positionKey(fen));
   const quick = fens.map((fen) => at(shallow, fen));
 
@@ -72,8 +89,13 @@ export async function analyzeGame(game: Game, evaluate: Evaluate): Promise<MoveE
     if (!e) break;
     const score: MoveEval = e.mate !== undefined ? { mate: e.mate } : { cp: e.cp ?? 0 };
     if (lossAt(ply, final) >= CRITICAL_LOSS) {
-      const bestMove = best(ply === 0 ? START_FEN : fens[ply - 1])?.best;
-      if (bestMove) score.best = bestMove;
+      const beforeFen = ply === 0 ? START_FEN : (fens[ply - 1] ?? START_FEN);
+      const before = best(beforeFen);
+      if (before?.best) {
+        score.best = before.best;
+        const line = before.pv?.[0] === before.best ? uciLineToSan(beforeFen, before.pv) : [];
+        if (line.length > 0) score.line = line;
+      }
     }
     result.push(score);
   }

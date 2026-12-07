@@ -10,3 +10,6 @@ coverage/
 .DS_Store
 .vercel/
 next-env.d.ts
+
+# Браузерный Stockfish копируется из node_modules (apps/web/scripts/copy-stockfish.mjs)
+apps/web/public/stockfish/

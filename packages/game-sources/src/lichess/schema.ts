@@ -10,6 +10,7 @@ const analysisEntry = z.object({
   eval: z.number().optional(),
   mate: z.number().optional(),
   best: z.string().optional(),
+  variation: z.string().optional(),
 });
 
 /** Партия из выгрузки `GET /api/games/user/{username}` (NDJSON, opening=true, moves=true). */

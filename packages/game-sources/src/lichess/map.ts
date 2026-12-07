@@ -50,5 +50,7 @@ function mapEval(a: NonNullable<LichessGame['analysis']>[number]): MoveEval {
   return {
     ...(a.mate !== undefined ? { mate: a.mate } : { cp: a.eval ?? 0 }),
     ...(a.best && { best: a.best }),
+    // variation — продолжение в SAN, начиная с лучшего хода.
+    ...(a.variation && { line: a.variation.split(' ').filter(Boolean).slice(0, 10) }),
   };
 }

@@ -28,8 +28,9 @@ pnpm --filter @chess-prep/worker evaluate --watch                 # фоновы
 ```
 
 По умолчанию — WASM-сборка из npm-пакета `stockfish`; `STOCKFISH_PATH=<путь к stockfish>` —
-нативный движок (в несколько раз быстрее). Stockfish распространяется под GPL-3.0: работает
-только на сервере, в браузер не отдаётся.
+нативный движок (в несколько раз быстрее). Stockfish распространяется под GPL-3.0. В браузере на доске анализа работает отдельная сборка
+Stockfish 19 lite (однопоточная WASM): `apps/web/scripts/copy-stockfish.mjs` копирует её в
+`apps/web/public/stockfish/` перед `dev`/`build`; под доской есть ссылка на исходники.
 
 Проверка конвейера без веб-интерфейса:
 

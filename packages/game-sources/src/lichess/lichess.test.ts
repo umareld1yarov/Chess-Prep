@@ -28,7 +28,7 @@ const lines = [
     ...base,
     id: 'eee',
     players: { white: { aiLevel: 3 }, black: base.players.black },
-    analysis: [{ eval: 18 }, { eval: 25 }, { eval: 90, best: 'g8f6' }, { mate: -4 }],
+    analysis: [{ eval: 18 }, { eval: 25 }, { eval: 90, best: 'g8f6', variation: 'Nf6 Nc3 Bb4' }, { mate: -4 }],
   },
   { broken: true },
 ];
@@ -73,7 +73,7 @@ describe('fetchLichessGames', () => {
     expect(games[2]!.evals).toEqual([
       { cp: 18 },
       { cp: 25 },
-      { cp: 90, best: 'g8f6' },
+      { cp: 90, best: 'g8f6', line: ['Nf6', 'Nc3', 'Bb4'] },
       { mate: -4 },
     ]);
     expect(games[0]).not.toHaveProperty('evals');

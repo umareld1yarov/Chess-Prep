@@ -4,6 +4,7 @@ import { useState } from 'react';
 import { Chess } from 'chess.js';
 import { Chessboard, type PieceDropHandlerArgs } from 'react-chessboard';
 import type { TrainingPosition } from '@chess-prep/engine';
+import { AnalysisBoard } from '@/components/analysis/analysis-board';
 import { Button } from '@/components/ui/button';
 import { PuzzleFeedback } from './puzzle-feedback';
 
@@ -19,8 +20,8 @@ const arrow = (uci: string, color: string) => ({
 });
 
 /**
- * Одна позиция: игрок ищет лучший ход. Засчитывается ход, который предложил движок;
- * после ответа видно и его, и ход из партии.
+ * Одна позиция: игрок ищет лучший ход. Засчитывается ход, который предложил движок.
+ * После ответа доска становится доской анализа: линия движка и свободные ходы.
  */
 export function Puzzle({
   position,
@@ -30,7 +31,6 @@ export function Puzzle({
   onAnswer: (correct: boolean) => void;
 }) {
   const [status, setStatus] = useState<PuzzleStatus>('solving');
-  const [fen, setFen] = useState(position.fen);
   const [tried, setTried] = useState<{ san: string; uci: string } | null>(null);
 
   const finish = (correct: boolean) => {
@@ -48,45 +48,60 @@ export function Puzzle({
       return false; // Невозможный ход — фигура вернётся на место, попытка не тратится.
     }
     setTried({ san: move.san, uci: move.lan });
-    if (move.lan === position.bestUci) {
-      setFen(chess.fen());
-      finish(true);
-      return true;
-    }
-    finish(false);
-    return false;
+    finish(move.lan === position.bestUci);
+    return move.lan === position.bestUci;
   };
 
-  const arrows =
-    status === 'wrong'
-      ? [arrow(position.bestUci, GREEN), ...(tried ? [arrow(tried.uci, RED)] : [])]
-      : [];
+  // id идёт в CSS-селекторы доски: только буквы, цифры и дефис.
+  const boardId = `board-${position.id.replace(/[^A-Za-z0-9-]/g, '-')}`;
+  const feedback = (
+    <PuzzleFeedback position={position} status={status} tried={tried?.san ?? null} />
+  );
+
+  if (status !== 'solving') {
+    // Верно — на доске уже лучший ход; ошибка — стартовая позиция со стрелками.
+    return (
+      <AnalysisBoard
+        id={boardId}
+        startFen={position.fen}
+        initial={{ moves: [...position.line], cursor: status === 'correct' ? 1 : 0 }}
+        orientation={position.color}
+        hintArrows={
+          status === 'wrong'
+            ? [arrow(position.bestUci, GREEN), ...(tried ? [arrow(tried.uci, RED)] : [])]
+            : []
+        }
+      >
+        {feedback}
+      </AnalysisBoard>
+    );
+  }
 
   return (
-    <div className="grid gap-4 md:grid-cols-[minmax(0,420px)_1fr] md:items-start">
-      <div className="aspect-square w-full max-w-[420px]">
-        <Chessboard
-          options={{
-            id: position.id,
-            position: fen,
-            boardOrientation: position.color,
-            onPieceDrop,
-            arrows,
-            allowDrawingArrows: false,
-            allowDragging: status === 'solving',
-          }}
-        />
+    <div className="grid gap-4 md:grid-cols-[minmax(0,450px)_1fr] md:items-start">
+      {/* Пустая полоса на месте оценки: доска не прыгает после ответа, оценку не подсказываем. */}
+      <div className="flex w-full max-w-[450px] gap-1.5">
+        <div className="w-5 shrink-0 rounded-sm bg-stone-200" />
+        <div className="aspect-square min-w-0 flex-1">
+          <Chessboard
+            options={{
+              id: boardId,
+              position: position.fen,
+              boardOrientation: position.color,
+              onPieceDrop,
+              allowDrawingArrows: false,
+            }}
+          />
+        </div>
       </div>
       <div className="grid gap-3">
-        <PuzzleFeedback position={position} status={status} tried={tried?.san ?? null} />
-        {status === 'solving' && (
-          <Button
-            className="w-fit bg-stone-200 text-ink hover:bg-stone-300"
-            onClick={() => finish(false)}
-          >
-            Показать ответ
-          </Button>
-        )}
+        {feedback}
+        <Button
+          className="w-fit bg-stone-200 text-ink hover:bg-stone-300"
+          onClick={() => finish(false)}
+        >
+          Показать ответ
+        </Button>
       </div>
     </div>
   );

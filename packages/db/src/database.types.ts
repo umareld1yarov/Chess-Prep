@@ -122,6 +122,7 @@ export type Database = {
           evaluated_at: string;
           fen: string;
           mate: number | null;
+          pv: string | null;
         };
         Insert: {
           best?: string | null;
@@ -130,6 +131,7 @@ export type Database = {
           evaluated_at?: string;
           fen: string;
           mate?: number | null;
+          pv?: string | null;
         };
         Update: {
           best?: string | null;
@@ -138,6 +140,7 @@ export type Database = {
           evaluated_at?: string;
           fen?: string;
           mate?: number | null;
+          pv?: string | null;
         };
         Relationships: [];
       };

@@ -2,8 +2,13 @@ import { spawn, type ChildProcessWithoutNullStreams } from 'node:child_process';
 import { createInterface } from 'node:readline';
 import type { MoveEval } from '@chess-prep/engine';
 
-/** Оценка позиции с точки зрения белых и лучший ход в ней (UCI). */
-export type EngineEval = MoveEval;
+/** Сколько полуходов главной линии храним. */
+const MAX_PV = 10;
+
+/** Оценка позиции с точки зрения белых, лучший ход и главная линия (UCI). */
+export interface EngineEval extends MoveEval {
+  pv?: string[];
+}
 
 /**
  * Движок, говорящий по UCI через stdin/stdout: WASM-сборка Stockfish под Node
@@ -11,7 +16,7 @@ export type EngineEval = MoveEval;
  */
 export class UciEngine {
   private waiters: { match: (line: string) => boolean; resolve: (line: string) => void }[] = [];
-  private lastScore: { cp?: number; mate?: number } = {};
+  private lastScore: { cp?: number; mate?: number; pv?: string[] } = {};
 
   private constructor(private readonly proc: ChildProcessWithoutNullStreams) {
     createInterface({ input: proc.stdout }).on('line', (line) => this.onLine(line));
@@ -40,9 +45,13 @@ export class UciEngine {
     const best = line.split(' ')[1];
     // UCI даёт оценку для стороны, которая ходит; храним всегда для белых.
     const sign = fen.split(' ')[1] === 'b' ? -1 : 1;
-    const { cp, mate } = this.lastScore;
+    const { cp, mate, pv } = this.lastScore;
     const score = mate !== undefined ? { mate: sign * mate } : { cp: sign * (cp ?? 0) };
-    return { ...score, ...(best && best !== '(none)' && { best }) };
+    return {
+      ...score,
+      ...(best && best !== '(none)' && { best }),
+      ...(pv && pv.length > 0 && { pv: pv.slice(0, MAX_PV) }),
+    };
   }
 
   /** Новая партия: движок забывает хеш прошлой. */
@@ -73,7 +82,9 @@ export class UciEngine {
       const m = / score (cp|mate) (-?\d+)/.exec(line);
       // Строки с bound — промежуточные оценки «не меньше / не больше»; пропускаем.
       if (m && !/ (upper|lower)bound/.test(line)) {
-        this.lastScore = m[1] === 'mate' ? { mate: Number(m[2]) } : { cp: Number(m[2]) };
+        const pv = / pv (.+)$/.exec(line)?.[1]?.split(' ');
+        const score = m[1] === 'mate' ? { mate: Number(m[2]) } : { cp: Number(m[2]) };
+        this.lastScore = { ...score, ...(pv && { pv }) };
       }
     }
     const index = this.waiters.findIndex((w) => w.match(line));
