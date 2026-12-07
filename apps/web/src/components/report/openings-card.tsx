@@ -1,12 +1,19 @@
 import type { OpeningStat } from '@chess-prep/engine';
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
 import { gamesLabel, percent } from '@/lib/format';
+import { PERSPECTIVE_TEXT, type Perspective } from '@/lib/perspective';
 import { EvidenceLinks } from './evidence-links';
 import { ResultBar } from './result-bar';
 
 const MAX_ROWS = 8;
 
-export function OpeningsCard({ openings, games }: { openings: OpeningStat[]; games: number }) {
+interface Props {
+  openings: OpeningStat[];
+  games: number;
+  perspective: Perspective;
+}
+
+export function OpeningsCard({ openings, games, perspective }: Props) {
   return (
     <Card>
       <CardHeader>
@@ -22,7 +29,9 @@ export function OpeningsCard({ openings, games }: { openings: OpeningStat[]; gam
               <th className="py-2 pr-3 font-normal">Дебют</th>
               <th className="py-2 pr-3 font-normal">Доля</th>
               <th className="py-2 pr-3 font-normal">Партий</th>
-              <th className="py-2 pr-3 font-normal">Результат соперника</th>
+              <th className="py-2 pr-3 font-normal">
+                {PERSPECTIVE_TEXT[perspective].resultColumn}
+              </th>
               <th className="py-2 font-normal">Примеры</th>
             </tr>
           </thead>

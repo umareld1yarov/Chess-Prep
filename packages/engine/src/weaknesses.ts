@@ -4,8 +4,10 @@ import { UNKNOWN_OPENING, type OpeningStat } from './openings';
 import type { OutcomeStats } from './stats';
 
 export interface OpeningWeakness {
-  /** line — линия, куда соперника приводит ваш ход; opening — дебют целиком. */
+  /** line — линия после конкретного хода; opening — дебют целиком. */
   kind: 'line' | 'opening';
+  /** Последний ход линии сделал сам игрок (его выбор), а не его соперник. Для opening — false. */
+  byPlayer: boolean;
   /** Ходы линии от начальной позиции (для opening — пусто). */
   moves: string[];
   /** Дебют или вариант, к которому относится слабость. */
@@ -31,15 +33,23 @@ export function adjustedScore(stats: OutcomeStats, baseline: number): number {
   return (points + WEAKNESS_PRIOR_GAMES * baseline) / (stats.games + WEAKNESS_PRIOR_GAMES);
 }
 
-/** Узлы дерева, где ход выбирает соперник игрока (то есть вы), с путём от начала. */
-function opponentChoices(
+/**
+ * Чьи ходы рассматривать как кандидатов в слабость:
+ * - opponent — ходы соперника игрока (подготовка: «куда направить партию»);
+ * - all — ещё и ходы самого игрока (разбор своей игры: «где ты сам выбираешь неудачный ход»).
+ */
+export type WeaknessChoices = 'opponent' | 'all';
+
+/** Узлы дерева с путём от начала, отфильтрованные по тому, кто делал ход. */
+function choices(
   nodes: readonly MoveNode[],
+  which: WeaknessChoices,
   path: string[] = [],
 ): { node: MoveNode; moves: string[] }[] {
   return nodes.flatMap((node) => {
     const moves = [...path, node.san];
-    const own = node.byPlayer ? [] : [{ node, moves }];
-    return [...own, ...opponentChoices(node.children, moves)];
+    const own = which === 'opponent' && node.byPlayer ? [] : [{ node, moves }];
+    return [...own, ...choices(node.children, which, moves)];
   });
 }
 
@@ -53,14 +63,17 @@ export function findWeaknesses(
   tree: readonly MoveNode[],
   openings: readonly OpeningStat[],
   baseline: number,
+  which: WeaknessChoices = 'opponent',
 ): OpeningWeakness[] {
   const make = (
     kind: OpeningWeakness['kind'],
     moves: string[],
     name: string | null,
     stats: OutcomeStats,
+    byPlayer = false,
   ) => ({
     kind,
+    byPlayer,
     moves,
     name,
     stats,
@@ -69,8 +82,8 @@ export function findWeaknesses(
   });
 
   const candidates: OpeningWeakness[] = [
-    ...opponentChoices(tree).map(({ node, moves }) =>
-      make('line', moves, classifyOpening(moves)?.name ?? null, node.stats),
+    ...choices(tree, which).map(({ node, moves }) =>
+      make('line', moves, classifyOpening(moves)?.name ?? null, node.stats, node.byPlayer),
     ),
     ...openings
       .filter((o) => o.name !== UNKNOWN_OPENING)

@@ -1,6 +1,13 @@
 import { z } from 'zod';
-import { analyzeRepertoire, type PlayerAccount, type RepertoireReport } from '@chess-prep/engine';
+import {
+  analyzeRepertoire,
+  analyzeTilt,
+  type PlayerAccount,
+  type RepertoireReport,
+  type TiltReport,
+} from '@chess-prep/engine';
 import { fetchPlayerGames, type AccountError } from '@chess-prep/game-sources';
+import type { Perspective } from './perspective';
 
 /** Сколько последних партий берём с каждой платформы. */
 export const GAMES_PER_PLATFORM = 100;
@@ -46,16 +53,27 @@ export function parseQuery(params: Record<string, string | string[] | undefined>
 
 export interface LoadedReport {
   report: RepertoireReport;
+  tilt: TiltReport;
   errors: AccountError[];
 }
 
-/** Скачивает партии соперника и строит отчёт по дебютам. */
-export async function loadReport(accounts: PlayerAccount[]): Promise<LoadedReport> {
+/** Скачивает партии игрока и строит отчёт: про соперника или про свою игру. */
+export async function loadReport(
+  accounts: PlayerAccount[],
+  perspective: Perspective,
+): Promise<LoadedReport> {
   const userAgent = process.env.CHESSCOM_USER_AGENT;
   const { games, errors } = await fetchPlayerGames(accounts, {
     max: GAMES_PER_PLATFORM,
     signal: AbortSignal.timeout(50_000),
     ...(userAgent && { userAgent }),
   });
-  return { report: analyzeRepertoire(games, accounts, { now: Date.now() }), errors };
+  const now = Date.now();
+  // В своей игре важны и собственные неудачные ходы, у соперника — только то, куда его можно направить.
+  const weaknessChoices = perspective === 'self' ? 'all' : 'opponent';
+  return {
+    report: analyzeRepertoire(games, accounts, { now, weaknessChoices }),
+    tilt: analyzeTilt(games, accounts, now),
+    errors,
+  };
 }

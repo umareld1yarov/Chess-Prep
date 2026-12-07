@@ -7,7 +7,7 @@ import {
 } from './move-tree';
 import { groupOpenings, type OpeningStat } from './openings';
 import { scoreGames, type ScoredGame } from './scored-game';
-import { findWeaknesses, type OpeningWeakness } from './weaknesses';
+import { findWeaknesses, type OpeningWeakness, type WeaknessChoices } from './weaknesses';
 
 /** Меньше партий — выводы помечаются как «недостаточно данных». */
 export const MIN_SAMPLE = 10;
@@ -41,6 +41,8 @@ export interface RepertoireOptions {
   now: number;
   halfLifeDays?: number;
   tree?: Partial<MoveTreeOptions>;
+  /** Чьи ходы искать как слабости: только соперника игрока или и его собственные. */
+  weaknessChoices?: WeaknessChoices;
 }
 
 const COLORS: readonly Color[] = ['white', 'black'];
@@ -79,7 +81,9 @@ export function analyzeRepertoire(
         score,
         openings,
         tree,
-        weaknesses: insufficientData ? [] : findWeaknesses(tree, openings, score),
+        weaknesses: insufficientData
+          ? []
+          : findWeaknesses(tree, openings, score, options.weaknessChoices),
       });
     }
   }

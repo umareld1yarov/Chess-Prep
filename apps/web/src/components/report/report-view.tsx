@@ -4,12 +4,19 @@ import { useState } from 'react';
 import type { RepertoireReport } from '@chess-prep/engine';
 import { cn } from '@/lib/utils';
 import { COLOR_LABEL, gamesLabel, TIME_CLASS_LABEL } from '@/lib/format';
+import type { Perspective } from '@/lib/perspective';
 import { MoveTreeCard } from './move-tree-card';
 import { OpeningsCard } from './openings-card';
 import { WeaknessesCard } from './weaknesses-card';
 
 /** Переключатель «контроль времени × цвет» и карточки выбранной секции. */
-export function ReportView({ report }: { report: RepertoireReport }) {
+export function ReportView({
+  report,
+  perspective,
+}: {
+  report: RepertoireReport;
+  perspective: Perspective;
+}) {
   const [selected, setSelected] = useState(0);
   const section = report.sections[selected] ?? report.sections[0];
   if (!section) return null;
@@ -42,9 +49,13 @@ export function ReportView({ report }: { report: RepertoireReport }) {
         </p>
       )}
 
-      <WeaknessesCard weaknesses={section.weaknesses} insufficientData={section.insufficientData} />
-      <OpeningsCard openings={section.openings} games={section.games} />
-      <MoveTreeCard tree={section.tree} games={section.games} />
+      <WeaknessesCard
+        weaknesses={section.weaknesses}
+        insufficientData={section.insufficientData}
+        perspective={perspective}
+      />
+      <OpeningsCard openings={section.openings} games={section.games} perspective={perspective} />
+      <MoveTreeCard tree={section.tree} games={section.games} perspective={perspective} />
     </div>
   );
 }

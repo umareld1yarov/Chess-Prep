@@ -15,7 +15,13 @@ export type { GameRef, OutcomeStats } from './stats';
 export type { MoveNode, MoveTreeOptions } from './move-tree';
 export type { OpeningStat, OpeningVariation } from './openings';
 export { classifyOpening, type ClassifiedOpening } from './opening-book/classify';
-export { findWeaknesses, WEAKNESS_MIN_GAMES, type OpeningWeakness } from './weaknesses';
+export {
+  findWeaknesses,
+  WEAKNESS_MIN_GAMES,
+  type OpeningWeakness,
+  type WeaknessChoices,
+} from './weaknesses';
+export { analyzeTilt, TILT_MIN_GAMES, type TiltReport } from './tilt';
 export {
   analyzeRepertoire,
   MIN_SAMPLE,

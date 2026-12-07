@@ -2,6 +2,7 @@ import type { MoveNode } from '@chess-prep/engine';
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
 import { cn } from '@/lib/utils';
 import { moveLabel, percent } from '@/lib/format';
+import { PERSPECTIVE_TEXT, type Perspective } from '@/lib/perspective';
 import { EvidenceLinks } from './evidence-links';
 import { ResultBar } from './result-bar';
 
@@ -52,13 +53,20 @@ function MoveBranch({
   );
 }
 
-export function MoveTreeCard({ tree, games }: { tree: MoveNode[]; games: number }) {
+interface Props {
+  tree: MoveNode[];
+  games: number;
+  perspective: Perspective;
+}
+
+export function MoveTreeCard({ tree, games, perspective }: Props) {
   return (
     <Card>
       <CardHeader>
         <CardTitle>Дерево ходов</CardTitle>
         <CardDescription>
-          Жирным — ходы соперника. Показаны продолжения, встретившиеся минимум в двух партиях.
+          {PERSPECTIVE_TEXT[perspective].treeHint} Показаны продолжения, встретившиеся минимум в
+          двух партиях.
         </CardDescription>
       </CardHeader>
       <CardContent>
