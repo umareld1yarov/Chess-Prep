@@ -22,6 +22,10 @@ export {
   type WeaknessChoices,
 } from './weaknesses';
 export { analyzeTilt, TILT_MIN_GAMES, type TiltReport } from './tilt';
+export { analyzeMatchup, type MatchupSection } from './matchup/matchup';
+export type { ExpectedLine, LineEnd, LinePly, Side } from './matchup/expected-line';
+export { MEETING_MIN_GAMES, type Meeting, type MeetingVerdict } from './matchup/meetings';
+export type { PlanItem } from './matchup/plan';
 export {
   analyzeRepertoire,
   MIN_SAMPLE,

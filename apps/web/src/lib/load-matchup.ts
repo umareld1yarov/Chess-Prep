@@ -1,0 +1,76 @@
+import {
+  analyzeMatchup,
+  analyzeRepertoire,
+  analyzeTilt,
+  type MatchupSection,
+  type PlayerAccount,
+  type RepertoireReport,
+  type TiltReport,
+} from '@chess-prep/engine';
+import type { AccountError } from '@chess-prep/game-sources';
+import { loadGames, parseQuery, type QueryParams, type ReportQuery } from './load-report';
+
+/** Поля формы «вы» идут с этим префиксом, поля соперника — без него. */
+export const ME_PREFIX = 'me_';
+
+export interface MatchupQuery {
+  me?: ReportQuery;
+  opponent?: ReportQuery;
+}
+
+export type ParsedMatchupQuery =
+  | { kind: 'empty' }
+  | { kind: 'invalid'; message: string; query: MatchupQuery }
+  | { kind: 'ok'; me: PlayerAccount[]; opponent: PlayerAccount[]; query: MatchupQuery };
+
+/** Разбирает ?me_lichess=…&me_chesscom=…&lichess=…&chesscom=…. Нужны оба игрока. */
+export function parseMatchupQuery(params: QueryParams): ParsedMatchupQuery {
+  const me = parseQuery(params, ME_PREFIX);
+  const opponent = parseQuery(params, '');
+  const query: MatchupQuery = {
+    ...(me.kind !== 'empty' && { me: me.query }),
+    ...(opponent.kind !== 'empty' && { opponent: opponent.query }),
+  };
+  if (me.kind === 'empty' && opponent.kind === 'empty') return { kind: 'empty' };
+  if (me.kind === 'invalid') return { kind: 'invalid', message: `Вы: ${me.message}`, query };
+  if (opponent.kind === 'invalid') {
+    return { kind: 'invalid', message: `Соперник: ${opponent.message}`, query };
+  }
+  if (me.kind === 'empty') return { kind: 'invalid', message: 'Укажите свой ник', query };
+  if (opponent.kind === 'empty') {
+    return { kind: 'invalid', message: 'Укажите ник соперника', query };
+  }
+  return { kind: 'ok', me: me.accounts, opponent: opponent.accounts, query };
+}
+
+export interface LoadedMatchup {
+  me: RepertoireReport;
+  opponent: RepertoireReport;
+  opponentTilt: TiltReport;
+  sections: MatchupSection[];
+  errors: AccountError[];
+}
+
+/**
+ * Скачивает партии обоих игроков и сводит их репертуары.
+ * Игроков качаем по очереди: Lichess просит не больше одной выгрузки за раз.
+ */
+export async function loadMatchup(
+  me: PlayerAccount[],
+  opponent: PlayerAccount[],
+): Promise<LoadedMatchup> {
+  const signal = AbortSignal.timeout(55_000);
+  const mine = await loadGames(me, signal);
+  const theirs = await loadGames(opponent, signal);
+  const now = Date.now();
+
+  const myReport = analyzeRepertoire(mine.games, me, { now });
+  const opponentReport = analyzeRepertoire(theirs.games, opponent, { now });
+  return {
+    me: myReport,
+    opponent: opponentReport,
+    opponentTilt: analyzeTilt(theirs.games, opponent, now),
+    sections: analyzeMatchup(myReport, opponentReport),
+    errors: [...mine.errors, ...theirs.errors],
+  };
+}

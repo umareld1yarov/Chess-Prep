@@ -31,10 +31,18 @@ export type ParsedQuery =
   | { kind: 'invalid'; message: string; query: ReportQuery }
   | { kind: 'ok'; accounts: PlayerAccount[]; query: ReportQuery };
 
-/** Разбирает ?lichess=…&chesscom=… из адресной строки. */
-export function parseQuery(params: Record<string, string | string[] | undefined>): ParsedQuery {
+export type QueryParams = Record<string, string | string[] | undefined>;
+
+/**
+ * Разбирает ?lichess=…&chesscom=… из адресной строки.
+ * `prefix` — для нескольких игроков на одной странице: ?me_lichess=…&lichess=….
+ */
+export function parseQuery(params: QueryParams, prefix = ''): ParsedQuery {
   const first = (v: string | string[] | undefined) => (Array.isArray(v) ? v[0] : v);
-  const raw = { lichess: first(params.lichess), chesscom: first(params.chesscom) };
+  const raw = {
+    lichess: first(params[`${prefix}lichess`]),
+    chesscom: first(params[`${prefix}chesscom`]),
+  };
   const query: ReportQuery = {
     ...(raw.lichess && { lichess: raw.lichess }),
     ...(raw.chesscom && { chesscom: raw.chesscom }),
@@ -57,17 +65,22 @@ export interface LoadedReport {
   errors: AccountError[];
 }
 
+/** Последние партии всех аккаунтов игрока. */
+export function loadGames(accounts: PlayerAccount[], signal: AbortSignal) {
+  const userAgent = process.env.CHESSCOM_USER_AGENT;
+  return fetchPlayerGames(accounts, {
+    max: GAMES_PER_PLATFORM,
+    signal,
+    ...(userAgent && { userAgent }),
+  });
+}
+
 /** Скачивает партии игрока и строит отчёт: про соперника или про свою игру. */
 export async function loadReport(
   accounts: PlayerAccount[],
   perspective: Perspective,
 ): Promise<LoadedReport> {
-  const userAgent = process.env.CHESSCOM_USER_AGENT;
-  const { games, errors } = await fetchPlayerGames(accounts, {
-    max: GAMES_PER_PLATFORM,
-    signal: AbortSignal.timeout(50_000),
-    ...(userAgent && { userAgent }),
-  });
+  const { games, errors } = await loadGames(accounts, AbortSignal.timeout(50_000));
   const now = Date.now();
   // В своей игре важны и собственные неудачные ходы, у соперника — только то, куда его можно направить.
   const weaknessChoices = perspective === 'self' ? 'all' : 'opponent';

@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { formatLine, gamesLabel, inGamesLabel, moveLabel, percent } from './format';
+import { formatLine, gamesLabel, inGamesLabel, moveLabel, ofGamesLabel, percent } from './format';
 
 describe('format', () => {
   it('склоняет «партия»', () => {
@@ -27,6 +27,15 @@ describe('format', () => {
   it('записывает линию с номерами ходов', () => {
     expect(formatLine(['e4', 'c5', 'Nf3'])).toBe('1. e4 c5 2. Nf3');
     expect(formatLine(['d4'])).toBe('1. d4');
+  });
+
+  it('склоняет «на основе … партий»', () => {
+    expect([1, 3, 5, 51].map(ofGamesLabel)).toEqual([
+      '1 партии',
+      '3 партий',
+      '5 партий',
+      '51 партии',
+    ]);
   });
 
   it('склоняет «в … партиях»', () => {

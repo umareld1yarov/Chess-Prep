@@ -1,6 +1,6 @@
 import type { OpeningStat } from '@chess-prep/engine';
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
-import { gamesLabel, percent } from '@/lib/format';
+import { ofGamesLabel, percent } from '@/lib/format';
 import { PERSPECTIVE_TEXT, type Perspective } from '@/lib/perspective';
 import { EvidenceLinks } from './evidence-links';
 import { ResultBar } from './result-bar';
@@ -19,7 +19,7 @@ export function OpeningsCard({ openings, games, perspective }: Props) {
       <CardHeader>
         <CardTitle>Дебюты</CardTitle>
         <CardDescription>
-          На основе {gamesLabel(games)}. Доля учитывает свежесть: недавние партии весят больше.
+          На основе {ofGamesLabel(games)}. Доля учитывает свежесть: недавние партии весят больше.
         </CardDescription>
       </CardHeader>
       <CardContent className="overflow-x-auto">
