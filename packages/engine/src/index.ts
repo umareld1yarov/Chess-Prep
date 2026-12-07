@@ -54,6 +54,17 @@ export {
   type PlanTask,
   type WeeklyPlan,
 } from './weekly-plan/plan';
+export {
+  analyzeProgress,
+  PROGRESS_MIN_ANALYZED,
+  PROGRESS_MIN_GAMES,
+  PROGRESS_WINDOW_DAYS,
+  type ProgressKey,
+  type ProgressMetric,
+  type ProgressReport,
+  type ProgressSection,
+  type Trend,
+} from './progress/progress';
 export { analyzeMatchup, type MatchupSection } from './matchup/matchup';
 export type { ExpectedLine, LineEnd, LinePly, Side } from './matchup/expected-line';
 export { MEETING_MIN_GAMES, type Meeting, type MeetingVerdict } from './matchup/meetings';

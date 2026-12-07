@@ -1,10 +1,13 @@
 import { Suspense } from 'react';
-import { buildWeeklyPlan, type PlayerAccount } from '@chess-prep/engine';
+import { buildWeeklyPlan, type PlayerAccount, type WeeklyPlan } from '@chess-prep/engine';
 import Link from 'next/link';
 import { getSavedAccounts } from '@/lib/auth';
 import { accountsToQuery, loadReport, parseQuery } from '@/lib/load-report';
 import { PERSPECTIVE_TEXT, type Perspective } from '@/lib/perspective';
 import { MistakesCard } from './mistakes-card';
+import { isAnalysisRunning, localAnalysisAvailable } from '@/lib/local-analysis';
+import { AnalyzeButton } from './analyze-button';
+import { ProgressCard, type PlanKey } from './progress-card';
 import { ReportSummary } from './report-summary';
 import { ReportView } from './report-view';
 import { SearchForm } from './search-form';
@@ -20,7 +23,8 @@ async function Report({
   accounts: PlayerAccount[];
   perspective: Perspective;
 }) {
-  const { report, tilt, mistakes, errors } = await loadReport(accounts, perspective);
+  const { report, tilt, mistakes, progress, errors } = await loadReport(accounts, perspective);
+  const plan = buildWeeklyPlan(mistakes, report, tilt);
   const trainHref = `/train?${new URLSearchParams({ ...accountsToQuery(accounts) }).toString()}`;
   return (
     <div className="grid gap-6">
@@ -29,13 +33,18 @@ async function Report({
         <p className="text-sm text-muted">Партий не найдено — отчёт строить не из чего.</p>
       ) : (
         <>
-          {perspective === 'self' && (
-            <WeeklyPlanCard
-              plan={buildWeeklyPlan(mistakes, report, tilt)}
-              trainHref={trainHref}
-              now={Date.now()}
+          {perspective === 'self' && localAnalysisAvailable() && (
+            <AnalyzeButton
+              query={accountsToQuery(accounts)}
+              analyzed={mistakes.analyzedGames}
+              total={mistakes.totalGames}
+              initiallyRunning={isAnalysisRunning(accounts)}
             />
           )}
+          {perspective === 'self' && (
+            <WeeklyPlanCard plan={plan} trainHref={trainHref} now={Date.now()} />
+          )}
+          {perspective === 'self' && <ProgressCard progress={progress} planKeys={planKeys(plan)} />}
           <MistakesCard report={mistakes} perspective={perspective} trainHref={trainHref} />
           <TiltCard tilt={tilt} perspective={perspective} />
           <ReportView report={report} perspective={perspective} />
@@ -43,6 +52,16 @@ async function Report({
       )}
     </div>
   );
+}
+
+/** Показатели прогресса, по которым в плане недели есть задача: «blitz:blunders». */
+function planKeys(plan: WeeklyPlan): Set<PlanKey> {
+  const keys = new Set<PlanKey>();
+  for (const t of plan.tasks) {
+    if (t.kind === 'phase') keys.add(`${t.timeClass}:${t.phase}`);
+    if (t.kind === 'blunders') keys.add(`${t.timeClass}:blunders`);
+  }
+  return keys;
 }
 
 function ReportSkeleton({ perspective }: { perspective: Perspective }) {

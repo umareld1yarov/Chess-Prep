@@ -1,10 +1,12 @@
 import { z } from 'zod';
 import {
   analyzeMistakes,
+  analyzeProgress,
   analyzeRepertoire,
   analyzeTilt,
   type MistakeReport,
   type PlayerAccount,
+  type ProgressReport,
   type RepertoireReport,
   type TiltReport,
 } from '@chess-prep/engine';
@@ -71,6 +73,7 @@ export interface LoadedReport {
   report: RepertoireReport;
   tilt: TiltReport;
   mistakes: MistakeReport;
+  progress: ProgressReport;
   errors: AccountError[];
 }
 
@@ -87,6 +90,7 @@ export async function loadReport(
     report: analyzeRepertoire(games, accounts, { now, weaknessChoices }),
     tilt: analyzeTilt(games, accounts, now),
     mistakes: analyzeMistakes(games, accounts, now),
+    progress: analyzeProgress(games, accounts, now),
     errors,
   };
 }
