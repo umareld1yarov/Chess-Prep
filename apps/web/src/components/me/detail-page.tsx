@@ -7,6 +7,7 @@ import { ReportView } from '@/components/report/report-view';
 import { TiltCard } from '@/components/report/tilt-card';
 import { TimeCard } from '@/components/report/time-card';
 import type { LoadedReport } from '@/lib/load-report';
+import { PERSPECTIVE_TEXT, type Perspective } from '@/lib/perspective';
 import { DETAIL_TITLE, type DetailView } from './views';
 
 /** Показатели прогресса, по которым в плане недели есть задача: «blitz:blunders». */
@@ -21,20 +22,24 @@ function planKeys(plan: WeeklyPlan): Set<PlanKey> {
   return keys;
 }
 
-/** Подробный раздел «Моей игры»: прежние карточки с полными списками и таблицами. */
+/** Подробный раздел отчёта: прежние карточки с полными списками и таблицами. */
 export function DetailPage({
   view,
   data,
   plan,
   trainHref,
   backHref,
+  perspective = 'self',
 }: {
   view: DetailView;
   data: LoadedReport;
-  plan: WeeklyPlan;
+  /** План недели — только для своей игры: он подсвечивает строки прогресса. */
+  plan?: WeeklyPlan;
   trainHref: string;
   backHref: string;
+  perspective?: Perspective;
 }) {
+  const self = perspective === 'self';
   return (
     <div className="grid max-w-5xl gap-6">
       <header className="grid gap-3">
@@ -43,18 +48,20 @@ export function DetailPage({
           className="inline-flex w-fit items-center gap-1 text-sm text-muted hover:text-ink"
         >
           <Icon name="chevron" className="h-4 w-4 rotate-180" />
-          Моя игра
+          {PERSPECTIVE_TEXT[perspective].title}
         </Link>
         <h1 className="text-3xl font-semibold tracking-tight sm:text-4xl">{DETAIL_TITLE[view]}</h1>
       </header>
       {view === 'mistakes' && (
-        <MistakesCard report={data.mistakes} perspective="self" trainHref={trainHref} />
+        <MistakesCard report={data.mistakes} perspective={perspective} trainHref={trainHref} />
       )}
-      {view === 'progress' && <ProgressCard progress={data.progress} planKeys={planKeys(plan)} />}
-      {view === 'time' && <TimeCard time={data.time} perspective="self" />}
-      {view === 'tilt' && <TiltCard tilt={data.tilt} perspective="self" />}
+      {view === 'progress' && self && plan && (
+        <ProgressCard progress={data.progress} planKeys={planKeys(plan)} />
+      )}
+      {view === 'time' && <TimeCard time={data.time} perspective={perspective} />}
+      {view === 'tilt' && <TiltCard tilt={data.tilt} perspective={perspective} />}
       {view === 'openings' && (
-        <ReportView report={data.report} perspective="self" trainHref={trainHref} />
+        <ReportView report={data.report} perspective={perspective} {...(self && { trainHref })} />
       )}
     </div>
   );

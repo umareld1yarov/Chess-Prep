@@ -1,0 +1,86 @@
+import type { PlayerAccount } from '@chess-prep/engine';
+import { DetailPage } from '@/components/me/detail-page';
+import { MeHeader } from '@/components/me/me-header';
+import { MistakesPanel } from '@/components/me/mistakes-panel';
+import { TiltPanel } from '@/components/me/tilt-panel';
+import { TimePanel } from '@/components/me/time-panel';
+import { meHref, type DetailView, type MeParams, type PeriodLimit } from '@/components/me/views';
+import { AnalyzeButton } from '@/components/report/analyze-button';
+import { HabitHero } from '@/components/report/habit-hero';
+import { accountsToQuery, loadReport } from '@/lib/load-report';
+import { isAnalysisRunning, localAnalysisAvailable } from '@/lib/local-analysis';
+import { RepertoirePanel } from './repertoire-panel';
+import { SteerPanel } from './steer-panel';
+
+/** «Соперник»: дашборд подготовки или один подробный раздел (?view=…, без прогресса). */
+export async function OpponentGame({
+  accounts,
+  limit,
+  view,
+}: {
+  accounts: PlayerAccount[];
+  limit?: PeriodLimit;
+  view?: DetailView;
+}) {
+  const data = await loadReport(accounts, 'opponent', limit);
+  const { report, mistakes, tilt, time } = data;
+  const query = accountsToQuery(accounts);
+  const params: MeParams = { query, path: '/', ...(limit && { limit }) };
+  const detailHref = (v: DetailView) => meHref(params, { view: v });
+  // У соперника тренировки нет; ссылка нужна только карточкам, которые её не показывают.
+  const trainHref = '/train';
+
+  if (view && view !== 'progress') {
+    return (
+      <DetailPage
+        view={view}
+        data={data}
+        trainHref={trainHref}
+        backHref={meHref(params)}
+        perspective="opponent"
+      />
+    );
+  }
+
+  return (
+    <div className="grid gap-6">
+      <MeHeader report={report} errors={data.errors} params={params} perspective="opponent" />
+      {report.totalGames === 0 ? (
+        <p className="text-muted">Партий не найдено — отчёт строить не из чего.</p>
+      ) : (
+        <>
+          {localAnalysisAvailable() && mistakes.analyzedGames < mistakes.totalGames && (
+            <AnalyzeButton
+              perspective="opponent"
+              query={query}
+              analyzed={mistakes.analyzedGames}
+              total={mistakes.totalGames}
+              initiallyRunning={isAnalysisRunning(accounts)}
+            />
+          )}
+          <div className="grid gap-6 xl:grid-cols-[minmax(0,1.5fr)_minmax(0,1fr)]">
+            <HabitHero report={mistakes} perspective="opponent" trainHref={trainHref} />
+            <SteerPanel report={report} moreHref={detailHref('openings')} />
+          </div>
+          <div className="grid gap-6 xl:grid-cols-[minmax(0,1fr)_minmax(0,1.25fr)]">
+            <RepertoirePanel report={report} moreHref={detailHref('openings')} />
+            <MistakesPanel
+              report={mistakes}
+              moreHref={detailHref('mistakes')}
+              perspective="opponent"
+            />
+          </div>
+          <div className="grid gap-6 md:grid-cols-2">
+            <TimePanel
+              time={time}
+              mainTimeClass={data.mainTimeClass}
+              moreHref={detailHref('time')}
+              perspective="opponent"
+            />
+            <TiltPanel tilt={tilt} moreHref={detailHref('tilt')} perspective="opponent" />
+          </div>
+        </>
+      )}
+    </div>
+  );
+}

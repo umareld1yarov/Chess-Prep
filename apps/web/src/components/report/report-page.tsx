@@ -1,55 +1,14 @@
 import { Suspense } from 'react';
-import type { PlayerAccount } from '@chess-prep/engine';
 import Link from 'next/link';
 import { MyGame } from '@/components/me/my-game';
 import { parseLimit, parseView } from '@/components/me/views';
+import { OpponentGame } from '@/components/opponent/opponent-game';
 import { getSavedAccounts } from '@/lib/auth';
-import { accountsToQuery, loadReport, parseQuery } from '@/lib/load-report';
+import { accountsToQuery, parseQuery } from '@/lib/load-report';
 import { PERSPECTIVE_TEXT, type Perspective } from '@/lib/perspective';
-import { cn } from '@/lib/utils';
-import { HabitHero } from './habit-hero';
-import { MistakesCard } from './mistakes-card';
-import { isAnalysisRunning, localAnalysisAvailable } from '@/lib/local-analysis';
-import { AnalyzeButton } from './analyze-button';
-import { ReportSummary } from './report-summary';
-import { ReportView } from './report-view';
 import { SearchForm } from './search-form';
-import { TiltCard } from './tilt-card';
-import { TimeCard } from './time-card';
 
 export type SearchParams = Promise<Record<string, string | string[] | undefined>>;
-
-/** Отчёт по сопернику: карточки одна под другой. «Моя игра» — дашборд, см. MyGame. */
-async function OpponentReport({ accounts }: { accounts: PlayerAccount[] }) {
-  const perspective = 'opponent';
-  const { report, tilt, mistakes, time, errors } = await loadReport(accounts, perspective);
-  const trainHref = `/train?${new URLSearchParams({ ...accountsToQuery(accounts) }).toString()}`;
-  return (
-    <div className="grid gap-6">
-      <ReportSummary report={report} errors={errors} />
-      <HabitHero report={mistakes} perspective={perspective} trainHref={trainHref} />
-      {report.totalGames === 0 ? (
-        <p className="text-sm text-muted">Партий не найдено — отчёт строить не из чего.</p>
-      ) : (
-        <>
-          {localAnalysisAvailable() && (
-            <AnalyzeButton
-              perspective={perspective}
-              query={accountsToQuery(accounts)}
-              analyzed={mistakes.analyzedGames}
-              total={mistakes.totalGames}
-              initiallyRunning={isAnalysisRunning(accounts)}
-            />
-          )}
-          <MistakesCard report={mistakes} perspective={perspective} trainHref={trainHref} />
-          <TimeCard time={time} perspective={perspective} />
-          <TiltCard tilt={tilt} perspective={perspective} />
-          <ReportView report={report} perspective={perspective} trainHref={trainHref} />
-        </>
-      )}
-    </div>
-  );
-}
 
 function ReportSkeleton({ perspective }: { perspective: Perspective }) {
   return (
@@ -64,7 +23,10 @@ function ReportSkeleton({ perspective }: { perspective: Perspective }) {
   );
 }
 
-/** Общая страница «форма с никами → отчёт» для своей игры и для соперника. */
+/**
+ * Общая страница «форма с никами → дашборд» для своей игры (MyGame) и для соперника
+ * (OpponentGame). Без ников — заголовок, пояснение и форма.
+ */
 export async function ReportPage({
   perspective,
   searchParams,
@@ -82,36 +44,33 @@ export async function ReportPage({
   }
   const query = parsed.kind === 'empty' ? undefined : parsed.query;
   const self = perspective === 'self';
-  const limit = self ? parseLimit(raw.last) : undefined;
-  const view = self ? parseView(raw.view) : undefined;
+  const limit = parseLimit(raw.last);
+  const view = parseView(raw.view);
 
   return (
-    <main
-      className={cn(
-        'mx-auto grid grid-cols-[minmax(0,1fr)] gap-8 px-4 py-8 sm:px-8 sm:py-10',
-        self ? 'max-w-[1360px]' : 'max-w-5xl',
-      )}
-    >
-      {/* У «Моей игры» с отчётом своя шапка — с аккаунтами и выбором периода. */}
-      {!(self && parsed.kind === 'ok') && (
-        <>
+    <main className="mx-auto grid max-w-[1360px] grid-cols-[minmax(0,1fr)] gap-8 px-4 py-8 sm:px-8 sm:py-10">
+      {/* С отчётом у дашборда своя шапка — с аккаунтами и выбором периода. */}
+      {parsed.kind !== 'ok' && (
+        <section className="grid max-w-3xl gap-6">
           <header className="grid gap-2">
-            <h1 className="text-4xl font-semibold tracking-tight">{text.title}</h1>
-            {parsed.kind !== 'ok' && <p className="max-w-2xl text-muted">{text.intro}</p>}
+            <h1 className="text-2xl font-semibold tracking-tight sm:text-3xl">{text.title}</h1>
+            <p className="text-muted">{text.intro}</p>
             {self && parsed.kind === 'empty' && (
               <p className="text-sm text-muted">
-                <Link href="/account" className="text-ink underline underline-offset-2">
+                <Link href="/account" className="text-felt underline-offset-2 hover:underline">
                   Сохраните свои ники
                 </Link>{' '}
                 — и этот отчёт будет открываться сразу.
               </p>
             )}
           </header>
-          <SearchForm query={query} perspective={perspective} />
-        </>
+          <div className="rounded-xl border border-stone-200 bg-sheet p-5">
+            <SearchForm query={query} perspective={perspective} />
+          </div>
+          {parsed.kind === 'invalid' && <p className="text-sm text-loss">{parsed.message}</p>}
+        </section>
       )}
 
-      {parsed.kind === 'invalid' && <p className="text-sm text-loss">{parsed.message}</p>}
       {parsed.kind === 'ok' && (
         <Suspense
           key={JSON.stringify({ q: parsed.query, limit, view })}
@@ -120,7 +79,11 @@ export async function ReportPage({
           {self ? (
             <MyGame accounts={parsed.accounts} {...(limit && { limit })} {...(view && { view })} />
           ) : (
-            <OpponentReport accounts={parsed.accounts} />
+            <OpponentGame
+              accounts={parsed.accounts}
+              {...(limit && { limit })}
+              {...(view && { view })}
+            />
           )}
         </Suspense>
       )}

@@ -3,6 +3,7 @@ import { moveUrl, KIND_LABEL } from '@/components/report/mistake-row';
 import { figurine } from '@/lib/figurine';
 import { formatDate, gamesLabel, TIME_CLASS_LABEL } from '@/lib/format';
 import { MOTIF_HEADLINE } from '@/lib/motif-text';
+import type { Perspective } from '@/lib/perspective';
 import { MiniBoard } from './mini-board';
 import { NoData, Panel } from './panel';
 
@@ -100,7 +101,15 @@ function Worst({ section: s }: { section: MistakeSection }) {
 }
 
 /** Ошибки: в какой фазе партии и три самые дорогие — со ссылками на ход в партии. */
-export function MistakesPanel({ report, moreHref }: { report: MistakeReport; moreHref: string }) {
+export function MistakesPanel({
+  report,
+  moreHref,
+  perspective = 'self',
+}: {
+  report: MistakeReport;
+  moreHref: string;
+  perspective?: Perspective;
+}) {
   const s = report.sections.find((x) => !x.insufficientData) ?? report.sections[0];
   return (
     <Panel
@@ -121,7 +130,9 @@ export function MistakesPanel({ report, moreHref }: { report: MistakeReport; mor
       ) : (
         <div className="grid gap-6 md:grid-cols-2 md:divide-x md:divide-stone-200">
           <div className="grid content-start gap-3 md:pr-6">
-            <h3 className="text-sm text-muted">Где ошибаетесь</h3>
+            <h3 className="text-sm text-muted">
+              {perspective === 'self' ? 'Где ошибаетесь' : 'Где ошибается'}
+            </h3>
             <Phases section={s} />
           </div>
           <div className="grid content-start gap-3 md:pl-6">

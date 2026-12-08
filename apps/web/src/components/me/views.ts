@@ -1,6 +1,6 @@
 import type { ReportQuery } from '@/lib/load-report';
 
-/** Подробные разделы «Моей игры»: открываются вместо дашборда по ?view=…. */
+/** Подробные разделы отчёта: открываются вместо дашборда по ?view=…. У соперника нет прогресса. */
 export const DETAIL_VIEWS = ['mistakes', 'progress', 'time', 'tilt', 'openings'] as const;
 export type DetailView = (typeof DETAIL_VIEWS)[number];
 
@@ -19,16 +19,21 @@ export type PeriodLimit = (typeof PERIOD_LIMITS)[number];
 export interface MeParams {
   query: ReportQuery;
   limit?: PeriodLimit;
+  /** Страница отчёта: «Моя игра» (/me) или соперник (/). */
+  path?: '/me' | '/';
 }
 
-/** Адрес «Моей игры» с теми же никами и периодом. */
-export function meHref({ query, limit }: MeParams, extra: Record<string, string> = {}): string {
+/** Адрес отчёта с теми же никами и периодом. */
+export function meHref(
+  { query, limit, path = '/me' }: MeParams,
+  extra: Record<string, string> = {},
+): string {
   const params = new URLSearchParams({
     ...query,
     ...(limit && { last: String(limit) }),
     ...extra,
   });
-  return `/me?${params.toString()}`;
+  return `${path}?${params.toString()}`;
 }
 
 const first = (v: string | string[] | undefined) => (Array.isArray(v) ? v[0] : v);

@@ -1,6 +1,7 @@
 import type { TimeClass, TimeReport, TroubleErrors } from '@chess-prep/engine';
 import { troubleRatio } from '@/components/report/time-text';
 import { gamesLabel, ofGamesLabel, percent, TIME_CLASS_LABEL } from '@/lib/format';
+import type { Perspective } from '@/lib/perspective';
 import { NoData, Panel } from './panel';
 
 const per100 = (errors: number, moves: number) => (100 * errors) / Math.max(1, moves);
@@ -35,7 +36,7 @@ function Bars({ e }: { e: TroubleErrors }) {
 }
 
 /** Больше ли ошибок в цейтноте: «в 2,3 раза больше» — только если разница заметная. */
-function TroubleVerdict({ e }: { e: TroubleErrors }) {
+function TroubleVerdict({ e, self }: { e: TroubleErrors; self: boolean }) {
   const calm = per100(e.calmErrors, e.calmMoves);
   const trouble = per100(e.troubleErrors, e.troubleMoves);
   return (
@@ -45,7 +46,7 @@ function TroubleVerdict({ e }: { e: TroubleErrors }) {
           Когда мало времени, ошибок <b>{troubleRatio(e)}</b> больше.
         </>
       ) : trouble < calm * 0.8 ? (
-        'В цейтноте вы ошибаетесь даже реже, чем обычно.'
+        `В цейтноте ${self ? 'вы ошибаетесь' : 'соперник ошибается'} даже реже, чем обычно.`
       ) : (
         'В цейтноте ошибок примерно столько же, сколько обычно.'
       )}
@@ -58,11 +59,13 @@ export function TimePanel({
   time,
   mainTimeClass,
   moreHref,
+  perspective = 'self',
 }: {
   time: TimeReport;
   /** Контроль «главной ошибки»: все карточки дашборда говорят про один контроль. */
   mainTimeClass: TimeClass | null;
   moreHref: string;
+  perspective?: Perspective;
 }) {
   const s =
     time.sections.find((x) => x.timeClass === mainTimeClass && !x.insufficientData) ??
@@ -96,7 +99,7 @@ export function TimePanel({
           </div>
           {e && e.troubleMoves > 0 && (
             <>
-              <TroubleVerdict e={e} />
+              <TroubleVerdict e={e} self={perspective === 'self'} />
               <Bars e={e} />
             </>
           )}
