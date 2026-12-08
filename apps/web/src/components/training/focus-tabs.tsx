@@ -28,6 +28,7 @@ const GROUPS: { title: string | null; tabs: Tab[] }[] = [
       { focus: 'hanging', label: 'Фигуры без защиты' },
       { focus: 'tactics', label: 'Вилки и связки' },
       { focus: 'mate', label: 'Мат' },
+      { focus: 'sacrifice', label: 'Жертвы' },
     ],
   },
 ];

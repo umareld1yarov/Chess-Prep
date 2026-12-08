@@ -7,13 +7,14 @@ const pos = (
   kind: TrainingPosition['kind'],
   timeTrouble = false,
   motif: TrainingPosition['motif']['type'] = 'other',
-) => ({ phase, kind, timeTrouble, motif: { type: motif } }) as TrainingPosition;
+  sacrifice = false,
+) => ({ phase, kind, timeTrouble, motif: { type: motif }, sacrifice }) as TrainingPosition;
 
 describe('темы тренировки', () => {
   const positions = [
     pos('endgame', 'blunder'),
     pos('endgame', 'mistake', true),
-    pos('opening', 'blunder', false, 'fork'),
+    pos('opening', 'blunder', false, 'fork', true),
   ];
 
   it('считает фазы и зевки (зевки пересекаются с фазами)', () => {
@@ -27,6 +28,7 @@ describe('темы тренировки', () => {
       hanging: 0,
       tactics: 1,
       mate: 0,
+      sacrifice: 1,
     });
   });
 
@@ -34,6 +36,7 @@ describe('темы тренировки', () => {
     expect(positions.filter((p) => matchesFocus(p, 'blunders'))).toHaveLength(2);
     expect(positions.filter((p) => matchesFocus(p, undefined))).toHaveLength(3);
     expect(positions.filter((p) => matchesFocus(p, 'time'))).toHaveLength(1);
+    expect(positions.filter((p) => matchesFocus(p, 'sacrifice'))).toHaveLength(1);
     expect(parseFocus('endgame')).toBe('endgame');
     expect(parseFocus('hack')).toBeUndefined();
     expect(parseOpening("Queen's Pawn Game")).toBe("Queen's Pawn Game");

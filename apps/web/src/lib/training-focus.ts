@@ -14,6 +14,7 @@ export const TRAINING_FOCUSES = [
   'hanging',
   'tactics',
   'mate',
+  'sacrifice',
 ] as const;
 export type TrainingFocus = (typeof TRAINING_FOCUSES)[number];
 
@@ -26,6 +27,7 @@ export const FOCUS_LABEL: Record<TrainingFocus, string> = {
   hanging: 'фигуры без защиты',
   tactics: 'вилки и связки',
   mate: 'мат',
+  sacrifice: 'жертвы',
 };
 
 const isMotifFocus = (f: TrainingFocus): f is MotifGroup =>
@@ -54,6 +56,7 @@ export function matchesFocus(p: TrainingPosition, focus: TrainingFocus | undefin
   if (!focus) return true;
   if (focus === 'blunders') return p.kind === 'blunder';
   if (focus === 'time') return p.timeTrouble;
+  if (focus === 'sacrifice') return p.sacrifice;
   if (isMotifFocus(focus)) return motifGroup(p.motif.type) === focus;
   return p.phase === focus;
 }
@@ -72,11 +75,13 @@ export function countByFocus(
     hanging: 0,
     tactics: 0,
     mate: 0,
+    sacrifice: 0,
   };
   for (const p of positions) {
     counts[p.phase] += 1;
     if (p.kind === 'blunder') counts.blunders += 1;
     if (p.timeTrouble) counts.time += 1;
+    if (p.sacrifice) counts.sacrifice += 1;
     const group = motifGroup(p.motif.type);
     if (group) counts[group] += 1;
   }

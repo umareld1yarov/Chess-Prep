@@ -1,5 +1,6 @@
 import { Chess } from 'chess.js';
 import type { Color, Game, PlayerAccount, TimeClass } from '../game';
+import { missedSacrifice } from '../brilliant/brilliant';
 import { findMistakes } from '../mistakes/find-mistakes';
 import type { MistakeKind } from '../mistakes/judgement';
 import type { MistakeMotif } from '../mistakes/motif';
@@ -38,6 +39,8 @@ export interface TrainingPosition {
   opening: string | null;
   /** Что случилось в партии простыми словами: оставил фигуру, пропустил вилку… */
   motif: MistakeMotif;
+  /** Лучший ход здесь — жертва материала, которую игрок упустил. */
+  sacrifice: boolean;
 }
 
 /** Сколько полуходов продолжения показываем. */
@@ -106,6 +109,7 @@ export function trainingPositions(
         clock: clocks.get(m.ply)?.before ?? null,
         timeTrouble: clocks.get(m.ply)?.inTrouble ?? false,
         motif: m.motif,
+        sacrifice: missedSacrifice(m) !== null,
       });
     }
   }

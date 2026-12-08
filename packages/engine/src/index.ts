@@ -102,3 +102,9 @@ export {
   type Evaluate,
 } from './analysis/analyze-game';
 export { checkEvals } from './analysis/check-evals';
+export {
+  analyzeBrilliant,
+  missedSacrifice,
+  type BrilliantMove,
+  type BrilliantReport,
+} from './brilliant/brilliant';

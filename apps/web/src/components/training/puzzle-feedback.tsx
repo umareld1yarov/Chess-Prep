@@ -57,7 +57,9 @@ export function PuzzleFeedback({
       </p>
       {status === 'solving' && (
         <p className="text-lg leading-snug font-semibold">
-          В этой позиции вы допустили {KIND_LABEL[p.kind]}. Найдите лучший ход.
+          {p.sacrifice
+            ? 'Здесь была сильная жертва, а вы её упустили. Найдите её.'
+            : `В этой позиции вы допустили ${KIND_LABEL[p.kind]}. Найдите лучший ход.`}
         </p>
       )}
       {status === 'checking' && (
