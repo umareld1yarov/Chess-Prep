@@ -1,5 +1,6 @@
 import type { PlanItem } from '@chess-prep/engine';
-import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
+import { NoData, Panel } from '@/components/me/panel';
+import { cn } from '@/lib/utils';
 import { formatLine, gamesLabel, inGamesLabel, percent } from '@/lib/format';
 import { lineEndText } from '@/lib/matchup-text';
 import { EvidenceLinks } from '../report/evidence-links';
@@ -10,21 +11,21 @@ function SteerItem({ item }: { item: Extract<PlanItem, { kind: 'steer' }> }) {
   const where =
     w.kind === 'line' ? (
       <>
-        Ведите в линию <span className="font-mono">{formatLine(w.moves)}</span>
+        Ведите в линию <span>{formatLine(w.moves)}</span>
       </>
     ) : (
       <>Ведите в дебют «{openingNameRu(w.name ?? '')}»</>
     );
   return (
     <>
-      <div className="font-medium">{where}</div>
-      <div className="text-sm">
+      <h3 className="text-[15px] font-medium">{where}</h3>
+      <p className="text-sm leading-relaxed text-stone-700">
         Соперник набирает тут <b className="text-loss">{percent(w.stats.score)}</b> в{' '}
         {inGamesLabel(w.stats.games)}, обычно — {percent(w.baseline)}.{' '}
         {item.youPlayIt
           ? 'Вы уже играете так — остаётся освежить линию.'
           : 'Вы так обычно не играете — подготовьте эту линию заранее.'}
-      </div>
+      </p>
       <EvidenceLinks examples={w.stats.examples} />
     </>
   );
@@ -35,17 +36,17 @@ function MeetingItem({ item }: { item: Extract<PlanItem, { kind: 'favorable' | '
   const favorable = item.kind === 'favorable';
   return (
     <>
-      <div className="font-medium">
+      <h3 className="text-[15px] font-medium">
         {openingNameRu(m.name)} — {favorable ? 'ваша зона' : 'зона риска'}
-      </div>
-      <div className="text-sm">
+      </h3>
+      <p className="text-sm leading-relaxed text-stone-700">
         Вы набираете {percent(m.me.score)} в {inGamesLabel(m.me.games)}, соперник —{' '}
         {percent(m.opponent.score)} в {inGamesLabel(m.opponent.games)}. С поправкой на обычный
         уровень каждого перевес {favorable ? 'у вас' : 'у соперника'}.{' '}
         {favorable
           ? 'Если партия пойдёт сюда — играйте уверенно.'
           : 'Освежите линии или уходите из этого дебюта раньше.'}
-      </div>
+      </p>
       <EvidenceLinks examples={m.opponent.examples} />
     </>
   );
@@ -55,15 +56,14 @@ function PrepareItem({ item }: { item: Extract<PlanItem, { kind: 'prepare' }> })
   const last = item.line.moves.at(-1);
   return (
     <>
-      <div className="font-medium">
-        Ожидаемая линия:{' '}
-        <span className="font-mono">{formatLine(item.line.moves.map((m) => m.san))}</span>
-      </div>
-      <div className="text-sm">
+      <h3 className="text-[15px] font-medium">
+        Ожидаемая линия: <span>{formatLine(item.line.moves.map((m) => m.san))}</span>
+      </h3>
+      <p className="text-sm leading-relaxed text-stone-700">
         {last && `До этой позиции дошли ${gamesLabel(last.me.games)} у вас и `}
         {last && `${gamesLabel(last.opponent.games)} у соперника. `}
         {lineEndText(item.line)}
-      </div>
+      </p>
     </>
   );
 }
@@ -83,28 +83,30 @@ function Item({ item }: { item: PlanItem }) {
 /** Главная карточка: 3–5 конкретных пунктов на партию, у каждого — партии-доказательства. */
 export function GamePlanCard({ plan }: { plan: PlanItem[] }) {
   return (
-    <Card className="border-felt">
-      <CardHeader>
-        <CardTitle>План на партию</CardTitle>
-        <CardDescription>
-          Собран из ваших партий и партий соперника. Каждый пункт — с выборкой и ссылками на партии.
-        </CardDescription>
-      </CardHeader>
-      <CardContent>
-        {plan.length === 0 ? (
-          <p className="text-sm text-muted">
-            Явных зацепок нет: общих линий мало. Посмотрите ожидаемую линию и общие дебюты ниже.
-          </p>
-        ) : (
-          <ol className="grid list-decimal gap-4 pl-5">
-            {plan.map((item, i) => (
-              <li key={i} className="grid gap-1 pl-1">
+    <Panel icon="target" iconClass="text-felt" title="План на партию">
+      {plan.length === 0 ? (
+        <NoData>
+          Явных зацепок нет: общих линий мало. Посмотрите ожидаемую линию и общие дебюты.
+        </NoData>
+      ) : (
+        <ol className="-my-3 divide-y divide-stone-200">
+          {plan.map((item, i) => (
+            <li key={i} className="grid grid-cols-[20px_1fr] gap-x-3 py-3">
+              <span
+                className={cn(
+                  'pt-0.5 text-sm tabular-nums',
+                  i === 0 ? 'font-semibold text-felt' : 'text-muted',
+                )}
+              >
+                {i + 1}
+              </span>
+              <div className="grid gap-1">
                 <Item item={item} />
-              </li>
-            ))}
-          </ol>
-        )}
-      </CardContent>
-    </Card>
+              </div>
+            </li>
+          ))}
+        </ol>
+      )}
+    </Panel>
   );
 }

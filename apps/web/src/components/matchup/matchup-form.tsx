@@ -13,8 +13,8 @@ function PlayerFields({
   query?: ReportQuery;
 }) {
   return (
-    <fieldset className="grid gap-3 rounded-xl border border-stone-200 bg-sheet p-4">
-      <legend className="px-1 text-sm font-semibold">{title}</legend>
+    <fieldset className="grid content-start gap-3">
+      <legend className="mb-3 text-sm font-semibold">{title}</legend>
       <label className="grid gap-1.5 text-sm font-medium">
         Lichess
         <Input
@@ -40,8 +40,8 @@ function PlayerFields({
 /** GET-форма: оба игрока попадают в адрес, разбором можно поделиться ссылкой. */
 export function MatchupForm({ query }: { query?: MatchupQuery }) {
   return (
-    <form action="/vs" className="grid gap-3">
-      <div className="grid gap-3 sm:grid-cols-2">
+    <form action="/vs" className="grid gap-5">
+      <div className="grid gap-x-6 gap-y-5 sm:grid-cols-2">
         <PlayerFields title="Вы" prefix={ME_PREFIX} query={query?.me} />
         <PlayerFields title="Соперник" prefix="" query={query?.opponent} />
       </div>

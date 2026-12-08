@@ -1,68 +1,56 @@
-import type { Meeting } from '@chess-prep/engine';
-import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
+import type { Meeting, OutcomeStats } from '@chess-prep/engine';
+import { NoData, Panel } from '@/components/me/panel';
 import { cn } from '@/lib/utils';
+import { gamesLabel } from '@/lib/format';
 import { VERDICT_CLASS, VERDICT_LABEL } from '@/lib/matchup-text';
 import { ResultBar } from '../report/result-bar';
 import { openingNameRu } from '@/lib/opening-names';
 
 const MAX_ROWS = 6;
 
+function Side({ label, stats }: { label: string; stats: OutcomeStats }) {
+  return (
+    <div className="flex items-center gap-2 text-sm">
+      <span className="w-20 shrink-0 text-muted">{label}</span>
+      <ResultBar stats={stats} />
+      <span className="text-xs whitespace-nowrap text-muted">{gamesLabel(stats.games)}</span>
+    </div>
+  );
+}
+
 /** Дебюты, которые есть в репертуаре обоих, и на чьей они стороне. */
 export function MeetingsCard({ meetings }: { meetings: Meeting[] }) {
   return (
-    <Card>
-      <CardHeader>
-        <CardTitle>Где вы встретитесь</CardTitle>
-        <CardDescription>
-          Дебюты из репертуара обоих, от самых вероятных. Перевес считаем относительно обычного
-          уровня каждого: соперники у вас разные, поэтому сырые проценты сравнивать нельзя.
-        </CardDescription>
-      </CardHeader>
-      <CardContent className="overflow-x-auto">
-        {meetings.length === 0 ? (
-          <p className="text-sm text-muted">Общих дебютов нет — ваши репертуары не пересекаются.</p>
-        ) : (
-          <table className="w-full text-sm">
-            <thead className="text-left text-xs text-muted">
-              <tr>
-                <th className="py-2 pr-3 font-normal">Дебют</th>
-                <th className="py-2 pr-3 font-normal">Вы</th>
-                <th className="py-2 pr-3 font-normal">Соперник</th>
-                <th className="py-2 font-normal">Итог</th>
-              </tr>
-            </thead>
-            <tbody>
-              {meetings.slice(0, MAX_ROWS).map((m) => (
-                <tr key={m.name} className="border-t border-stone-100">
-                  <td className="py-2.5 pr-3 font-medium">{openingNameRu(m.name)}</td>
-                  <td className="py-2.5 pr-3">
-                    <div className="flex items-center gap-2">
-                      <ResultBar stats={m.me} />
-                      <span className="text-xs text-muted">{m.me.games}</span>
-                    </div>
-                  </td>
-                  <td className="py-2.5 pr-3">
-                    <div className="flex items-center gap-2">
-                      <ResultBar stats={m.opponent} />
-                      <span className="text-xs text-muted">{m.opponent.games}</span>
-                    </div>
-                  </td>
-                  <td className="py-2.5">
-                    <span
-                      className={cn(
-                        'whitespace-nowrap rounded-full border px-2 py-0.5 text-xs',
-                        VERDICT_CLASS[m.verdict],
-                      )}
-                    >
-                      {VERDICT_LABEL[m.verdict]}
-                    </span>
-                  </td>
-                </tr>
-              ))}
-            </tbody>
-          </table>
-        )}
-      </CardContent>
-    </Card>
+    <Panel icon="versus" title="Где вы встретитесь">
+      <p className="-mt-2 text-sm text-muted">
+        Дебюты из репертуара обоих, от самых вероятных. Перевес — с поправкой на обычный уровень
+        каждого: соперники у вас разные, сырые проценты сравнивать нельзя.
+      </p>
+      {meetings.length === 0 ? (
+        <NoData>Общих дебютов нет — ваши репертуары не пересекаются.</NoData>
+      ) : (
+        <ul className="divide-y divide-stone-200 border-t border-stone-200">
+          {meetings.slice(0, MAX_ROWS).map((m) => (
+            <li key={m.name} className="grid gap-2 py-3 last:pb-0">
+              <div className="flex items-start justify-between gap-3">
+                <h3 className="text-[15px] font-medium">{openingNameRu(m.name)}</h3>
+                <span
+                  className={cn(
+                    'shrink-0 rounded-md border px-2 py-0.5 text-xs whitespace-nowrap',
+                    VERDICT_CLASS[m.verdict],
+                  )}
+                >
+                  {VERDICT_LABEL[m.verdict]}
+                </span>
+              </div>
+              <div className="flex flex-wrap gap-x-8 gap-y-1.5">
+                <Side label="Вы" stats={m.me} />
+                <Side label="Соперник" stats={m.opponent} />
+              </div>
+            </li>
+          ))}
+        </ul>
+      )}
+    </Panel>
   );
 }
