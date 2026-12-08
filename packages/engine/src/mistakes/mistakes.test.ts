@@ -73,6 +73,11 @@ describe('findMistakes', () => {
     expect(findMistakes(mated(), 'white')?.mistakes).toEqual([]);
     expect(findMistakes(makeGame(), 'white')).toBeNull();
   });
+
+  it('мат — не зевок, даже если после него Lichess дал пустую оценку (0,00)', () => {
+    const game = makeGame({ moves: MOVES, evals: [...EVALS, { cp: 0 }] });
+    expect(findMistakes(game, 'white')?.mistakes).toEqual([]);
+  });
 });
 
 describe('analyzeMistakes', () => {

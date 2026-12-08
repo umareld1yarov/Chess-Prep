@@ -67,6 +67,9 @@ export function findMistakes(game: Game, color: Color): GameMistakes | null {
     }
     const mover: Color = ply % 2 === 0 ? 'white' : 'black';
     if (mover !== color) continue;
+    // Мат — лучший ход по определению. После него оценки нет (Lichess пишет пустую),
+    // и без этой проверки «мат в 1 → 0,00» выглядел бы как зевок.
+    const delivered = chess.isCheckmate();
     const before = ply === 0 ? START_EVAL : evals[ply - 1];
     const after = evals[ply];
     if (!before || !after) continue;
@@ -74,7 +77,7 @@ export function findMistakes(game: Game, color: Color): GameMistakes | null {
     const phase = phaseOf(fenBefore, ply);
     movesByPhase[phase] += 1;
     const loss = chanceLoss(before, after, mover);
-    const kind = judge(loss);
+    const kind = delivered ? null : judge(loss);
     if (!kind) continue;
     const bestSan = after.best ? uciToSan(fenBefore, after.best) : undefined;
     mistakes.push({
