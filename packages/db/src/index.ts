@@ -9,9 +9,11 @@ export { getTrainingCard, getTrainingCards, saveTrainingCard } from './training'
 export { loadCachedGames, type CachedGames, type LoadCachedOptions } from './game-cache/load';
 export { CACHE_FRESH_MS } from './game-cache/fetch-plan';
 export {
+  readCachedGame,
   readPositionEvals,
   readUnanalyzedGames,
   saveGameEvals,
+  saveMissingGameEvals,
   savePositionEvals,
   type StoredEval,
 } from './evals/store';

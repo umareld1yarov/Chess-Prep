@@ -22,7 +22,7 @@ const sorted = (s: Search) => [...s.lines.values()].sort((a, b) => a.multipv - b
  * Один Web Worker со Stockfish на всю страницу. Новая позиция прерывает старый анализ:
  * сначала `stop`, затем после `bestmove` запускается последняя запрошенная позиция.
  */
-class BrowserEngine {
+export class BrowserEngine {
   private readonly worker: Worker;
   private ready = false;
   private outbox: string[] = [];
@@ -30,7 +30,8 @@ class BrowserEngine {
   private pending: Search | null = null;
   private stopping = false;
 
-  constructor() {
+  /** `multiPv` — сколько линий считать: для доски анализа 2, для разбора партий хватит одной. */
+  constructor(private readonly multiPv = MULTI_PV) {
     this.worker = new Worker(ENGINE_URL);
     this.worker.onmessage = (e: MessageEvent) => {
       if (typeof e.data === 'string') this.onLine(e.data);
@@ -55,6 +56,11 @@ class BrowserEngine {
         lines: new Map(),
       });
     });
+  }
+
+  /** Выключает движок: Web Worker останавливается, ждущие оценки не завершатся. */
+  quit(): void {
+    this.worker.terminate();
   }
 
   private request(search: Search): Search {
@@ -92,7 +98,7 @@ class BrowserEngine {
 
   private onLine(line: string): void {
     if (line === 'uciok') {
-      this.worker.postMessage(`setoption name MultiPV value ${MULTI_PV}`);
+      this.worker.postMessage(`setoption name MultiPV value ${this.multiPv}`);
       this.ready = true;
       for (const command of this.outbox) this.worker.postMessage(command);
       this.outbox = [];

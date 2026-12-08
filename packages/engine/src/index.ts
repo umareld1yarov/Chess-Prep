@@ -93,3 +93,12 @@ export {
   type RepertoireReport,
   type RepertoireSection,
 } from './repertoire';
+export {
+  analyzeGame,
+  DEEP_DEPTH,
+  positionKey,
+  SHALLOW_DEPTH,
+  type EngineEval,
+  type Evaluate,
+} from './analysis/analyze-game';
+export { checkEvals } from './analysis/check-evals';

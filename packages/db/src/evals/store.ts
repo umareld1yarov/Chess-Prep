@@ -1,4 +1,4 @@
-import type { Game, MoveEval, PlayerAccount } from '@chess-prep/engine';
+import type { Game, MoveEval, Platform, PlayerAccount } from '@chess-prep/engine';
 import type { Db } from '../client';
 import type { Json } from '../database.types';
 import { cachedGameSchema } from '../game-cache/game-schema';
@@ -107,4 +107,37 @@ export async function savePositionEvals(
   }));
   const { error } = await db.from('position_evals').upsert(rows, { onConflict: 'fen' });
   if (error) throw fail('сохранить кеш позиций', error.message);
+}
+
+/** Одна сохранённая партия из общего кеша; null — такой нет. */
+export async function readCachedGame(db: Db, platform: Platform, id: string): Promise<Game | null> {
+  const { data, error } = await db
+    .from('games')
+    .select('data')
+    .eq('platform', platform)
+    .eq('id', id)
+    .maybeSingle();
+  if (error) throw fail('прочитать партию', error.message);
+  return data ? (parseGames([data])[0] ?? null) : null;
+}
+
+/**
+ * Оценки из браузера пользователя: записываются, только если у партии их ещё нет, — разбор
+ * воркера или Lichess не перезаписать. true — сохранено.
+ */
+export async function saveMissingGameEvals(
+  db: Db,
+  game: Game,
+  evals: MoveEval[],
+): Promise<boolean> {
+  const data = { ...game, evals } as unknown as NonNullable<Json>;
+  const { data: rows, error } = await db
+    .from('games')
+    .update({ data })
+    .eq('platform', game.platform)
+    .eq('id', game.id)
+    .is('data->evals', null)
+    .select('id');
+  if (error) throw fail('сохранить оценки партии', error.message);
+  return rows.length > 0;
 }

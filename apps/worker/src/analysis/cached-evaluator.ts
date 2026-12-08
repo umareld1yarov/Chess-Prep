@@ -1,6 +1,6 @@
 import { readPositionEvals, savePositionEvals, type Db, type StoredEval } from '@chess-prep/db';
-import type { EngineEval, UciEngine } from '../stockfish/uci-engine';
-import { positionKey, type Evaluate } from './analyze-game';
+import { positionKey, type EngineEval, type Evaluate } from '@chess-prep/engine';
+import type { UciEngine } from '../stockfish/uci-engine';
 
 export interface EvalStats {
   cached: number;

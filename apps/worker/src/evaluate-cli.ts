@@ -11,8 +11,7 @@
 import { availableParallelism } from 'node:os';
 import { fileURLToPath } from 'node:url';
 import { createAdminClient, readUnanalyzedGames, saveGameEvals, type Db } from '@chess-prep/db';
-import type { Game } from '@chess-prep/engine';
-import { analyzeGame } from './analysis/analyze-game';
+import { analyzeGame, type Game } from '@chess-prep/engine';
 import { cachedEvaluator, type EvalStats } from './analysis/cached-evaluator';
 import { flagValue, parseAccount, positional } from './cli-args';
 import { startEngine } from './stockfish/start-engine';

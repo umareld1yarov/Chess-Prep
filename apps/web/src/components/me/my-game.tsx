@@ -2,7 +2,7 @@ import { buildWeeklyPlan, type PlayerAccount } from '@chess-prep/engine';
 import { AnalyzeButton } from '@/components/report/analyze-button';
 import { HabitHero } from '@/components/report/habit-hero';
 import { accountsToQuery, loadReport } from '@/lib/load-report';
-import { isAnalysisRunning, localAnalysisAvailable } from '@/lib/local-analysis';
+import { getAdminDb } from '@/lib/supabase/server';
 import { DetailPage } from './detail-page';
 import { MeHeader } from './me-header';
 import { MistakesPanel } from './mistakes-panel';
@@ -51,13 +51,13 @@ export async function MyGame({
         <p className="text-muted">Партий не найдено — отчёт строить не из чего.</p>
       ) : (
         <>
-          {localAnalysisAvailable() && mistakes.analyzedGames < mistakes.totalGames && (
+          {getAdminDb() && (
             <AnalyzeButton
               perspective="self"
               query={query}
               analyzed={mistakes.analyzedGames}
               total={mistakes.totalGames}
-              initiallyRunning={isAnalysisRunning(accounts)}
+              autoStart
             />
           )}
           <div className="grid gap-6 xl:grid-cols-[minmax(0,1.5fr)_minmax(0,1fr)]">

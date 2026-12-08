@@ -8,7 +8,7 @@ import { meHref, type DetailView, type MeParams, type PeriodLimit } from '@/comp
 import { AnalyzeButton } from '@/components/report/analyze-button';
 import { HabitHero } from '@/components/report/habit-hero';
 import { accountsToQuery, loadReport } from '@/lib/load-report';
-import { isAnalysisRunning, localAnalysisAvailable } from '@/lib/local-analysis';
+import { getAdminDb } from '@/lib/supabase/server';
 import { RepertoirePanel } from './repertoire-panel';
 import { SteerPanel } from './steer-panel';
 
@@ -49,13 +49,12 @@ export async function OpponentGame({
         <p className="text-muted">Партий не найдено — отчёт строить не из чего.</p>
       ) : (
         <>
-          {localAnalysisAvailable() && mistakes.analyzedGames < mistakes.totalGames && (
+          {getAdminDb() && (
             <AnalyzeButton
               perspective="opponent"
               query={query}
               analyzed={mistakes.analyzedGames}
               total={mistakes.totalGames}
-              initiallyRunning={isAnalysisRunning(accounts)}
             />
           )}
           <div className="grid gap-6 xl:grid-cols-[minmax(0,1.5fr)_minmax(0,1fr)]">

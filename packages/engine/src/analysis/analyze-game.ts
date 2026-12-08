@@ -1,6 +1,11 @@
 import { Chess } from 'chess.js';
-import { winningChances, type Game, type MoveEval } from '@chess-prep/engine';
-import type { EngineEval } from '../stockfish/uci-engine';
+import type { Game, MoveEval } from '../game';
+import { winningChances } from '../mistakes/judgement';
+
+/** Оценка позиции от движка: с точки зрения белых, лучший ход и главная линия (UCI). */
+export interface EngineEval extends MoveEval {
+  pv?: string[];
+}
 
 /** Быстрый проход по всем позициям партии. */
 export const SHALLOW_DEPTH = 10;
@@ -44,7 +49,7 @@ function lossAt(ply: number, evals: readonly (MoveEval | undefined)[]): number {
 }
 
 /** Позиции после каждого хода; после мата позиции нет — оценивать там нечего. */
-function replay(game: Game): string[] {
+function replay(game: Pick<Game, 'moves'>): string[] {
   const chess = new Chess();
   const fens: string[] = [];
   for (const san of game.moves) {
@@ -62,12 +67,17 @@ function replay(game: Game): string[] {
 /**
  * Оценки Stockfish для партии в формате `Game.evals`: всё на малой глубине,
  * затем ходы с заметной потерей — заново на большой. Лучший ход сохраняется
- * только у неудачных ходов (как у Lichess), чтобы не раздувать партию.
+ * только у неудачных ходов (как у Lichess), чтобы не раздувать партию. Глубины можно
+ * уменьшить (разбор в браузере слабее нативного Stockfish).
  */
-export async function analyzeGame(game: Game, evaluate: Evaluate): Promise<MoveEval[]> {
+export async function analyzeGame(
+  game: Pick<Game, 'moves'>,
+  evaluate: Evaluate,
+  depths: { shallow?: number; deep?: number } = {},
+): Promise<MoveEval[]> {
   const fens = replay(game);
   if (fens.length === 0) return [];
-  const shallow = await evaluate([START_FEN, ...fens], SHALLOW_DEPTH);
+  const shallow = await evaluate([START_FEN, ...fens], depths.shallow ?? SHALLOW_DEPTH);
   const at = (map: Map<string, EngineEval>, fen: string | undefined) =>
     fen === undefined ? undefined : map.get(positionKey(fen));
   const quick = fens.map((fen) => at(shallow, fen));
@@ -79,7 +89,7 @@ export async function analyzeGame(game: Game, evaluate: Evaluate): Promise<MoveE
     const after = fens[ply];
     if (after) critical.add(after);
   });
-  const deep = await evaluate([...critical], DEEP_DEPTH);
+  const deep = await evaluate([...critical], depths.deep ?? DEEP_DEPTH);
   const best = (fen: string | undefined) => at(deep, fen) ?? at(shallow, fen);
 
   const final = fens.map((fen) => best(fen));

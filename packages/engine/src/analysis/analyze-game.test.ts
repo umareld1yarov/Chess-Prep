@@ -1,7 +1,14 @@
 import { describe, expect, it } from 'vitest';
-import { findMistakes, type Game } from '@chess-prep/engine';
-import type { EngineEval } from '../stockfish/uci-engine';
-import { analyzeGame, DEEP_DEPTH, positionKey, SHALLOW_DEPTH, type Evaluate } from './analyze-game';
+import type { Game } from '../game';
+import { findMistakes } from '../mistakes/find-mistakes';
+import {
+  analyzeGame,
+  DEEP_DEPTH,
+  positionKey,
+  SHALLOW_DEPTH,
+  type EngineEval,
+  type Evaluate,
+} from './analyze-game';
 
 // 1. e4 e5 2. Bc4 Nc6 3. Qh5 Nf6?? 4. Qxf7#
 const game: Game = {

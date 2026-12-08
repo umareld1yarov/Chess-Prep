@@ -1,14 +1,9 @@
 import { spawn, type ChildProcessWithoutNullStreams } from 'node:child_process';
 import { createInterface } from 'node:readline';
-import type { MoveEval } from '@chess-prep/engine';
+import type { EngineEval } from '@chess-prep/engine';
 
 /** Сколько полуходов главной линии храним. */
 const MAX_PV = 10;
-
-/** Оценка позиции с точки зрения белых, лучший ход и главная линия (UCI). */
-export interface EngineEval extends MoveEval {
-  pv?: string[];
-}
 
 /**
  * Движок, говорящий по UCI через stdin/stdout: WASM-сборка Stockfish под Node
