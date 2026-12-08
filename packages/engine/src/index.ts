@@ -34,6 +34,7 @@ export {
   type TroubleErrors,
 } from './time/time-trouble';
 export { formatClock } from './time/clock-moves';
+export type { TimeTask } from './weekly-plan/time-task';
 export {
   analyzeMistakes,
   MISTAKES_MIN_GAMES,

@@ -1,8 +1,8 @@
 import { z } from 'zod';
 import type { TrainingPosition } from '@chess-prep/engine';
 
-/** На чём сосредоточена тренировка: фаза партии или только зевки (из задач плана недели). */
-export const TRAINING_FOCUSES = ['opening', 'middlegame', 'endgame', 'blunders'] as const;
+/** На чём сосредоточена тренировка: фаза партии, только зевки или ошибки в цейтноте. */
+export const TRAINING_FOCUSES = ['opening', 'middlegame', 'endgame', 'blunders', 'time'] as const;
 export type TrainingFocus = (typeof TRAINING_FOCUSES)[number];
 
 export const FOCUS_LABEL: Record<TrainingFocus, string> = {
@@ -10,6 +10,7 @@ export const FOCUS_LABEL: Record<TrainingFocus, string> = {
   middlegame: 'миттельшпиль',
   endgame: 'эндшпиль',
   blunders: 'зевки',
+  time: 'цейтнот',
 };
 
 /** ?focus=… из адреса; неизвестное значение — без фокуса. */
@@ -33,17 +34,27 @@ export function parseOpening(value: string | string[] | undefined): string | und
 
 export function matchesFocus(p: TrainingPosition, focus: TrainingFocus | undefined): boolean {
   if (!focus) return true;
-  return focus === 'blunders' ? p.kind === 'blunder' : p.phase === focus;
+  if (focus === 'blunders') return p.kind === 'blunder';
+  if (focus === 'time') return p.timeTrouble;
+  return p.phase === focus;
 }
 
-/** Сколько позиций в каждой теме (зевки пересекаются с фазами) и всего. */
+/** Сколько позиций в каждой теме (зевки и цейтнот пересекаются с фазами) и всего. */
 export function countByFocus(
   positions: readonly TrainingPosition[],
 ): Record<TrainingFocus | 'all', number> {
-  const counts = { all: positions.length, opening: 0, middlegame: 0, endgame: 0, blunders: 0 };
+  const counts = {
+    all: positions.length,
+    opening: 0,
+    middlegame: 0,
+    endgame: 0,
+    blunders: 0,
+    time: 0,
+  };
   for (const p of positions) {
     counts[p.phase] += 1;
     if (p.kind === 'blunder') counts.blunders += 1;
+    if (p.timeTrouble) counts.time += 1;
   }
   return counts;
 }

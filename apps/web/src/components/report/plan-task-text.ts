@@ -1,7 +1,15 @@
-import type { GamePhase, PlanTask } from '@chess-prep/engine';
-import { formatLine, gamesLabel, moveLabel, percent, TIME_CLASS_LABEL } from '@/lib/format';
+import type { GamePhase, PlanTask, TimeTask } from '@chess-prep/engine';
+import {
+  formatLine,
+  gamesLabel,
+  moveLabel,
+  ofGamesLabel,
+  percent,
+  TIME_CLASS_LABEL,
+} from '@/lib/format';
 import type { TrainingFocus } from '@/lib/training-focus';
 import { openingNameRu } from '@/lib/opening-names';
+import { troubleRatio } from './time-text';
 
 /** Текст задачи плана: что делаем, почему (с цифрами) и куда идти. */
 export interface TaskText {
@@ -31,6 +39,48 @@ const PHASE_OF: Record<GamePhase, string> = {
 const COLOR_BY = { white: 'белыми', black: 'чёрными' } as const;
 
 const decimal = (x: number) => x.toFixed(1).replace('.', ',');
+
+const per100 = (errors: number, moves: number) => decimal((100 * errors) / Math.max(1, moves));
+
+/** Задача про часы: проигрыши по времени, ошибки в цейтноте или долгий дебют. */
+function timeTaskText(t: TimeTask): TaskText {
+  const where = `${TIME_CLASS_LABEL[t.timeClass].toLowerCase()}, ${gamesLabel(t.games)}`;
+  const rule = 'Правило недели: к середине партии на часах — не меньше половины времени.';
+  const train = { focus: 'time' as const, linkLabel: 'Тренировать: цейтнот' };
+  switch (t.problem) {
+    case 'flagging':
+      return {
+        title: 'Не проигрывать по времени',
+        why: `${t.lostOnTime} из ${t.losses} поражений — по времени (${where}).`,
+        todo: `${rule} Мало времени — играйте простые надёжные ходы, лучший не ищите.`,
+        ...train,
+      };
+    case 'trouble-errors': {
+      const e = t.errors;
+      return {
+        title: 'Меньше ошибок в цейтноте',
+        why: e
+          ? `В цейтноте вы ошибаетесь ${troubleRatio(e)} чаще (ошибок и зевков на 100 ходов: ` +
+            `${per100(e.troubleErrors, e.troubleMoves)} против ${per100(e.calmErrors, e.calmMoves)}). ` +
+            `Цейтнот был в ${t.troubleGames} из ${ofGamesLabel(t.games)} ` +
+            `(${TIME_CLASS_LABEL[t.timeClass].toLowerCase()}).`
+          : `Цейтнот был в ${t.troubleGames} из ${ofGamesLabel(t.games)} (${where}).`,
+        todo: `${rule} И решите позиции из своих ошибок в цейтноте.`,
+        ...train,
+      };
+    }
+    case 'slow-opening':
+      return {
+        title: 'Быстрее в дебюте',
+        why:
+          `На первые 10 ходов уходит ${percent(t.opening?.you ?? 0)} времени, у соперников — ` +
+          `${percent(t.opening?.opponents ?? 0)} (${where}).`,
+        todo:
+          'Повторите первые 8–10 ходов своих основных дебютов, чтобы играть их не думая. ' +
+          'Сэкономленное время пригодится в миттельшпиле.',
+      };
+  }
+}
 
 export function taskText(t: PlanTask): TaskText {
   switch (t.kind) {
@@ -84,6 +134,8 @@ export function taskText(t: PlanTask): TaskText {
           'Правило недели: проиграли — перерыв 10–15 минут. Два поражения подряд — ' +
           'конец игровой сессии.',
       };
+    case 'time':
+      return timeTaskText(t);
     case 'daily':
       return {
         title: 'Каждый день — 10 позиций',

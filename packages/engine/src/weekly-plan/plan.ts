@@ -4,6 +4,8 @@ import type { GamePhase } from '../mistakes/phase';
 import type { RepertoireReport } from '../repertoire';
 import { MAX_EXAMPLES, type GameRef } from '../stats';
 import type { TiltReport } from '../tilt';
+import type { TimeReport } from '../time/time-trouble';
+import { timeTask, type TimeTask } from './time-task';
 
 /** Не больше задач в неделю: 3–4 — столько реально сделать. */
 export const MAX_PLAN_TASKS = 4;
@@ -53,6 +55,7 @@ export type PlanTask =
       games: number;
       examples: GameRef[];
     }
+  | TimeTask
   /** Повторение своих позиций — каждый день, в любой неделе. */
   | { kind: 'daily' };
 
@@ -125,17 +128,21 @@ function openingTasks(report: RepertoireReport): PlanTask[] {
 
 /**
  * План на неделю из готовых отчётов «Моей игры»: 3–4 задачи по самым заметным слабостям
- * (ошибки → дебют → тильт) и ежедневное повторение своих позиций. У каждой задачи — данные
+ * (ошибки → время → дебют → тильт) и ежедневное повторение своих позиций. У каждой задачи — данные
  * и партии-доказательства; где данных мало, задачи нет.
  */
 export function buildWeeklyPlan(
   mistakes: MistakeReport,
   repertoire: RepertoireReport,
   tilt: TiltReport,
+  time: TimeReport = { totalGames: 0, gamesWithClocks: 0, sections: [] },
 ): WeeklyPlan {
   const tasks: PlanTask[] = [];
   const mistake = mistakeTask(mistakes);
   if (mistake) tasks.push(mistake);
+  // На уровне 1000–1800 цейтнот стоит очков чаще, чем дебютная теория, — поэтому раньше дебюта.
+  const clock = timeTask(time);
+  if (clock) tasks.push(clock);
   tasks.push(...openingTasks(repertoire));
   if (tilt.tilts) {
     tasks.push({

@@ -12,12 +12,15 @@ export const PROGRESS_MIN_GAMES = 10;
 /** Ходов в фазе за период, чтобы считать долю ошибок в ней. */
 const MIN_PHASE_MOVES = 30;
 
-export type ProgressKey = 'blunders' | 'errors' | GamePhase | 'score';
+export type ProgressKey = 'blunders' | 'errors' | GamePhase | 'timeTrouble' | 'score';
 export type Trend = 'better' | 'worse' | 'same';
 
 export interface ProgressMetric {
   key: ProgressKey;
-  /** blunders/errors — за партию, фазы — ошибок на 100 ходов, score — очки 0..1. */
+  /**
+   * blunders/errors — за партию, фазы — ошибок на 100 ходов,
+   * timeTrouble — доля партий с цейтнотом 0..1, score — очки 0..1.
+   */
   earlier: number | null;
   recent: number | null;
   lowerIsBetter: boolean;
@@ -52,6 +55,7 @@ const MIN_CHANGE: Record<ProgressKey, number> = {
   opening: 0.5,
   middlegame: 0.5,
   endgame: 0.5,
+  timeTrouble: 0.1,
   score: 0.05,
 };
 const MIN_RELATIVE = 0.15;
@@ -91,6 +95,8 @@ function metricsOf(earlier: PeriodTotals, recent: PeriodTotals): ProgressMetric[
       ? (100 * p.phaseErrors[ph]) / p.phaseMoves[ph]
       : null;
   const score = (p: PeriodTotals) => (p.games >= PROGRESS_MIN_GAMES ? p.points / p.games : null);
+  const trouble = (p: PeriodTotals) =>
+    p.clockGames >= PROGRESS_MIN_GAMES ? p.troubleGames / p.clockGames : null;
   return [
     metric(
       'blunders',
@@ -107,6 +113,7 @@ function metricsOf(earlier: PeriodTotals, recent: PeriodTotals): ProgressMetric[
     metric('opening', phaseRate('opening'), earlier, recent),
     metric('middlegame', phaseRate('middlegame'), earlier, recent),
     metric('endgame', phaseRate('endgame'), earlier, recent),
+    metric('timeTrouble', trouble, earlier, recent),
     metric('score', score, earlier, recent),
   ];
 }

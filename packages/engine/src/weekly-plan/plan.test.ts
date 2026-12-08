@@ -4,6 +4,7 @@ import type { MistakeReport, MistakeSection } from '../mistakes/report';
 import type { RepertoireReport, RepertoireSection } from '../repertoire';
 import { emptyStats, type OutcomeStats } from '../stats';
 import type { TiltReport } from '../tilt';
+import type { TimeReport, TimeSection } from '../time/time-trouble';
 import type { OpeningWeakness } from '../weaknesses';
 import { buildWeeklyPlan, MAX_PLAN_TASKS } from './plan';
 
@@ -82,7 +83,57 @@ const tilt = (tilts: boolean): TiltReport => ({
   tilts,
 });
 
+const timeSection = (problems: TimeSection['problems']): TimeSection => ({
+  timeClass: 'blitz',
+  games: 40,
+  insufficientData: false,
+  troubleGames: 12,
+  losses: 18,
+  lostOnTime: 5,
+  opening: { you: 0.12, opponents: 0.12 },
+  errors: { calmMoves: 1000, calmErrors: 120, troubleMoves: 100, troubleErrors: 25 },
+  examples: ['x', 'x', 'y'].map((gameId) => ({
+    gameId,
+    url: `https://lichess.org/${gameId}`,
+    playedAt: 1,
+    kind: 'blunder' as const,
+    color: 'white' as const,
+  })),
+  problems,
+});
+const time = (sections: TimeSection[]): TimeReport => ({
+  totalGames: 40,
+  gamesWithClocks: 40,
+  sections,
+});
+
 describe('buildWeeklyPlan', () => {
+  it('цейтнот — сразу после ошибок, раньше дебюта и тильта', () => {
+    const plan = buildWeeklyPlan(
+      mistakes([section()]),
+      repertoire([weakness(20, 0.3, 'A')]),
+      tilt(true),
+      time([timeSection(['flagging', 'trouble-errors'])]),
+    );
+    expect(plan.tasks.map((t) => t.kind)).toEqual(['phase', 'time', 'opening', 'daily']);
+    expect(plan.tasks[1]).toMatchObject({
+      kind: 'time',
+      problem: 'flagging',
+      lostOnTime: 5,
+      examples: [{ id: 'x' }, { id: 'y' }],
+    });
+  });
+
+  it('без проблем со временем задачи про часы нет', () => {
+    const plan = buildWeeklyPlan(
+      mistakes([section()]),
+      repertoire([]),
+      tilt(false),
+      time([timeSection([])]),
+    );
+    expect(plan.tasks.map((t) => t.kind)).toEqual(['phase', 'daily']);
+  });
+
   it('слабая фаза, дебют, тильт и ежедневное повторение', () => {
     const plan = buildWeeklyPlan(
       mistakes([section()]),

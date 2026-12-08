@@ -2,7 +2,7 @@ import type { Color, Game, PlayerAccount, TimeClass } from '../game';
 import { findMistakes } from '../mistakes/find-mistakes';
 import type { MistakeKind } from '../mistakes/judgement';
 import { outcomeFor, playerColor } from '../player';
-import { clockMoves, parseTimeControl } from './clock-moves';
+import { clockMoves, hadTimeTrouble, parseTimeControl } from './clock-moves';
 
 /** Меньше партий с часами в контроле — выводов не делаем. */
 export const TIME_MIN_GAMES = 10;
@@ -102,7 +102,7 @@ function addGame(b: Bucket, game: Game, color: Color): void {
   if (!moves) return;
   b.games += 1;
   const flagged = game.lostOnTime === color;
-  if (flagged || moves.some((m) => m.inTrouble)) b.troubleGames += 1;
+  if (hadTimeTrouble(game, color)) b.troubleGames += 1;
   if (outcomeFor(game, color) === 'loss') b.losses += 1;
   const ref = { gameId: game.id, url: game.url, playedAt: game.playedAt, color };
   if (flagged) {

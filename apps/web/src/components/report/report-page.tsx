@@ -28,7 +28,7 @@ async function Report({
     accounts,
     perspective,
   );
-  const plan = buildWeeklyPlan(mistakes, report, tilt);
+  const plan = buildWeeklyPlan(mistakes, report, tilt, time);
   const trainHref = `/train?${new URLSearchParams({ ...accountsToQuery(accounts) }).toString()}`;
   return (
     <div className="grid gap-6">
@@ -65,6 +65,7 @@ function planKeys(plan: WeeklyPlan): Set<PlanKey> {
   for (const t of plan.tasks) {
     if (t.kind === 'phase') keys.add(`${t.timeClass}:${t.phase}`);
     if (t.kind === 'blunders') keys.add(`${t.timeClass}:blunders`);
+    if (t.kind === 'time') keys.add(`${t.timeClass}:timeTrouble`);
   }
   return keys;
 }

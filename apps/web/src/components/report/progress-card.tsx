@@ -21,6 +21,7 @@ const LABEL: Record<ProgressKey, string> = {
   opening: 'Ошибок в дебюте на 100 ходов',
   middlegame: 'Ошибок в миттельшпиле на 100 ходов',
   endgame: 'Ошибок в эндшпиле на 100 ходов',
+  timeTrouble: 'Партий с цейтнотом',
   score: 'Очки',
 };
 
@@ -32,7 +33,7 @@ const TREND: Record<Trend, { text: string; className: string }> = {
 
 function value(m: ProgressMetric, v: number | null): string {
   if (v === null) return '—';
-  return m.key === 'score' ? percent(v) : v.toFixed(1).replace('.', ',');
+  return m.key === 'score' || m.key === 'timeTrouble' ? percent(v) : v.toFixed(1).replace('.', ',');
 }
 
 function Row({ m, inPlan }: { m: ProgressMetric; inPlan: boolean }) {

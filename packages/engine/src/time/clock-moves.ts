@@ -54,6 +54,13 @@ export function clockMoves(game: Game, color: Color): ClockMove[] | null {
   return moves;
 }
 
+/** Попадал ли игрок в цейтнот (или проиграл по времени); null — у партии нет часов. */
+export function hadTimeTrouble(game: Game, color: Color): boolean | null {
+  const moves = clockMoves(game, color);
+  if (!moves) return null;
+  return game.lostOnTime === color || moves.some((m) => m.inTrouble);
+}
+
 /** Секунды → «0:08», «1:30». */
 export function formatClock(seconds: number): string {
   const s = Math.max(0, Math.floor(seconds));

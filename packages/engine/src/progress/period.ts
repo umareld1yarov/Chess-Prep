@@ -2,6 +2,7 @@ import type { Color, Game } from '../game';
 import { findMistakes } from '../mistakes/find-mistakes';
 import { GAME_PHASES, type GamePhase } from '../mistakes/phase';
 import { outcomeFor } from '../player';
+import { hadTimeTrouble } from '../time/clock-moves';
 
 /** Накопленная статистика за период: результаты по всем партиям, ошибки — по разобранным. */
 export interface PeriodTotals {
@@ -15,6 +16,9 @@ export interface PeriodTotals {
   errors: number;
   phaseErrors: Record<GamePhase, number>;
   phaseMoves: Record<GamePhase, number>;
+  /** Партий с часами и сколько из них с цейтнотом. */
+  clockGames: number;
+  troubleGames: number;
 }
 
 const byPhase = () => ({ opening: 0, middlegame: 0, endgame: 0 });
@@ -30,6 +34,8 @@ export function emptyPeriod(): PeriodTotals {
     errors: 0,
     phaseErrors: byPhase(),
     phaseMoves: byPhase(),
+    clockGames: 0,
+    troubleGames: 0,
   };
 }
 
@@ -40,6 +46,11 @@ export function addToPeriod(p: PeriodTotals, game: Game, color: Color): void {
   p.games += 1;
   const outcome = outcomeFor(game, color);
   p.points += outcome === 'win' ? 1 : outcome === 'draw' ? 0.5 : 0;
+  const trouble = hadTimeTrouble(game, color);
+  if (trouble !== null) {
+    p.clockGames += 1;
+    if (trouble) p.troubleGames += 1;
+  }
 
   const found = findMistakes(game, color);
   if (!found) return;

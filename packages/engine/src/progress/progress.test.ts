@@ -66,6 +66,19 @@ describe('analyzeProgress', () => {
     expect(section?.metrics.every((m) => m.trend === null)).toBe(true);
   });
 
+  it('цейтноты: доля партий с цейтнотом было → стало', () => {
+    // 180+2: у белых перед третьим ходом 10 секунд — цейтнот (меньше 18).
+    const rushed = (daysAgo: number) =>
+      makeGame({ ...clean(daysAgo), clocks: [180, 180, 10, 180, 5] });
+    const calm = (daysAgo: number) =>
+      makeGame({ ...clean(daysAgo), clocks: [180, 180, 170, 180, 160] });
+    const games = [...times(10, (i) => rushed(10 + i)), ...times(10, (i) => calm(i / 2))];
+    const metric = analyzeProgress(games, HERO, NOW).sections[0]?.metrics.find(
+      (m) => m.key === 'timeTrouble',
+    );
+    expect(metric).toMatchObject({ earlier: 1, recent: 0, trend: 'better' });
+  });
+
   it('контроль без партий в одном из периодов не показывается', () => {
     const games = times(10, (i) => clean(i / 2));
     expect(analyzeProgress(games, HERO, NOW).sections).toEqual([]);

@@ -5,6 +5,7 @@ import type { MistakeKind } from '../mistakes/judgement';
 import type { GamePhase } from '../mistakes/phase';
 import { classifyOpening } from '../opening-book/classify';
 import { playerColor } from '../player';
+import { clockMoves } from '../time/clock-moves';
 
 /** Позиция для тренировки: момент из партии игрока, где он ошибся. */
 export interface TrainingPosition {
@@ -28,6 +29,10 @@ export interface TrainingPosition {
   url: string;
   playedAt: number;
   timeClass: TimeClass;
+  /** Сколько было на часах перед ошибкой, секунды; null — партия без часов. */
+  clock: number | null;
+  /** Ошибка сделана в цейтноте. */
+  timeTrouble: boolean;
   /** Семейство дебюта партии (английское название из базы); null — не определён. */
   opening: string | null;
 }
@@ -72,6 +77,7 @@ export function trainingPositions(
     if (!color) continue;
     const mistakes = findMistakes(game, color)?.mistakes ?? [];
     const opening = mistakes.length > 0 ? (classifyOpening(game.moves)?.family ?? null) : null;
+    const clocks = new Map((clockMoves(game, color) ?? []).map((c) => [c.ply, c]));
     for (const m of mistakes) {
       const bestUci = m.evalAfter.best;
       if (m.kind === 'inaccuracy' || !m.bestSan || !bestUci) continue;
@@ -94,6 +100,8 @@ export function trainingPositions(
         playedAt: m.playedAt,
         timeClass: m.timeClass,
         opening,
+        clock: clocks.get(m.ply)?.before ?? null,
+        timeTrouble: clocks.get(m.ply)?.inTrouble ?? false,
       });
     }
   }

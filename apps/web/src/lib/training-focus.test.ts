@@ -2,13 +2,16 @@ import { describe, expect, it } from 'vitest';
 import type { TrainingPosition } from '@chess-prep/engine';
 import { countByFocus, matchesFocus, parseFocus, parseOpening } from './training-focus';
 
-const pos = (phase: TrainingPosition['phase'], kind: TrainingPosition['kind']) =>
-  ({ phase, kind }) as TrainingPosition;
+const pos = (
+  phase: TrainingPosition['phase'],
+  kind: TrainingPosition['kind'],
+  timeTrouble = false,
+) => ({ phase, kind, timeTrouble }) as TrainingPosition;
 
 describe('темы тренировки', () => {
   const positions = [
     pos('endgame', 'blunder'),
-    pos('endgame', 'mistake'),
+    pos('endgame', 'mistake', true),
     pos('opening', 'blunder'),
   ];
 
@@ -19,12 +22,14 @@ describe('темы тренировки', () => {
       middlegame: 0,
       endgame: 2,
       blunders: 2,
+      time: 1,
     });
   });
 
   it('фильтр и разбор адреса', () => {
     expect(positions.filter((p) => matchesFocus(p, 'blunders'))).toHaveLength(2);
     expect(positions.filter((p) => matchesFocus(p, undefined))).toHaveLength(3);
+    expect(positions.filter((p) => matchesFocus(p, 'time'))).toHaveLength(1);
     expect(parseFocus('endgame')).toBe('endgame');
     expect(parseFocus('hack')).toBeUndefined();
     expect(parseOpening("Queen's Pawn Game")).toBe("Queen's Pawn Game");

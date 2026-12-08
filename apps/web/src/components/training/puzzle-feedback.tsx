@@ -1,4 +1,4 @@
-import type { AnswerEval, TrainingPosition } from '@chess-prep/engine';
+import { formatClock, type AnswerEval, type TrainingPosition } from '@chess-prep/engine';
 import { KIND_LABEL, PHASE_LABEL } from '@/components/report/mistake-row';
 import type { CheckedAnswer } from '@/lib/analysis/check-answer';
 import { formatScore } from '@/lib/analysis/uci-info';
@@ -42,7 +42,8 @@ export function PuzzleFeedback({
   return (
     <div className="grid gap-2 text-sm">
       <p className="text-muted">
-        {TIME_CLASS_LABEL[p.timeClass]}, {PHASE_LABEL[p.phase]}, ход {p.moveNumber}. Вы играете{' '}
+        {TIME_CLASS_LABEL[p.timeClass]}, {PHASE_LABEL[p.phase]}, ход {p.moveNumber}
+        {p.timeTrouble && p.clock !== null && `, на часах было ${formatClock(p.clock)}`}. Вы играете{' '}
         {SIDE[p.color]}.
       </p>
       {status === 'solving' && (
