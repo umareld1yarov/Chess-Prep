@@ -13,7 +13,7 @@ export function lichessGamesUrl(username: string, options: FetchGamesOptions): s
     perfType: PERF_TYPES,
     moves: 'true',
     opening: 'true',
-    clocks: 'false',
+    clocks: 'true',
     evals: 'true',
     pgnInJson: 'false',
     sort: 'dateDesc',

@@ -4,11 +4,13 @@ import {
   analyzeProgress,
   analyzeRepertoire,
   analyzeTilt,
+  analyzeTime,
   type MistakeReport,
   type PlayerAccount,
   type ProgressReport,
   type RepertoireReport,
   type TiltReport,
+  type TimeReport,
 } from '@chess-prep/engine';
 import type { AccountError } from '@chess-prep/game-sources';
 import { loadGames } from './games';
@@ -74,6 +76,7 @@ export interface LoadedReport {
   tilt: TiltReport;
   mistakes: MistakeReport;
   progress: ProgressReport;
+  time: TimeReport;
   errors: AccountError[];
 }
 
@@ -91,6 +94,7 @@ export async function loadReport(
     tilt: analyzeTilt(games, accounts, now),
     mistakes: analyzeMistakes(games, accounts, now),
     progress: analyzeProgress(games, accounts, now),
+    time: analyzeTime(games, accounts),
     errors,
   };
 }

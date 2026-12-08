@@ -28,7 +28,19 @@ const lines = [
     ...base,
     id: 'eee',
     players: { white: { aiLevel: 3 }, black: base.players.black },
-    analysis: [{ eval: 18 }, { eval: 25 }, { eval: 90, best: 'g8f6', variation: 'Nf6 Nc3 Bb4' }, { mate: -4 }],
+    analysis: [
+      { eval: 18 },
+      { eval: 25 },
+      { eval: 90, best: 'g8f6', variation: 'Nf6 Nc3 Bb4' },
+      { mate: -4 },
+    ],
+  },
+  {
+    ...base,
+    id: 'fff',
+    status: 'outoftime',
+    winner: 'black',
+    clocks: [18003, 18003, 17550, 16020, 120],
   },
   { broken: true },
 ];
@@ -53,7 +65,7 @@ describe('fetchLichessGames', () => {
     });
     const games = await fetchLichessGames('hero', { max: 10, fetchFn });
 
-    expect(games.map((g) => g.id)).toEqual(['aaa', 'bbb', 'eee']);
+    expect(games.map((g) => g.id)).toEqual(['aaa', 'bbb', 'eee', 'fff']);
     expect(games[0]).toEqual({
       id: 'aaa',
       platform: 'lichess',
@@ -77,6 +89,10 @@ describe('fetchLichessGames', () => {
       { mate: -4 },
     ]);
     expect(games[0]).not.toHaveProperty('evals');
+    expect(games[3]).toMatchObject({
+      clocks: [180.03, 180.03, 175.5, 160.2, 1.2],
+      lostOnTime: 'white',
+    });
   });
 
   it('передаёт параметры выгрузки', () => {
@@ -84,6 +100,7 @@ describe('fetchLichessGames', () => {
     expect(url.searchParams.get('max')).toBe('50');
     expect(url.searchParams.get('since')).toBe('123');
     expect(url.searchParams.get('opening')).toBe('true');
+    expect(url.searchParams.get('clocks')).toBe('true');
   });
 
   it('различает «нет игрока» и «слишком много запросов»', async () => {

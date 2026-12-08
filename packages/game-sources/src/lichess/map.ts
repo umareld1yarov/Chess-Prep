@@ -43,6 +43,9 @@ export function mapLichessGame(g: LichessGame): Game | null {
     moves,
     ...(g.opening && { opening: { eco: g.opening.eco, name: g.opening.name } }),
     ...(g.analysis && g.analysis.length > 0 && { evals: g.analysis.map(mapEval) }),
+    ...(g.clocks && g.clocks.length > 0 && { clocks: g.clocks.map((cs) => cs / 100) }),
+    ...(g.status === 'outoftime' &&
+      g.winner && { lostOnTime: g.winner === 'white' ? 'black' : 'white' }),
   };
 }
 

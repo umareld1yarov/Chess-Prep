@@ -12,6 +12,7 @@ import { ReportSummary } from './report-summary';
 import { ReportView } from './report-view';
 import { SearchForm } from './search-form';
 import { TiltCard } from './tilt-card';
+import { TimeCard } from './time-card';
 import { WeeklyPlanCard } from './weekly-plan-card';
 
 export type SearchParams = Promise<Record<string, string | string[] | undefined>>;
@@ -23,7 +24,10 @@ async function Report({
   accounts: PlayerAccount[];
   perspective: Perspective;
 }) {
-  const { report, tilt, mistakes, progress, errors } = await loadReport(accounts, perspective);
+  const { report, tilt, mistakes, progress, time, errors } = await loadReport(
+    accounts,
+    perspective,
+  );
   const plan = buildWeeklyPlan(mistakes, report, tilt);
   const trainHref = `/train?${new URLSearchParams({ ...accountsToQuery(accounts) }).toString()}`;
   return (
@@ -46,6 +50,7 @@ async function Report({
           )}
           {perspective === 'self' && <ProgressCard progress={progress} planKeys={planKeys(plan)} />}
           <MistakesCard report={mistakes} perspective={perspective} trainHref={trainHref} />
+          <TimeCard time={time} perspective={perspective} />
           <TiltCard tilt={tilt} perspective={perspective} />
           <ReportView report={report} perspective={perspective} trainHref={trainHref} />
         </>

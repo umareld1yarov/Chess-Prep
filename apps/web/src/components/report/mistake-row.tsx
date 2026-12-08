@@ -15,7 +15,7 @@ export const PHASE_LABEL: Record<GamePhase, string> = {
 };
 
 /** Ссылка сразу на нужный ход: Lichess понимает #номер-полухода, Chess.com — нет. */
-function moveUrl(m: Mistake): string {
+export function moveUrl(m: { url: string; ply: number }): string {
   return m.url.startsWith('https://lichess.org/') ? `${m.url}#${m.ply + 1}` : m.url;
 }
 

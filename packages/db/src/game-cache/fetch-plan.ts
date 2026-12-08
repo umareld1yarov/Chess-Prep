@@ -1,3 +1,5 @@
+import type { Game } from '@chess-prep/engine';
+
 /** Сколько партии игрока считаются свежими: повторный отчёт в этот срок не ходит на площадку. */
 export const CACHE_FRESH_MS = 15 * 60 * 1000;
 
@@ -25,4 +27,10 @@ export function planFetch(
   // Партий ещё не было — качаем заново целиком; иначе только то, что сыграно после последней.
   if (state.newestPlayedAt === null) return { kind: 'fetch' };
   return { kind: 'fetch', since: state.newestPlayedAt + 1 };
+}
+
+/** В кеше старые партии без часов: ни у одной из последних партий с часами нет времени. */
+export function needsClockBackfill(recent: readonly Game[]): boolean {
+  const timed = recent.filter((g) => g.timeClass !== 'correspondence');
+  return timed.length > 0 && timed.every((g) => !g.clocks);
 }

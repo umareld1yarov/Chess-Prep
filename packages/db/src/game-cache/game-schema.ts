@@ -27,4 +27,6 @@ export const cachedGameSchema = z.object({
       }),
     )
     .optional(),
+  clocks: z.array(z.number()).optional(),
+  lostOnTime: z.enum(['white', 'black']).optional(),
 }) satisfies z.ZodType<Game>;

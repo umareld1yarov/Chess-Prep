@@ -37,8 +37,8 @@ function routes() {
       games: [
         game('n1', 1794000000),
         game('n2', 1794100000, {
-          white: { username: 'Hero', result: 'agreed' },
-          black: { username: 'V', result: 'agreed' },
+          white: { username: 'Hero', result: 'timeout' },
+          black: { username: 'V', result: 'win' },
         }),
         game('n3', 1794200000, { rules: 'chess960' }),
         { nonsense: true },
@@ -66,12 +66,14 @@ describe('fetchChessComGames', () => {
       black: { username: 'Villain', rating: 1480 },
       winner: 'white',
       moves: ['e4', 'c5', 'c3', 'Nf6'],
+      clocks: [179.9, 179, 178, 177],
       opening: {
         eco: 'B22',
         name: 'https://www.chess.com/openings/Sicilian-Defense-Alapin-Variation-2...Nf6',
       },
     });
-    expect(games[0]!.winner).toBe('draw');
+    expect(games[0]).toMatchObject({ winner: 'black', lostOnTime: 'white' });
+    expect(games[1]).not.toHaveProperty('lostOnTime');
     expect(games[2]!.timeClass).toBe('correspondence');
   });
 

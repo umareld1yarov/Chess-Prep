@@ -1,7 +1,9 @@
 import type { Game, PlayerAccount } from '@chess-prep/engine';
 import type { Db } from '../client';
-import { planFetch } from './fetch-plan';
+import { needsClockBackfill, planFetch, type FetchPlan } from './fetch-plan';
 import { getFetchState, readGames, saveGames } from './store';
+
+const BACKFILL_SAMPLE = 5;
 
 export interface CachedGames {
   games: Game[];
@@ -26,7 +28,11 @@ export async function loadCachedGames(
   options: LoadCachedOptions,
 ): Promise<CachedGames> {
   const state = await getFetchState(db, account);
-  const plan = planFetch(state, options.now);
+  let plan: FetchPlan = planFetch(state, options.now);
+  // Раньше партии кешировались без часов: один раз перекачиваем целиком (оценки сохраняются).
+  if (state && needsClockBackfill(await readGames(db, account, BACKFILL_SAMPLE))) {
+    plan = { kind: 'fetch' };
+  }
   if (plan.kind === 'cached') return { games: await readGames(db, account, options.max) };
 
   try {

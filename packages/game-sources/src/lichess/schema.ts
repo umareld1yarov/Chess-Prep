@@ -27,6 +27,8 @@ export const lichessGameSchema = z.object({
   moves: z.string().default(''),
   clock: z.object({ initial: z.number(), increment: z.number() }).optional(),
   daysPerTurn: z.number().optional(),
+  /** Время на часах после каждого полухода, сотые доли секунды (clocks=true). */
+  clocks: z.array(z.number()).optional(),
   /** Есть, только если партию разобрали на Lichess (evals=true). analysis[i] — после хода i. */
   analysis: z.array(analysisEntry).optional(),
 });

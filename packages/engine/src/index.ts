@@ -24,6 +24,17 @@ export {
 } from './weaknesses';
 export { analyzeTilt, TILT_MIN_GAMES, type TiltReport } from './tilt';
 export {
+  analyzeTime,
+  OPENING_MOVES,
+  TIME_MIN_GAMES,
+  type TimeExample,
+  type TimeProblem,
+  type TimeReport,
+  type TimeSection,
+  type TroubleErrors,
+} from './time/time-trouble';
+export { formatClock } from './time/clock-moves';
+export {
   analyzeMistakes,
   MISTAKES_MIN_GAMES,
   type MistakeReport,
