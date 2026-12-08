@@ -34,6 +34,8 @@ export interface BrilliantMove {
   square: Square;
   /** Оценка после жертвы при лучшей игре. */
   eval: MoveEval;
+  /** Жертва и продолжение движка (SAN), если оно есть; иначе только жертва. */
+  line: string[];
 }
 
 const sign = (c: Color) => (c === 'white' ? 1 : -1);
@@ -45,6 +47,9 @@ const goodFor = (e: MoveEval, color: Color) =>
   winningChances(e) * sign(color) >= GOOD_RESULT &&
   (e.mate !== undefined || (e.cp ?? 0) * sign(color) <= WON_CP);
 /** Только оценка, без лучшего хода и линии из соседней позиции. */
+/** Линия движка из позиции перед ходом, если она начинается с жертвы. */
+const lineOf = (e: MoveEval, san: string): string[] => (e.line?.[0] === san ? [...e.line] : [san]);
+
 const scoreOf = (e: MoveEval): MoveEval =>
   e.mate !== undefined ? { mate: e.mate } : { cp: e.cp ?? 0 };
 
@@ -89,6 +94,7 @@ function playedBrilliant(game: Game, color: Color): BrilliantMove[] {
         piece: sac.piece,
         square: sac.square,
         eval: scoreOf(after),
+        line: lineOf(after, san),
       });
   }
   return result;
@@ -134,6 +140,7 @@ export function analyzeBrilliant(
         playedSan: m.san,
         ...sac,
         eval: scoreOf(m.evalBefore),
+        line: lineOf(m.evalAfter, m.bestSan),
       });
     }
   }

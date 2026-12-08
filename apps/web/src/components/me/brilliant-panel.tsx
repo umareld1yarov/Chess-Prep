@@ -1,22 +1,11 @@
 import Link from 'next/link';
-import type { BrilliantMove, BrilliantReport } from '@chess-prep/engine';
-import { moveUrl } from '@/components/report/mistake-row';
-import { figurine } from '@/lib/figurine';
-import { formatDate } from '@/lib/format';
+import type { BrilliantReport } from '@chess-prep/engine';
 import type { Perspective } from '@/lib/perspective';
-import { MiniBoard } from './mini-board';
+import { BrilliantList } from './brilliant-list';
 import { NoData, Panel } from './panel';
 
 /** Сколько ходов показываем в карточке. */
 const MAX_ROWS = 3;
-/** Кого отдали (винительный падеж). */
-const PIECE: Record<string, string> = {
-  p: 'пешку',
-  n: 'коня',
-  b: 'слона',
-  r: 'ладью',
-  q: 'ферзя',
-};
 
 const TEXT: Record<Perspective, { played: string; missed: string; none: string }> = {
   self: {
@@ -30,39 +19,6 @@ const TEXT: Record<Perspective, { played: string; missed: string; none: string }
     none: 'Соперник не жертвует и не упускает жертв — играет без резких ходов.',
   },
 };
-
-const moveText = (b: BrilliantMove, san: string) =>
-  figurine(`${b.moveNumber}${b.color === 'white' ? '.' : '…'} ${san}`);
-
-function Row({ b }: { b: BrilliantMove }) {
-  const missed = b.playedSan !== undefined;
-  return (
-    <li>
-      <a
-        href={moveUrl(b)}
-        target="_blank"
-        rel="noreferrer"
-        className="-mx-2 flex items-center gap-3 rounded-md px-2 py-1.5 hover:bg-stone-50"
-      >
-        <MiniBoard fen={b.fenBefore} orientation={b.color} />
-        <span className="grid min-w-0 gap-0.5">
-          <span className="text-sm font-medium">
-            {missed ? 'Можно было ' : ''}
-            {moveText(b, b.san)}
-            {missed ? '' : '!!'} — {missed ? 'отдать' : 'отдали'} {PIECE[b.piece] ?? 'фигуру'}
-          </span>
-          <span className="text-xs text-muted">
-            {missed && b.playedSan && <>Сыграно {figurine(b.playedSan)}, </>}
-            {formatDate(b.playedAt)}
-          </span>
-        </span>
-        <span className={`ml-auto text-sm font-medium ${missed ? 'text-muted' : 'text-win'}`}>
-          {missed ? 'Упущено' : 'Блестяще'}
-        </span>
-      </a>
-    </li>
-  );
-}
 
 /**
  * Блестящие ходы: жертвы материала, после которых позиция стала лучше, и жертвы, которые
@@ -96,11 +52,7 @@ export function BrilliantPanel({
       {rows.length === 0 ? (
         <NoData>{text.none}</NoData>
       ) : (
-        <ol className="grid gap-2">
-          {rows.map((b) => (
-            <Row key={`${b.gameId}-${b.ply}`} b={b} />
-          ))}
-        </ol>
+        <BrilliantList moves={rows} perspective={perspective} />
       )}
       <p className="text-xs text-muted">
         Жертва — отдать фигуру ради атаки или выигрыша. Из {brilliant.analyzedGames} разобранных

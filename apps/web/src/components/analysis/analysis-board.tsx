@@ -56,63 +56,65 @@ export function AnalysisBoard({
   const changed = variation.moves.join(' ') !== initial.moves.join(' ');
 
   return (
-    <div className="grid gap-4 md:grid-cols-[minmax(0,520px)_1fr] md:items-start">
-      <div className="flex w-full max-w-[520px] gap-1.5">
-        <EvalBar line={lines[0]} orientation={orientation} />
-        <div className="relative aspect-square min-w-0 flex-1">
-          <Chessboard
-            options={{
-              ...BOARD_STYLE,
-              id,
-              position: fen,
-              boardOrientation: orientation,
-              onPieceDrop: input.onPieceDrop,
-              onSquareClick: input.onSquareClick,
-              squareStyles: input.squareStyles,
-              arrows,
-              allowDrawingArrows: false,
-            }}
-          />
-          {input.promotion && (
-            <PromotionPicker
-              color={input.promotion.color}
-              onChoose={input.choosePromotion}
-              onCancel={input.cancelPromotion}
+    <div className="@container">
+      <div className="grid gap-4 @3xl:grid-cols-[minmax(0,520px)_1fr] @3xl:items-start">
+        <div className="flex w-full max-w-[520px] gap-1.5">
+          <EvalBar line={lines[0]} orientation={orientation} />
+          <div className="relative aspect-square min-w-0 flex-1">
+            <Chessboard
+              options={{
+                ...BOARD_STYLE,
+                id,
+                position: fen,
+                boardOrientation: orientation,
+                onPieceDrop: input.onPieceDrop,
+                onSquareClick: input.onSquareClick,
+                squareStyles: input.squareStyles,
+                arrows,
+                allowDrawingArrows: false,
+              }}
             />
-          )}
+            {input.promotion && (
+              <PromotionPicker
+                color={input.promotion.color}
+                onChoose={input.choosePromotion}
+                onCancel={input.cancelPromotion}
+              />
+            )}
+          </div>
         </div>
-      </div>
-      <div className="grid gap-3">
-        {children}
-        <EngineLines fen={fen} lines={lines} gameOver={gameOver} onPlay={play} />
-        <MoveList startFen={startFen} variation={variation} onGo={onGo} />
-        <p className="text-xs text-muted">
-          Двигайте фигуры за любую сторону (перетащите или щёлкните фигуру, затем клетку) — движок
-          оценит новую позицию. Синяя стрелка — лучший ход по Stockfish.
-          {changed && (
-            <>
-              {' '}
-              <button
-                type="button"
-                className="underline hover:text-ink"
-                onClick={() => setVariation(initial)}
-              >
-                Вернуть линию движка
-              </button>
-            </>
-          )}
-        </p>
-        <p className="text-[11px] text-muted">
-          Анализ —{' '}
-          <a className="underline" href="https://stockfishchess.org">
-            Stockfish
-          </a>{' '}
-          в вашем браузере (GPL-3.0,{' '}
-          <a className="underline" href="https://github.com/nmrugg/stockfish.js">
-            исходники
-          </a>
-          ).
-        </p>
+        <div className="grid gap-3">
+          {children}
+          <EngineLines fen={fen} lines={lines} gameOver={gameOver} onPlay={play} />
+          <MoveList startFen={startFen} variation={variation} onGo={onGo} />
+          <p className="text-xs text-muted">
+            Двигайте фигуры за любую сторону (перетащите или щёлкните фигуру, затем клетку) — движок
+            оценит новую позицию. Синяя стрелка — лучший ход по Stockfish.
+            {changed && (
+              <>
+                {' '}
+                <button
+                  type="button"
+                  className="underline hover:text-ink"
+                  onClick={() => setVariation(initial)}
+                >
+                  Вернуть линию движка
+                </button>
+              </>
+            )}
+          </p>
+          <p className="text-[11px] text-muted">
+            Анализ —{' '}
+            <a className="underline" href="https://stockfishchess.org">
+              Stockfish
+            </a>{' '}
+            в вашем браузере (GPL-3.0,{' '}
+            <a className="underline" href="https://github.com/nmrugg/stockfish.js">
+              исходники
+            </a>
+            ).
+          </p>
+        </div>
       </div>
     </div>
   );
