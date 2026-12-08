@@ -3,7 +3,15 @@ import tseslint from 'typescript-eslint';
 import prettier from 'eslint-config-prettier';
 
 export default tseslint.config(
-  { ignores: ['**/node_modules/**', '**/.next/**', '**/coverage/**', '**/next-env.d.ts'] },
+  {
+    ignores: [
+      '**/node_modules/**',
+      '**/.next/**',
+      '**/coverage/**',
+      '**/next-env.d.ts',
+      'apps/web/public/stockfish/**',
+    ],
+  },
   js.configs.recommended,
   ...tseslint.configs.strict,
   {

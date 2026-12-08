@@ -1,6 +1,7 @@
 import { Chess } from 'chess.js';
 import type { Color, Game, MoveEval } from '../game';
 import { chanceLoss, judge, START_EVAL, type MistakeKind } from './judgement';
+import { classifyMistake, type MistakeMotif } from './motif';
 import { phaseOf, type GamePhase } from './phase';
 
 /** Неудачный ход в партии — позиция-доказательство и будущее упражнение. */
@@ -25,6 +26,8 @@ export interface Mistake {
   evalAfter: MoveEval;
   /** Лучший ход в SAN, если движок его сообщил. */
   bestSan?: string;
+  /** Что случилось простыми словами: оставил фигуру, пропустил вилку… */
+  motif: MistakeMotif;
 }
 
 /** Сколько ходов сделал игрок в каждой фазе — знаменатель для частоты ошибок. */
@@ -80,6 +83,17 @@ export function findMistakes(game: Game, color: Color): GameMistakes | null {
     const kind = delivered ? null : judge(loss);
     if (!kind) continue;
     const bestSan = after.best ? uciToSan(fenBefore, after.best) : undefined;
+    // Наказание: лучший ответ соперника, а если движок его не дал — соперник сыграл верно.
+    const reply = evals[ply + 1]?.best ?? game.moves[ply + 1];
+    const motif = classifyMistake({
+      fenBefore,
+      played: san,
+      mover,
+      before,
+      after,
+      ...(after.best && { best: after.best }),
+      ...(reply && { reply }),
+    });
     mistakes.push({
       gameId: game.id,
       url: game.url,
@@ -96,6 +110,7 @@ export function findMistakes(game: Game, color: Color): GameMistakes | null {
       evalBefore: before,
       evalAfter: after,
       ...(bestSan && { bestSan }),
+      motif,
     });
   }
   return { mistakes, movesByPhase };

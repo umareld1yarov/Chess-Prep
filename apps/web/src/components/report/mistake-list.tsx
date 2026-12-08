@@ -27,7 +27,7 @@ function MistakeBoard({ mistake: m }: { mistake: Mistake }) {
   const played = sanToUci(m.fenBefore, m.san);
   const best = m.evalAfter.best;
   return (
-    <div className="mt-2 w-full rounded-xl border border-stone-200 bg-stone-50 p-3">
+    <div className="order-last mt-2 w-full rounded-xl border border-stone-200 bg-stone-50 p-3">
       <AnalysisBoard
         id={`mistake-${keyOf(m).replace(/[^A-Za-z0-9-]/g, '-')}`}
         startFen={m.fenBefore}

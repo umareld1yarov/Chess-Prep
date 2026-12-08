@@ -23,6 +23,7 @@ const mistake = (gameId: string, phase: Mistake['phase']): Mistake => ({
   fenBefore: '8/8/8/8/8/8/8/K6k w - - 0 1',
   evalBefore: { cp: 0 },
   evalAfter: { cp: -500 },
+  motif: { type: 'other' },
 });
 
 function section(over: Partial<MistakeSection> = {}): MistakeSection {
@@ -38,6 +39,7 @@ function section(over: Partial<MistakeSection> = {}): MistakeSection {
     ],
     weakPhase: 'endgame',
     worst: [mistake('a', 'endgame'), mistake('a', 'endgame'), mistake('b', 'opening')],
+    motifs: [],
     ...over,
   };
 }

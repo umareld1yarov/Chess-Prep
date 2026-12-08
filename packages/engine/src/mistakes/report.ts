@@ -3,6 +3,7 @@ import { playerColor } from '../player';
 import { recencyWeight } from '../recency';
 import { findMistakes, type Mistake, type PhaseMoves } from './find-mistakes';
 import type { MistakeKind } from './judgement';
+import { motifStats, type MotifStat } from './motif-stats';
 import { GAME_PHASES, type GamePhase } from './phase';
 
 /** Меньше разобранных партий в контроле — выводов о фазах не делаем. */
@@ -36,6 +37,8 @@ export interface MistakeSection {
   weakPhase: GamePhase | null;
   /** Самые дорогие ошибки (свежие весят больше) — доказательства и позиции для тренировки. */
   worst: Mistake[];
+  /** Что именно случалось (оставил фигуру, пропустил вилку…), по убыванию. */
+  motifs: MotifStat[];
 }
 
 export interface MistakeReport {
@@ -99,6 +102,7 @@ function buildSection(timeClass: TimeClass, b: Bucket, now: number): MistakeSect
     phases,
     weakPhase: weakPhase(phases, insufficientData),
     worst,
+    motifs: motifStats(b.mistakes, severity),
   };
 }
 

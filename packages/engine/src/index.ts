@@ -43,6 +43,8 @@ export {
   type PhaseRate,
 } from './mistakes/report';
 export { findMistakes, type Mistake } from './mistakes/find-mistakes';
+export { MOTIF_TYPES, type MistakeMotif, type MotifType } from './mistakes/motif';
+export { mainMotif, MOTIF_MIN_COUNT, type MotifStat } from './mistakes/motif-stats';
 export { winningChances, type MistakeKind } from './mistakes/judgement';
 export { GAME_PHASES, type GamePhase } from './mistakes/phase';
 export { trainingPositions, type TrainingPosition } from './training/positions';

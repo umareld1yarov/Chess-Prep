@@ -1,6 +1,7 @@
 import type { ReactNode } from 'react';
 import type { GamePhase, Mistake, MistakeKind } from '@chess-prep/engine';
 import { formatDate } from '@/lib/format';
+import { motifSentence } from '@/lib/motif-text';
 
 export const KIND_LABEL: Record<MistakeKind, string> = {
   blunder: 'зевок',
@@ -22,6 +23,7 @@ export function moveUrl(m: { url: string; ply: number }): string {
 /** Одна ошибка-доказательство: ход, цена, фаза, что было лучше, ссылка на партию. */
 export function MistakeRow({ mistake: m, action }: { mistake: Mistake; action?: ReactNode }) {
   const move = `${m.moveNumber}${m.color === 'white' ? '.' : '…'} ${m.san}`;
+  const what = motifSentence(m.motif);
   return (
     <li className="flex flex-wrap items-baseline gap-x-3 gap-y-1 text-sm">
       <span className="font-mono font-medium">{move}</span>
@@ -43,6 +45,7 @@ export function MistakeRow({ mistake: m, action }: { mistake: Mistake; action?: 
         {formatDate(m.playedAt)}
       </a>
       {action}
+      {what && <span className="basis-full text-xs text-stone-600">{what}</span>}
     </li>
   );
 }

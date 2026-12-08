@@ -10,6 +10,7 @@ import { gamesLabel, ofGamesLabel, TIME_CLASS_LABEL } from '@/lib/format';
 import type { Perspective } from '@/lib/perspective';
 import { MistakeList } from './mistake-list';
 import { PHASE_LABEL } from './mistake-row';
+import { MotifSummary } from './motif-summary';
 
 const TEXT: Record<Perspective, { title: string; worst: string; weak: (p: GamePhase) => string }> =
   {
@@ -63,6 +64,7 @@ function Section({
           <p className="text-sm font-medium text-amber-800">{text.weak(s.weakPhase)}</p>
         )
       )}
+      <MotifSummary section={s} perspective={perspective} />
       {s.worst.length > 0 && (
         <>
           <p className="text-xs text-muted">{text.worst}</p>

@@ -3,6 +3,7 @@ import { KIND_LABEL, PHASE_LABEL } from '@/components/report/mistake-row';
 import type { CheckedAnswer } from '@/lib/analysis/check-answer';
 import { formatScore } from '@/lib/analysis/uci-info';
 import { formatDate, TIME_CLASS_LABEL } from '@/lib/format';
+import { motifSentence } from '@/lib/motif-text';
 import type { PuzzleStatus } from './puzzle';
 
 const SIDE = { white: 'белыми', black: 'чёрными' } as const;
@@ -38,6 +39,8 @@ export function PuzzleFeedback({
     </>
   );
   const alternative = status === 'correct' && tried !== null && tried !== p.bestSan;
+  // Подсказку «что случилось» показываем только после ответа: до него это спойлер.
+  const what = status === 'correct' || status === 'wrong' ? motifSentence(p.motif) : null;
 
   return (
     <div className="grid gap-2 text-sm">
@@ -92,6 +95,11 @@ export function PuzzleFeedback({
             {inGame}
           </p>
         </>
+      )}
+      {what && (
+        <p className="font-medium text-amber-800">
+          Что было в партии: {what.charAt(0).toLowerCase() + what.slice(1)}
+        </p>
       )}
       <p className="text-xs text-muted">
         Засчитывается лучший ход Stockfish и любой почти равный ему.

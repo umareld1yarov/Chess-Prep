@@ -2,6 +2,7 @@ import { Chess } from 'chess.js';
 import type { Color, Game, PlayerAccount, TimeClass } from '../game';
 import { findMistakes } from '../mistakes/find-mistakes';
 import type { MistakeKind } from '../mistakes/judgement';
+import type { MistakeMotif } from '../mistakes/motif';
 import type { GamePhase } from '../mistakes/phase';
 import { classifyOpening } from '../opening-book/classify';
 import { playerColor } from '../player';
@@ -35,6 +36,8 @@ export interface TrainingPosition {
   timeTrouble: boolean;
   /** Семейство дебюта партии (английское название из базы); null — не определён. */
   opening: string | null;
+  /** Что случилось в партии простыми словами: оставил фигуру, пропустил вилку… */
+  motif: MistakeMotif;
 }
 
 /** Сколько полуходов продолжения показываем. */
@@ -102,6 +105,7 @@ export function trainingPositions(
         opening,
         clock: clocks.get(m.ply)?.before ?? null,
         timeTrouble: clocks.get(m.ply)?.inTrouble ?? false,
+        motif: m.motif,
       });
     }
   }
