@@ -7,6 +7,7 @@ import { recordAnswer } from '@/app/train/actions';
 import { Button } from '@/components/ui/button';
 import { cn } from '@/lib/utils';
 import { Puzzle, type PuzzleResult } from './puzzle';
+import { ThreatStep } from './threat-step';
 
 const CELL: Record<PuzzleResult, string> = {
   correct: 'bg-win',
@@ -55,16 +56,22 @@ function SessionProgress({
 export function TrainingSessionView({
   items,
   signedIn,
+  checkMode = false,
 }: {
   items: TrainingPosition[];
   signedIn: boolean;
+  /** «Проверка перед ходом»: сначала найти ответ соперника на ход из партии. */
+  checkMode?: boolean;
 }) {
   const router = useRouter();
   const [index, setIndex] = useState(0);
   const [answers, setAnswers] = useState<PuzzleResult[]>([]);
+  // Увидел ли угрозу соперника в каждой позиции (режим проверки).
+  const [threats, setThreats] = useState<boolean[]>([]);
   const [, startTransition] = useTransition();
   const current = items[index];
   const answered = answers.length > index;
+  const threat = checkMode && threats.length <= index ? current?.threat : undefined;
 
   const onAnswer = (result: PuzzleResult) => {
     setAnswers((prev) => [...prev, result]);
@@ -78,10 +85,13 @@ export function TrainingSessionView({
 
   if (!current) {
     const solved = answers.filter((a) => a === 'correct').length;
+    const seen = threats.filter(Boolean).length;
     return (
       <div className="grid gap-3 py-4">
         <p className="text-xl font-semibold">
-          Готово: решено {solved} из {answers.length}.
+          {checkMode && threats.length > 0
+            ? `Угрозу соперника вы увидели в ${seen} из ${threats.length}, лучший ход нашли в ${solved}.`
+            : `Готово: решено ${solved} из ${answers.length}.`}
         </p>
         <p className="text-sm text-muted">
           {signedIn
@@ -93,6 +103,7 @@ export function TrainingSessionView({
           onClick={() => {
             setIndex(0);
             setAnswers([]);
+            setThreats([]);
             router.refresh();
           }}
         >
@@ -105,7 +116,16 @@ export function TrainingSessionView({
   return (
     <div className="grid gap-4">
       <SessionProgress total={items.length} index={index} answers={answers} />
-      <Puzzle key={current.id} position={current} onAnswer={onAnswer} />
+      {threat ? (
+        <ThreatStep
+          key={`threat-${current.id}`}
+          position={current}
+          threat={threat}
+          onDone={(seen) => setThreats((prev) => [...prev, seen])}
+        />
+      ) : (
+        <Puzzle key={current.id} position={current} onAnswer={onAnswer} />
+      )}
       {answered && (
         <Button className="w-fit" onClick={() => setIndex((i) => i + 1)}>
           {index + 1 < items.length ? 'Следующая позиция' : 'Итог'}

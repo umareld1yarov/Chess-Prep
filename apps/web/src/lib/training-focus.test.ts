@@ -29,6 +29,7 @@ describe('темы тренировки', () => {
       tactics: 1,
       mate: 0,
       sacrifice: 1,
+      check: 0,
     });
   });
 

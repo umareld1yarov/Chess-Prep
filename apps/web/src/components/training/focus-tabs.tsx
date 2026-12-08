@@ -15,6 +15,10 @@ const GROUPS: { title: string | null; tabs: Tab[] }[] = [
     ],
   },
   {
+    title: 'Привычка',
+    tabs: [{ focus: 'check', label: 'Проверка перед ходом' }],
+  },
+  {
     title: 'Фаза партии',
     tabs: [
       { focus: 'opening', label: 'Дебют' },

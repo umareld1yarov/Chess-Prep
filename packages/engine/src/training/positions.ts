@@ -8,6 +8,7 @@ import type { GamePhase } from '../mistakes/phase';
 import { classifyOpening } from '../opening-book/classify';
 import { playerColor } from '../player';
 import { clockMoves } from '../time/clock-moves';
+import { threatOf, type Threat } from './threat';
 
 /** Позиция для тренировки: момент из партии игрока, где он ошибся. */
 export interface TrainingPosition {
@@ -41,6 +42,8 @@ export interface TrainingPosition {
   motif: MistakeMotif;
   /** Лучший ход здесь — жертва материала, которую игрок упустил. */
   sacrifice: boolean;
+  /** Чем соперник мог наказать ход из партии — для режима «Проверка перед ходом». */
+  threat?: Threat;
 }
 
 /** Сколько полуходов продолжения показываем. */
@@ -90,6 +93,7 @@ export function trainingPositions(
       const key = positionKey(m.fenBefore);
       if (seen.has(key)) continue;
       seen.add(key);
+      const threat = threatOf(m.fenBefore, m.san, m.motif);
       result.push({
         id: `${game.platform}:${game.id}:${m.ply}`,
         fen: m.fenBefore,
@@ -110,6 +114,7 @@ export function trainingPositions(
         timeTrouble: clocks.get(m.ply)?.inTrouble ?? false,
         motif: m.motif,
         sacrifice: missedSacrifice(m) !== null,
+        ...(threat && { threat }),
       });
     }
   }

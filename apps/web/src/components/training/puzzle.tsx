@@ -109,43 +109,45 @@ export function Puzzle({
   }
 
   return (
-    <div className="grid gap-4 md:grid-cols-[minmax(0,520px)_1fr] md:items-start">
-      {/* Пустая полоса на месте оценки: доска не прыгает после ответа, оценку не подсказываем. */}
-      <div className="flex w-full max-w-[520px] gap-1.5">
-        <div className="w-5 shrink-0 rounded-sm bg-stone-100" />
-        <div className="relative aspect-square min-w-0 flex-1">
-          <Chessboard
-            options={{
-              ...BOARD_STYLE,
-              id: boardId,
-              position: status === 'checking' && tried ? tried.fen : position.fen,
-              boardOrientation: position.color,
-              onPieceDrop: input.onPieceDrop,
-              onSquareClick: input.onSquareClick,
-              squareStyles: input.squareStyles,
-              allowDrawingArrows: false,
-              allowDragging: status === 'solving',
-            }}
-          />
-          {input.promotion && (
-            <PromotionPicker
-              color={input.promotion.color}
-              onChoose={input.choosePromotion}
-              onCancel={input.cancelPromotion}
+    <div className="@container">
+      <div className="grid gap-4 @3xl:grid-cols-[minmax(0,520px)_1fr] @3xl:items-start">
+        {/* Пустая полоса на месте оценки: доска не прыгает после ответа, оценку не подсказываем. */}
+        <div className="flex w-full max-w-[520px] gap-1.5">
+          <div className="w-5 shrink-0 rounded-sm bg-stone-100" />
+          <div className="relative aspect-square min-w-0 flex-1">
+            <Chessboard
+              options={{
+                ...BOARD_STYLE,
+                id: boardId,
+                position: status === 'checking' && tried ? tried.fen : position.fen,
+                boardOrientation: position.color,
+                onPieceDrop: input.onPieceDrop,
+                onSquareClick: input.onSquareClick,
+                squareStyles: input.squareStyles,
+                allowDrawingArrows: false,
+                allowDragging: status === 'solving',
+              }}
             />
+            {input.promotion && (
+              <PromotionPicker
+                color={input.promotion.color}
+                onChoose={input.choosePromotion}
+                onCancel={input.cancelPromotion}
+              />
+            )}
+          </div>
+        </div>
+        <div className="grid gap-3">
+          {feedback}
+          {status === 'solving' && (
+            <Button
+              className="w-fit border border-stone-200 bg-sheet text-ink hover:bg-stone-50"
+              onClick={() => finish('wrong')}
+            >
+              Показать ответ
+            </Button>
           )}
         </div>
-      </div>
-      <div className="grid gap-3">
-        {feedback}
-        {status === 'solving' && (
-          <Button
-            className="w-fit border border-stone-200 bg-sheet text-ink hover:bg-stone-50"
-            onClick={() => finish('wrong')}
-          >
-            Показать ответ
-          </Button>
-        )}
       </div>
     </div>
   );
