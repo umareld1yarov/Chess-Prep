@@ -44,8 +44,8 @@ export function PuzzleFeedback({
   );
   const alternative = status === 'correct' && tried !== null && tried !== p.bestSan;
   // Подсказку «что случилось» показываем только после ответа: до него это спойлер.
-  const what =
-    status === 'correct' || status === 'wrong' ? motifSentence(p.motif, p.playedSan) : null;
+  const answered = status === 'correct' || status === 'wrong' || status === 'unchecked';
+  const what = answered ? motifSentence(p.motif, p.playedSan) : null;
   const whatText = what ? figurineText(what) : '';
 
   return (
@@ -112,6 +112,21 @@ export function PuzzleFeedback({
                 .{' '}
               </>
             )}
+          </p>
+          <p>
+            {inGame} {what && whatText}
+          </p>
+        </div>
+      )}
+      {status === 'unchecked' && (
+        <div className="grid gap-1.5 rounded-xl border border-stone-300 bg-sheet p-4">
+          <p className="text-xl font-semibold">
+            Лучший ход — <span className="text-win">{figurine(p.bestSan)}</span>
+          </p>
+          <p>
+            Ваш ход <Mono>{tried ?? ''}</Mono> не успел проверить: движок в браузере не ответил
+            вовремя. Засчитать его не могу, но и ошибкой не считаю — позиция вернётся в следующей
+            сессии.
           </p>
           <p>
             {inGame} {what && whatText}

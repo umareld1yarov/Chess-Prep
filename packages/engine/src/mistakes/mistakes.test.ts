@@ -53,6 +53,17 @@ describe('judgement', () => {
 });
 
 describe('findMistakes', () => {
+  it('разбирает партию один раз на цвет: отчёты получают тот же результат', () => {
+    const game = mated('same');
+    const black = findMistakes(game, 'black');
+    expect(findMistakes(game, 'black')).toBe(black);
+    expect(findMistakes(game, 'white')).not.toBe(black);
+    // Другой объект партии с теми же ходами — свой разбор.
+    const copy = mated('same');
+    expect(findMistakes(copy, 'black')).not.toBe(black);
+    expect(findMistakes(copy, 'black')).toEqual(black);
+  });
+
   it('находит зевок с позицией и лучшим ходом', () => {
     const result = findMistakes(mated(), 'black');
     expect(result?.mistakes).toHaveLength(1);

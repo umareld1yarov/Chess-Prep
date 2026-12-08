@@ -1,14 +1,16 @@
 'use client';
 
 import { useCallback, useState, type ReactNode } from 'react';
-import { Chess } from 'chess.js';
-import { Chessboard, type Arrow, type PieceDropHandlerArgs } from 'react-chessboard';
+import { Chessboard, type Arrow } from 'react-chessboard';
 import type { Color } from '@chess-prep/engine';
+import { applyMove } from '@/lib/analysis/board-input';
 import { fenAfter, goTo, playMove, type Variation } from '@/lib/analysis/variation';
 import { EngineLines } from './engine-lines';
 import { EvalBar } from './eval-bar';
 import { MoveList } from './move-list';
+import { PromotionPicker } from './promotion-picker';
 import { BOARD_STYLE } from '@/lib/board-style';
+import { useBoardInput } from './use-board-input';
 import { useEngineLines } from './use-engine-lines';
 
 const BLUE = 'rgba(37, 99, 235, 0.75)';
@@ -39,16 +41,10 @@ export function AnalysisBoard({
   const onGo = useCallback((step: number) => setVariation((v) => goTo(v, step)), []);
   const play = useCallback((san: string) => setVariation((v) => playMove(v, san)), []);
 
-  const onPieceDrop = ({ sourceSquare, targetSquare }: PieceDropHandlerArgs) => {
-    if (!targetSquare) return false;
-    try {
-      const move = new Chess(fen).move({ from: sourceSquare, to: targetSquare, promotion: 'q' });
-      play(move.san);
-      return true;
-    } catch {
-      return false;
-    }
-  };
+  const input = useBoardInput(fen, (move) => {
+    const played = applyMove(fen, move);
+    if (played) play(played.san);
+  });
 
   const best = lines[0]?.uci[0];
   const showHints = variation.cursor === 0 && hintArrows.length > 0;
@@ -63,18 +59,27 @@ export function AnalysisBoard({
     <div className="grid gap-4 md:grid-cols-[minmax(0,520px)_1fr] md:items-start">
       <div className="flex w-full max-w-[520px] gap-1.5">
         <EvalBar line={lines[0]} orientation={orientation} />
-        <div className="aspect-square min-w-0 flex-1">
+        <div className="relative aspect-square min-w-0 flex-1">
           <Chessboard
             options={{
               ...BOARD_STYLE,
               id,
               position: fen,
               boardOrientation: orientation,
-              onPieceDrop,
+              onPieceDrop: input.onPieceDrop,
+              onSquareClick: input.onSquareClick,
+              squareStyles: input.squareStyles,
               arrows,
               allowDrawingArrows: false,
             }}
           />
+          {input.promotion && (
+            <PromotionPicker
+              color={input.promotion.color}
+              onChoose={input.choosePromotion}
+              onCancel={input.cancelPromotion}
+            />
+          )}
         </div>
       </div>
       <div className="grid gap-3">
@@ -82,8 +87,8 @@ export function AnalysisBoard({
         <EngineLines fen={fen} lines={lines} gameOver={gameOver} onPlay={play} />
         <MoveList startFen={startFen} variation={variation} onGo={onGo} />
         <p className="text-xs text-muted">
-          Двигайте фигуры за любую сторону — движок оценит новую позицию. Синяя стрелка — лучший ход
-          по Stockfish.
+          Двигайте фигуры за любую сторону (перетащите или щёлкните фигуру, затем клетку) — движок
+          оценит новую позицию. Синяя стрелка — лучший ход по Stockfish.
           {changed && (
             <>
               {' '}

@@ -1,16 +1,23 @@
 'use client';
 
 import { useEffect, useRef, useState } from 'react';
-import { Chess } from 'chess.js';
-import { Chessboard, type PieceDropHandlerArgs } from 'react-chessboard';
+import { Chessboard } from 'react-chessboard';
 import type { TrainingPosition } from '@chess-prep/engine';
 import { AnalysisBoard } from '@/components/analysis/analysis-board';
+import { PromotionPicker } from '@/components/analysis/promotion-picker';
+import { useBoardInput } from '@/components/analysis/use-board-input';
 import { Button } from '@/components/ui/button';
+import { applyMove, type BoardMove } from '@/lib/analysis/board-input';
 import { checkAlternative, type CheckedAnswer } from '@/lib/analysis/check-answer';
 import { ARROW_BEST, ARROW_PLAYED, BOARD_STYLE } from '@/lib/board-style';
 import { PuzzleFeedback } from './puzzle-feedback';
 
-export type PuzzleStatus = 'solving' | 'checking' | 'correct' | 'wrong';
+/**
+ * Итог задачи. `unchecked` — ход не совпал с ходом движка, а проверить его Stockfish
+ * не успел (слабое устройство, движок не загрузился): ни «верно», ни «неверно».
+ */
+export type PuzzleResult = 'correct' | 'wrong' | 'unchecked';
+export type PuzzleStatus = 'solving' | 'checking' | PuzzleResult;
 
 const GREEN = ARROW_BEST;
 const RED = ARROW_PLAYED;
@@ -31,7 +38,7 @@ export function Puzzle({
   onAnswer,
 }: {
   position: TrainingPosition;
-  onAnswer: (correct: boolean) => void;
+  onAnswer: (result: PuzzleResult) => void;
 }) {
   const [status, setStatus] = useState<PuzzleStatus>('solving');
   const [tried, setTried] = useState<{ san: string; uci: string; fen: string } | null>(null);
@@ -45,37 +52,33 @@ export function Puzzle({
     };
   }, []);
 
-  const finish = (correct: boolean) => {
-    setStatus(correct ? 'correct' : 'wrong');
-    onAnswer(correct);
+  const finish = (result: PuzzleResult) => {
+    setStatus(result);
+    onAnswer(result);
   };
 
-  const onPieceDrop = ({ sourceSquare, targetSquare }: PieceDropHandlerArgs) => {
-    if (status !== 'solving' || !targetSquare) return false;
-    const chess = new Chess(position.fen);
-    let move;
-    try {
-      move = chess.move({ from: sourceSquare, to: targetSquare, promotion: 'q' });
-    } catch {
-      return false; // Невозможный ход — фигура вернётся на место, попытка не тратится.
-    }
-    setTried({ san: move.san, uci: move.lan, fen: chess.fen() });
+  // Невозможный ход сюда не доходит: фигура вернётся на место, попытка не тратится.
+  const onMove = (boardMove: BoardMove) => {
+    const move = applyMove(position.fen, boardMove);
+    if (status !== 'solving' || !move) return;
+    setTried({ san: move.san, uci: move.lan, fen: move.fen });
     if (move.lan === position.bestUci) {
-      finish(true);
+      finish('correct');
     } else if (move.san === position.playedSan) {
-      finish(false); // Ход из партии и был ошибкой — проверять нечего.
+      finish('wrong'); // Ход из партии и был ошибкой — проверять нечего.
     } else {
       setStatus('checking');
       void checkAlternative(position.fen, position.bestUci, move.lan, position.color).then(
         (result) => {
           if (!mounted.current) return;
           setChecked(result);
-          finish(result?.verdict.kind === 'good');
+          if (!result) finish('unchecked');
+          else finish(result.verdict.kind === 'good' ? 'correct' : 'wrong');
         },
       );
     }
-    return true;
   };
+  const input = useBoardInput(position.fen, onMove, status === 'solving');
 
   // id идёт в CSS-селекторы доски: только буквы, цифры и дефис.
   const boardId = `board-${position.id.replace(/[^A-Za-z0-9-]/g, '-')}`;
@@ -88,7 +91,7 @@ export function Puzzle({
     />
   );
 
-  if (status === 'correct' || status === 'wrong') {
+  if (status === 'correct' || status === 'wrong' || status === 'unchecked') {
     const exact = tried?.uci === position.bestUci;
     // Ход движка — он уже на доске; иначе стартовая позиция: зелёная — лучший ход, рядом ваш.
     const triedArrow = tried && !exact ? [arrow(tried.uci, status === 'wrong' ? RED : AMBER)] : [];
@@ -110,18 +113,27 @@ export function Puzzle({
       {/* Пустая полоса на месте оценки: доска не прыгает после ответа, оценку не подсказываем. */}
       <div className="flex w-full max-w-[520px] gap-1.5">
         <div className="w-5 shrink-0 rounded-sm bg-stone-200" />
-        <div className="aspect-square min-w-0 flex-1">
+        <div className="relative aspect-square min-w-0 flex-1">
           <Chessboard
             options={{
               ...BOARD_STYLE,
               id: boardId,
               position: status === 'checking' && tried ? tried.fen : position.fen,
               boardOrientation: position.color,
-              onPieceDrop,
+              onPieceDrop: input.onPieceDrop,
+              onSquareClick: input.onSquareClick,
+              squareStyles: input.squareStyles,
               allowDrawingArrows: false,
               allowDragging: status === 'solving',
             }}
           />
+          {input.promotion && (
+            <PromotionPicker
+              color={input.promotion.color}
+              onChoose={input.choosePromotion}
+              onCancel={input.cancelPromotion}
+            />
+          )}
         </div>
       </div>
       <div className="grid gap-3">
@@ -129,7 +141,7 @@ export function Puzzle({
         {status === 'solving' && (
           <Button
             className="w-fit bg-stone-200 text-ink hover:bg-stone-300"
-            onClick={() => finish(false)}
+            onClick={() => finish('wrong')}
           >
             Показать ответ
           </Button>

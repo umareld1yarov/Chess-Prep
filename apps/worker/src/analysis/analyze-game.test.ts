@@ -28,7 +28,8 @@ function fakeEngine() {
     for (const fen of fens) {
       const key = positionKey(fen);
       if (key.startsWith('r1bqkb1r/pppp1ppp/2n2n2')) map.set(key, { mate: 1, best: 'h5f7' });
-      else if (key === BEFORE_BLUNDER) map.set(key, { cp: 20, best: 'd8e7', pv: ['d8e7', 'h5e5', 'c6e5'] });
+      else if (key === BEFORE_BLUNDER)
+        map.set(key, { cp: 20, best: 'd8e7', pv: ['d8e7', 'h5e5', 'c6e5'] });
       else map.set(key, { cp: 25, best: 'a2a3' });
     }
     return Promise.resolve(map);

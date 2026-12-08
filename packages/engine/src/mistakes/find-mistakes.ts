@@ -49,10 +49,26 @@ function uciToSan(fen: string, uci: string): string | undefined {
 }
 
 /**
+ * Разбор партии нужен почти каждому отчёту (ошибки, прогресс, время, дебюты, тренировка), а стоит
+ * дорого: партия переигрывается ход за ходом. Партии не меняются, поэтому считаем один раз
+ * на партию и цвет. Результат общий для всех вызовов — менять его нельзя.
+ */
+const cache = new WeakMap<Game, Partial<Record<Color, GameMistakes | null>>>();
+
+/**
  * Ошибки игрока цветом `color` в партии с оценками движка.
  * null — у партии нет оценок (её ещё не разбирали).
  */
 export function findMistakes(game: Game, color: Color): GameMistakes | null {
+  const cached = cache.get(game);
+  const hit = cached?.[color];
+  if (hit !== undefined) return hit;
+  const result = computeMistakes(game, color);
+  cache.set(game, { ...cached, [color]: result });
+  return result;
+}
+
+function computeMistakes(game: Game, color: Color): GameMistakes | null {
   const evals = game.evals;
   if (!evals || evals.length === 0) return null;
   const chess = new Chess();
@@ -61,18 +77,16 @@ export function findMistakes(game: Game, color: Color): GameMistakes | null {
   const plies = Math.min(game.moves.length, evals.length);
 
   for (let ply = 0; ply < plies; ply++) {
-    const fenBefore = chess.fen();
+    const mover: Color = ply % 2 === 0 ? 'white' : 'black';
+    // Позиция нужна только перед ходами игрока: fen() заметно стоит на сотнях партий.
+    const fenBefore = mover === color ? chess.fen() : '';
     let san: string;
     try {
       san = chess.move(game.moves[ply] ?? '').san;
     } catch {
       break; // Ходы не сходятся с правилами — дальше анализировать нечего.
     }
-    const mover: Color = ply % 2 === 0 ? 'white' : 'black';
     if (mover !== color) continue;
-    // Мат — лучший ход по определению. После него оценки нет (Lichess пишет пустую),
-    // и без этой проверки «мат в 1 → 0,00» выглядел бы как зевок.
-    const delivered = chess.isCheckmate();
     const before = ply === 0 ? START_EVAL : evals[ply - 1];
     const after = evals[ply];
     if (!before || !after) continue;
@@ -80,8 +94,10 @@ export function findMistakes(game: Game, color: Color): GameMistakes | null {
     const phase = phaseOf(fenBefore, ply);
     movesByPhase[phase] += 1;
     const loss = chanceLoss(before, after, mover);
-    const kind = delivered ? null : judge(loss);
-    if (!kind) continue;
+    const kind = judge(loss);
+    // Мат — лучший ход по определению. После него оценки нет (Lichess пишет пустую),
+    // и без этой проверки «мат в 1 → 0,00» выглядел бы как зевок.
+    if (!kind || chess.isCheckmate()) continue;
     const bestSan = after.best ? uciToSan(fenBefore, after.best) : undefined;
     // Наказание: лучший ответ соперника, а если движок его не дал — соперник сыграл верно.
     const reply = evals[ply + 1]?.best ?? game.moves[ply + 1];

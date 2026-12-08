@@ -26,11 +26,23 @@ export function splitOpeningName(name: string): { family: string; variation: str
   return { family: name.slice(0, index).trim(), variation: name.slice(index + 1).trim() };
 }
 
+/** Дебют партии нужен нескольким отчётам; ходы партии не меняются — считаем один раз. */
+const cache = new WeakMap<readonly string[], ClassifiedOpening | null>();
+
 /**
  * Определяет дебют по ходам: самая глубокая позиция партии, найденная в базе.
  * Поиск идёт по позиции, поэтому перестановки ходов дают тот же дебют.
+ * Результат общий для вызовов с тем же массивом ходов — менять его нельзя.
  */
 export function classifyOpening(moves: readonly string[]): ClassifiedOpening | null {
+  const hit = cache.get(moves);
+  if (hit !== undefined) return hit;
+  const result = classify(moves);
+  cache.set(moves, result);
+  return result;
+}
+
+function classify(moves: readonly string[]): ClassifiedOpening | null {
   const chess = new Chess();
   let found: ClassifiedOpening | null = null;
   for (const [i, san] of moves.slice(0, MAX_BOOK_PLY).entries()) {

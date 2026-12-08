@@ -1,0 +1,3 @@
+# Во всех текстовых файлах — LF, как требуют .editorconfig и Prettier,
+# даже если в git на Windows включён core.autocrlf.
+* text=auto eol=lf

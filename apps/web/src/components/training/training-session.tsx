@@ -6,10 +6,17 @@ import type { TrainingPosition } from '@chess-prep/engine';
 import { recordAnswer } from '@/app/train/actions';
 import { Button } from '@/components/ui/button';
 import { cn } from '@/lib/utils';
-import { Puzzle } from './puzzle';
+import { Puzzle, type PuzzleResult } from './puzzle';
+
+const CELL: Record<PuzzleResult, string> = {
+  correct: 'bg-brass',
+  wrong: 'bg-loss',
+  unchecked: 'bg-stone-400',
+};
 
 /**
- * Ход сессии клетками, как на доске: латунь — решено, красный — нет, рамка — текущая.
+ * Ход сессии клетками, как на доске: латунь — решено, красный — нет, серый — ход
+ * не успели проверить, рамка — текущая.
  */
 function SessionProgress({
   total,
@@ -18,24 +25,25 @@ function SessionProgress({
 }: {
   total: number;
   index: number;
-  answers: boolean[];
+  answers: PuzzleResult[];
 }) {
-  const solved = answers.filter(Boolean).length;
+  const solved = answers.filter((a) => a === 'correct').length;
   return (
     <div className="flex flex-wrap items-center gap-3 text-sm text-muted">
       <div className="flex gap-1" aria-hidden>
-        {Array.from({ length: total }, (_, i) => (
-          <span
-            key={i}
-            className={cn(
-              'h-4 w-4 rounded-[3px]',
-              i < answers.length ? (answers[i] ? 'bg-brass' : 'bg-loss') : 'bg-stone-300',
-              i === index &&
-                i >= answers.length &&
-                'ring-2 ring-felt ring-offset-1 ring-offset-paper',
-            )}
-          />
-        ))}
+        {Array.from({ length: total }, (_, i) => {
+          const answer = answers[i];
+          return (
+            <span
+              key={i}
+              className={cn(
+                'h-4 w-4 rounded-[3px]',
+                answer ? CELL[answer] : 'bg-stone-300',
+                i === index && !answer && 'ring-2 ring-felt ring-offset-1 ring-offset-paper',
+              )}
+            />
+          );
+        })}
       </div>
       <span>
         Позиция {Math.min(index + 1, total)} из {total}, решено {solved}
@@ -54,22 +62,23 @@ export function TrainingSessionView({
 }) {
   const router = useRouter();
   const [index, setIndex] = useState(0);
-  const [answers, setAnswers] = useState<boolean[]>([]);
+  const [answers, setAnswers] = useState<PuzzleResult[]>([]);
   const [, startTransition] = useTransition();
   const current = items[index];
   const answered = answers.length > index;
 
-  const onAnswer = (correct: boolean) => {
-    setAnswers((prev) => [...prev, correct]);
-    if (signedIn && current) {
+  const onAnswer = (result: PuzzleResult) => {
+    setAnswers((prev) => [...prev, result]);
+    // Непроверенный ход не пишем в повторение: позиция просто останется к решению.
+    if (signedIn && current && result !== 'unchecked') {
       startTransition(async () => {
-        await recordAnswer({ positionId: current.id, correct });
+        await recordAnswer({ positionId: current.id, correct: result === 'correct' });
       });
     }
   };
 
   if (!current) {
-    const solved = answers.filter(Boolean).length;
+    const solved = answers.filter((a) => a === 'correct').length;
     return (
       <div className="grid gap-3">
         <p className="text-lg font-medium">

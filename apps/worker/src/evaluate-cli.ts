@@ -18,6 +18,10 @@ import { flagValue, parseAccount, positional } from './cli-args';
 import { startEngine } from './stockfish/start-engine';
 
 const WATCH_INTERVAL_MS = 30_000;
+/** Партия, которую не удалось разобрать, ждёт столько до следующей попытки. */
+const RETRY_FAILED_MS = 10 * 60_000;
+
+const gameKey = (game: Game) => `${game.platform}:${game.id}`;
 
 function loadEnv() {
   try {
@@ -27,9 +31,13 @@ function loadEnv() {
   }
 }
 
-/** Разбирает очередь партий параллельно: по процессу Stockfish на поток. */
-async function runBatch(db: Db, games: Game[], threads: number): Promise<void> {
+/**
+ * Разбирает очередь партий параллельно: по процессу Stockfish на поток.
+ * Возвращает ключи партий, которые разобрать не удалось.
+ */
+async function runBatch(db: Db, games: Game[], threads: number): Promise<string[]> {
   const queue = [...games];
+  const failed: string[] = [];
   const stats: EvalStats = { cached: 0, computed: 0 };
   const startedAt = Date.now();
   const worker = async () => {
@@ -47,6 +55,7 @@ async function runBatch(db: Db, games: Game[], threads: number): Promise<void> {
         } catch (err) {
           // Одна неудачная партия не останавливает остальные; она останется в очереди.
           console.error(`✗ ${game.url}: ${err instanceof Error ? err.message : String(err)}`);
+          failed.push(gameKey(game));
         }
       }
     } finally {
@@ -57,8 +66,10 @@ async function runBatch(db: Db, games: Game[], threads: number): Promise<void> {
   const seconds = ((Date.now() - startedAt) / 1000).toFixed(1);
   console.log(
     `Партий: ${games.length} за ${seconds} с. Позиций: посчитано ${stats.computed}, ` +
-      `из кеша ${stats.cached}.`,
+      `из кеша ${stats.cached}.` +
+      (failed.length > 0 ? ` Не удалось: ${failed.length}.` : ''),
   );
+  return failed;
 }
 
 async function main() {
@@ -74,12 +85,20 @@ async function main() {
   const threads = Number(flagValue(args, '--threads') ?? Math.max(1, availableParallelism() / 4));
   const watch = args.includes('--watch');
 
+  // Упавшие партии остаются в очереди базы; чтобы не крутиться на них без паузы,
+  // пропускаем их RETRY_FAILED_MS и берём из базы с запасом на их число.
+  const failedAt = new Map<string, number>();
   for (;;) {
-    const games = await readUnanalyzedGames(db, limit, accounts);
-    if (games.length > 0) await runBatch(db, games, threads);
-    else if (!watch) console.log('Очередь пуста: все партии уже разобраны.');
+    const now = Date.now();
+    for (const [key, at] of failedAt) if (now - at >= RETRY_FAILED_MS) failedAt.delete(key);
+    const candidates = await readUnanalyzedGames(db, limit + failedAt.size, accounts);
+    const games = candidates.filter((g) => !failedAt.has(gameKey(g))).slice(0, limit);
+    const failed = games.length > 0 ? await runBatch(db, games, threads) : [];
+    for (const key of failed) failedAt.set(key, Date.now());
+    if (candidates.length === 0 && !watch) console.log('Очередь пуста: все партии уже разобраны.');
     if (!watch) return;
-    if (games.length === 0) await new Promise((r) => setTimeout(r, WATCH_INTERVAL_MS));
+    // Пауза, если делать нечего или ни одна партия не разобралась.
+    if (failed.length === games.length) await new Promise((r) => setTimeout(r, WATCH_INTERVAL_MS));
   }
 }
 
