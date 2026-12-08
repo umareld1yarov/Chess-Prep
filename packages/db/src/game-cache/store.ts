@@ -1,4 +1,4 @@
-import type { Game, Platform, PlayerAccount } from '@chess-prep/engine';
+import type { Game, PlayerAccount } from '@chess-prep/engine';
 import type { Db } from '../client';
 import type { Json } from '../database.types';
 import type { FetchState } from './fetch-plan';
@@ -47,31 +47,6 @@ export async function readGames(db: Db, account: PlayerAccount, max: number): Pr
   });
 }
 
-const evalsSchema = cachedGameSchema.shape.evals;
-
-/** Оценки нашего воркера живут в кеше партии: при повторной выгрузке их нельзя затереть. */
-async function keepEvals(db: Db, platform: Platform, games: readonly Game[]): Promise<Game[]> {
-  const ids = games.filter((g) => !g.evals).map((g) => g.id);
-  if (ids.length === 0) return [...games];
-  const { data, error } = await db
-    .from('games')
-    .select('id, evals:data->evals')
-    .eq('platform', platform)
-    .in('id', ids)
-    .not('data->evals', 'is', null);
-  if (error) throw fail('прочитать оценки', error.message);
-  const saved = new Map(
-    data.flatMap((row) => {
-      const evals = evalsSchema.safeParse(row.evals);
-      return evals.success && evals.data ? [[row.id, evals.data] as const] : [];
-    }),
-  );
-  return games.map((g) => {
-    const evals = saved.get(g.id);
-    return evals && !g.evals ? { ...g, evals } : g;
-  });
-}
-
 /** Сохраняет скачанные партии и отмечает, что игрок скачан в `fetchedAt`. */
 export async function saveGames(
   db: Db,
@@ -81,9 +56,9 @@ export async function saveGames(
   fetchedAt: number,
 ): Promise<void> {
   if (games.length > 0) {
-    const kept = await keepEvals(db, account.platform, games);
+    // Оценки нашего воркера, уже лежащие в партии, сохраняет триггер games_keep_evals.
     const { error } = await db.from('games').upsert(
-      kept.map((g) => ({
+      games.map((g) => ({
         platform: g.platform,
         id: g.id,
         played_at: new Date(g.playedAt).toISOString(),

@@ -37,8 +37,9 @@ async function Report({
         <p className="text-sm text-muted">Партий не найдено — отчёт строить не из чего.</p>
       ) : (
         <>
-          {perspective === 'self' && localAnalysisAvailable() && (
+          {localAnalysisAvailable() && (
             <AnalyzeButton
+              perspective={perspective}
               query={accountsToQuery(accounts)}
               analyzed={mistakes.analyzedGames}
               total={mistakes.totalGames}

@@ -105,7 +105,7 @@ export function MistakesCard({
       <CardContent className="grid gap-6">
         {report.sections.length === 0 ? (
           <p className="text-sm text-muted">
-            Партии ещё не разобраны движком. Загляните позже — ошибки появятся здесь.
+            Партии ещё не разобраны движком — ошибки появятся здесь после разбора.
           </p>
         ) : (
           report.sections.map((s) => (
