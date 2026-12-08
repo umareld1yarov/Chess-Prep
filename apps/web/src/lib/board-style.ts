@@ -1,14 +1,14 @@
 import type { CSSProperties } from 'react';
 
-/** Цвета клеток: классическое дерево — светлое пятно на тёмном интерфейсе. */
+/** Цвета клеток: спокойное дерево, одинаково читается в светлой и тёмной теме. */
 export const BOARD_STYLE: {
   lightSquareStyle: CSSProperties;
   darkSquareStyle: CSSProperties;
   boardStyle: CSSProperties;
 } = {
-  lightSquareStyle: { backgroundColor: '#ecd9b7' },
-  darkSquareStyle: { backgroundColor: '#b38960' },
-  boardStyle: { borderRadius: '10px', overflow: 'hidden' },
+  lightSquareStyle: { backgroundColor: '#ebdcc4' },
+  darkSquareStyle: { backgroundColor: '#b38d66' },
+  boardStyle: { borderRadius: '6px', overflow: 'hidden' },
 };
 
 /** Стрелки: зелёная — лучший ход, красная — сыгранный. */

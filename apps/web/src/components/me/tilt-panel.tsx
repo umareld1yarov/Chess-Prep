@@ -27,7 +27,7 @@ export function TiltPanel({ tilt, moreHref }: { tilt: TiltReport; moreHref: stri
         </NoData>
       ) : (
         <div className="grid gap-5">
-          <p className="text-lg leading-snug">
+          <p className="text-[15px] leading-snug">
             {tilt.tilts ? (
               <>
                 Сразу после проигрыша вы набираете <b>{percent(tilt.afterLoss.score)}</b> вместо
@@ -42,7 +42,7 @@ export function TiltPanel({ tilt, moreHref }: { tilt: TiltReport; moreHref: stri
             <Row label="После победы" stats={tilt.afterWin} />
           </div>
           {tilt.tilts && (
-            <p className="flex items-start gap-3 rounded-xl bg-amber-50 px-4 py-3 text-sm text-amber-900">
+            <p className="flex items-start gap-3 rounded-md bg-amber-50 px-4 py-3 text-sm text-amber-900">
               <Icon name="bulb" className="mt-0.5 text-amber-500" />
               Проиграли — перерыв 10–15 минут. Два поражения подряд — конец сессии.
             </p>

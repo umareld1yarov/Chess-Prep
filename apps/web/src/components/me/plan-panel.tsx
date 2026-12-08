@@ -25,12 +25,13 @@ const DETAIL: Partial<Record<PlanTask['kind'], DetailView>> = { opening: 'openin
 
 function Task({
   task,
-  first,
+  index,
   trainHref,
   detailHref,
 }: {
   task: PlanTask;
-  first: boolean;
+  /** Номер по важности: первая задача стоит больше всего очков. */
+  index: number;
   trainHref: string;
   detailHref: (view: DetailView) => string;
 }) {
@@ -42,16 +43,17 @@ function Task({
       : `${trainHref}&focus=${text.focus}`
     : detail && detailHref(detail);
   return (
-    <li className="grid grid-cols-[20px_1fr] items-center gap-x-3.5 py-3.5 sm:grid-cols-[20px_1fr_auto]">
+    <li className="grid grid-cols-[20px_1fr] items-center gap-x-3 py-3 sm:grid-cols-[20px_1fr_auto]">
       <span
-        aria-hidden
         className={cn(
-          'h-5 w-5 rounded-full border-2',
-          first ? 'border-felt shadow-[0_0_12px] shadow-felt/60' : 'border-stone-300',
+          'self-start pt-0.5 text-sm tabular-nums',
+          index === 1 ? 'font-semibold text-felt' : 'text-muted',
         )}
-      />
+      >
+        {index}
+      </span>
       <div className="grid gap-0.5">
-        <h3 className="font-medium">{text.title}</h3>
+        <h3 className="text-[15px] font-medium">{text.title}</h3>
         <p className="line-clamp-2 text-sm text-muted" title={`${text.why} ${text.todo}`}>
           {text.why}
         </p>
@@ -59,7 +61,7 @@ function Task({
       {href && (
         <Link
           href={href}
-          className="col-start-2 mt-2.5 inline-flex w-fit items-center gap-1 rounded-full bg-stone-100 px-3.5 py-2 text-sm font-medium whitespace-nowrap hover:bg-stone-200 sm:col-start-auto sm:mt-0"
+          className="col-start-2 mt-2 inline-flex w-fit items-center gap-0.5 rounded-md border border-stone-200 px-3 py-1.5 text-sm font-medium whitespace-nowrap hover:bg-stone-50 sm:col-start-auto sm:mt-0"
         >
           {text.focus ? 'Тренировать' : 'Партии'}
           <Icon name="chevron" className="h-4 w-4" />
@@ -69,7 +71,7 @@ function Task({
   );
 }
 
-/** План на неделю: 3–4 задачи по самым заметным слабостям. Первая — главная. */
+/** План на неделю: 3–4 задачи по самым заметным слабостям, по убыванию важности. */
 export function PlanPanel({
   plan,
   now,
@@ -88,7 +90,7 @@ export function PlanPanel({
       title={`План на ${weekRange(now)}`}
       aside={
         n > 0 && (
-          <span className="rounded-full bg-stone-100 px-2.5 py-1 text-xs text-stone-700">
+          <span className="text-xs">
             {n} {plural(n, ['задача', 'задачи', 'задач'])}
           </span>
         )
@@ -101,12 +103,12 @@ export function PlanPanel({
             : 'Явных слабостей пока не видно — данных мало. Сыграйте ещё партий, и план появится.'}
         </NoData>
       ) : (
-        <ul className="-my-3.5 divide-y divide-stone-200">
+        <ul className="-my-3 divide-y divide-stone-200">
           {plan.tasks.map((task, i) => (
             <Task
               key={`${task.kind}-${i}`}
               task={task}
-              first={i === 0}
+              index={i + 1}
               trainHref={trainHref}
               detailHref={detailHref}
             />

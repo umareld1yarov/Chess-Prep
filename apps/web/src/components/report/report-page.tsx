@@ -55,10 +55,10 @@ function ReportSkeleton({ perspective }: { perspective: Perspective }) {
   return (
     <div className="grid gap-6" aria-busy="true">
       <p className="text-sm text-muted">{PERSPECTIVE_TEXT[perspective].loading}</p>
-      <div className="h-10 w-1/3 animate-pulse rounded-xl bg-stone-100" />
+      <div className="h-10 w-1/3 animate-pulse rounded-lg bg-stone-100" />
       <div className="grid gap-6 xl:grid-cols-[1.5fr_1fr]">
-        <div className="h-80 animate-pulse rounded-3xl bg-stone-100" />
-        <div className="h-80 animate-pulse rounded-2xl bg-stone-100" />
+        <div className="h-80 animate-pulse rounded-xl bg-stone-100" />
+        <div className="h-80 animate-pulse rounded-xl bg-stone-100" />
       </div>
     </div>
   );

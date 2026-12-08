@@ -7,9 +7,9 @@ import { MiniBoard } from './mini-board';
 import { NoData, Panel } from './panel';
 
 const PHASES: { phase: GamePhase; label: string; color: string }[] = [
-  { phase: 'opening', label: 'Дебют', color: '#7b6cf6' },
-  { phase: 'middlegame', label: 'Середина партии', color: '#4d8dff' },
-  { phase: 'endgame', label: 'Эндшпиль', color: '#5f6688' },
+  { phase: 'opening', label: 'Дебют', color: 'var(--color-felt)' },
+  { phase: 'middlegame', label: 'Середина партии', color: 'var(--color-chart-2)' },
+  { phase: 'endgame', label: 'Эндшпиль', color: 'var(--color-stone-300)' },
 ];
 
 /** Кольцо: доля ошибок и зевков по фазам партии. */
@@ -18,8 +18,8 @@ function Donut({ shares }: { shares: number[] }) {
   const C = 2 * Math.PI * R;
   let offset = 0;
   return (
-    <svg viewBox="0 0 100 100" className="h-28 w-28 shrink-0 -rotate-90" aria-hidden>
-      <circle cx="50" cy="50" r={R} fill="none" stroke="var(--color-stone-100)" strokeWidth="14" />
+    <svg viewBox="0 0 100 100" className="h-24 w-24 shrink-0 -rotate-90" aria-hidden>
+      <circle cx="50" cy="50" r={R} fill="none" stroke="var(--color-stone-100)" strokeWidth="12" />
       {PHASES.map(({ phase, color }, i) => {
         const len = (shares[i] ?? 0) * C;
         const dash = (
@@ -30,7 +30,7 @@ function Donut({ shares }: { shares: number[] }) {
             r={R}
             fill="none"
             stroke={color}
-            strokeWidth="14"
+            strokeWidth="12"
             strokeDasharray={`${Math.max(0, len - 1.5)} ${C}`}
             strokeDashoffset={-offset}
           />
@@ -49,12 +49,12 @@ function Phases({ section: s }: { section: MistakeSection }) {
     ({ phase }) => (s.phases.find((p) => p.phase === phase)?.errors ?? 0) / total,
   );
   return (
-    <div className="flex items-center gap-6">
+    <div className="flex items-center gap-5">
       <Donut shares={shares} />
       <ul className="grid flex-1 gap-3 text-sm">
         {PHASES.map(({ phase, label, color }, i) => (
           <li key={phase} className="flex items-center gap-2.5">
-            <span className="h-2.5 w-2.5 rounded-full" style={{ background: color }} />
+            <span className="h-2.5 w-2.5 shrink-0 rounded-full" style={{ background: color }} />
             <span
               className={`whitespace-nowrap ${s.weakPhase === phase ? 'font-medium' : 'text-stone-700'}`}
             >
@@ -77,7 +77,7 @@ function Worst({ section: s }: { section: MistakeSection }) {
             href={moveUrl(m)}
             target="_blank"
             rel="noreferrer"
-            className="-mx-2 flex items-center gap-3 rounded-xl px-2 py-1.5 hover:bg-stone-100"
+            className="-mx-2 flex items-center gap-3 rounded-md px-2 py-1.5 hover:bg-stone-50"
           >
             <MiniBoard fen={m.fenBefore} orientation={m.color} />
             <span className="grid min-w-0 gap-0.5">

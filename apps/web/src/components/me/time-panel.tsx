@@ -84,17 +84,13 @@ export function TimePanel({
         <div className="grid gap-5">
           <div className="grid grid-cols-2 gap-4">
             <div className="grid content-start gap-1">
-              <span className="text-4xl font-semibold tracking-tight">
-                {percent(s.lostOnTime / s.games)}
-              </span>
+              <span className="text-2xl font-semibold">{percent(s.lostOnTime / s.games)}</span>
               <span className="text-sm leading-snug text-muted">
                 партий проиграно по времени ({s.lostOnTime} из {ofGamesLabel(s.games)})
               </span>
             </div>
             <div className="grid content-start gap-1">
-              <span className="text-4xl font-semibold tracking-tight">
-                {percent(s.troubleGames / s.games)}
-              </span>
+              <span className="text-2xl font-semibold">{percent(s.troubleGames / s.games)}</span>
               <span className="text-sm leading-snug text-muted">партий с цейтнотом</span>
             </div>
           </div>

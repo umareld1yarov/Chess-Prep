@@ -51,15 +51,9 @@ export function HabitHero({
   const games = `${section.analyzedGames} ${plural(section.analyzedGames, ['партию', 'партии', 'партий'])}`;
   return (
     <section
-      className={`relative grid items-center gap-6 overflow-hidden rounded-3xl border border-stone-200 bg-linear-to-br from-raised via-sheet to-[#1b1840] p-4 sm:grid-cols-[minmax(0,300px)_1fr] sm:p-6 ${className ?? ''}`}
+      className={`grid items-center gap-6 rounded-xl border border-stone-200 bg-sheet p-4 sm:grid-cols-[minmax(0,280px)_1fr] sm:p-5 ${className ?? ''}`}
     >
-      <span
-        aria-hidden
-        className="pointer-events-none absolute -right-6 -bottom-16 hidden text-[260px] leading-none text-white/[0.04] select-none sm:block"
-      >
-        ♚
-      </span>
-      <div className="w-full max-w-[300px] justify-self-center rounded-xl shadow-2xl shadow-black/40">
+      <div className="w-full max-w-[280px] justify-self-center">
         <StaticBoard
           id={`hero-${m.gameId}-${m.ply}`.replace(/[^A-Za-z0-9-]/g, '-')}
           fen={m.fenBefore}
@@ -67,16 +61,16 @@ export function HabitHero({
           arrows={[...arrow(m.evalAfter.best, ARROW_BEST), ...arrow(played, ARROW_PLAYED)]}
         />
       </div>
-      <div className="relative grid content-center gap-4">
-        <p className="inline-flex w-fit items-center gap-2 rounded-full bg-red-100 px-3 py-1 text-sm font-medium text-red-900">
+      <div className="grid content-center gap-4">
+        <p className="inline-flex w-fit items-center gap-2 text-sm font-medium text-loss">
           <Icon name="alert" className="h-4 w-4" />
           {LABEL[perspective]}
         </p>
         <div className="grid gap-1">
-          <h2 className="text-3xl leading-tight font-semibold tracking-tight text-balance 2xl:text-[2.5rem]">
+          <h2 className="text-2xl leading-tight font-semibold tracking-tight text-balance sm:text-[1.75rem]">
             {capitalize(MOTIF_HABIT[perspective][main.type])}
           </h2>
-          <p className="text-xl text-stone-700">
+          <p className="text-lg text-stone-600">
             {times} за {games}
           </p>
         </div>
@@ -95,9 +89,8 @@ export function HabitHero({
           {perspective === 'self' && (
             <Link
               href={`${trainHref}&focus=${group ?? 'blunders'}`}
-              className="inline-flex items-center gap-2.5 rounded-full bg-ink px-5 py-3 text-[15px] font-semibold text-paper transition-colors hover:bg-white"
+              className="inline-flex items-center rounded-lg bg-felt px-4 py-2.5 text-sm font-medium text-white transition-colors hover:bg-felt-dark"
             >
-              <Icon name="play" className="h-4 w-4" />
               Решить такие позиции
             </Link>
           )}
@@ -105,7 +98,7 @@ export function HabitHero({
             href={moveUrl(m)}
             target="_blank"
             rel="noreferrer"
-            className="text-sm text-stone-700 underline decoration-stone-400 underline-offset-4 hover:text-ink"
+            className="text-sm text-muted underline decoration-stone-300 underline-offset-4 hover:text-ink"
           >
             Открыть партию
           </a>

@@ -6,10 +6,10 @@ import { Sparkline } from './sparkline';
 
 type Key = 'blunders' | 'errors' | 'timeTrouble';
 
-const METRICS: { key: Key; label: string; unit: string; color: string }[] = [
-  { key: 'blunders', label: 'Зевки', unit: 'за партию', color: '#3ecf8e' },
-  { key: 'errors', label: 'Ошибки', unit: 'за партию', color: '#4d8dff' },
-  { key: 'timeTrouble', label: 'Цейтноты', unit: 'партий', color: '#9285ff' },
+const METRICS: { key: Key; label: string; unit: string }[] = [
+  { key: 'blunders', label: 'Зевки', unit: 'за партию' },
+  { key: 'errors', label: 'Ошибки', unit: 'за партию' },
+  { key: 'timeTrouble', label: 'Цейтноты', unit: 'партий' },
 ];
 
 const decimal = (x: number) => x.toFixed(1).replace('.', ',');
@@ -62,14 +62,14 @@ export function ProgressPanel({
         <NoData>Чтобы сравнивать, нужны партии и за последнюю неделю, и раньше.</NoData>
       ) : (
         <div className="grid grid-cols-3 divide-x divide-stone-200">
-          {METRICS.map(({ key, label, unit, color }) => {
+          {METRICS.map(({ key, label, unit }) => {
             const m = section.metrics.find((x) => x.key === key);
             if (!m) return null;
             return (
               <div key={key} className="grid gap-2 px-3 first:pl-0 last:pr-0 sm:px-4">
                 <p className="text-sm text-muted">{label}</p>
                 <div className="flex flex-wrap items-baseline gap-x-2.5">
-                  <span className="text-3xl font-semibold tracking-tight">
+                  <span className="text-2xl font-semibold">
                     {m.recent === null ? '—' : format(key, m.recent)}
                   </span>
                   <Change m={m} />
@@ -77,7 +77,7 @@ export function ProgressPanel({
                 <p className="-mt-1.5 text-xs text-muted">{unit}</p>
                 <Sparkline
                   values={weekly.map((w) => w[key])}
-                  color={color}
+                  color="var(--color-felt)"
                   label={`${label} ${unit} по неделям`}
                 />
               </div>

@@ -15,7 +15,7 @@ export function PeriodSelect({
   const router = useRouter();
   const [pending, start] = useTransition();
   return (
-    <label className="relative inline-flex items-center gap-2 rounded-full border border-stone-200 bg-sheet py-2 pr-9 pl-4 text-sm">
+    <label className="relative inline-flex items-center gap-2 rounded-lg border border-stone-200 bg-sheet py-2 pr-9 pl-3 text-sm">
       <Icon name="calendar" className="h-4 w-4 text-muted" />
       <span className="sr-only">Какие партии разбирать</span>
       <select

@@ -1,75 +1,109 @@
 @import 'tailwindcss';
 
 /*
- * «Ночной клуб»: тёмная тема. Фиолетовый (felt) — главные действия и выбранное;
- * красный (loss) — только ошибки; зелёный (win) — улучшения; латунь (brass = amber) — подсказки
- * и задачи недели. Шкалы stone/amber/red/green перевёрнуты: 50 — тёмный фон-подложка,
- * 900 — светлый текст. Поэтому старые классы (bg-stone-50, text-amber-800…) работают и в тёмной теме.
+ * Две строгие темы: светлая (по умолчанию) и тёмная — html[data-theme='dark'].
+ * Один сдержанный акцент — шахматный зелёный (felt): главные действия и выбранное.
+ * Красный (loss) — только ошибки, зелёный (win) — улучшения, латунь (amber) — подсказки.
+ * В тёмной теме шкалы stone/amber/red/green перевёрнуты (50 — тёмная подложка, 900 — светлый
+ * текст), поэтому одни и те же классы работают в обеих темах.
  */
 @theme {
-  --color-felt: #7b6cf6;
-  --color-felt-dark: #9285ff;
-  --color-felt-soft: #262250;
-  --color-brass: #e3b450;
-  --color-sky: #4d8dff;
-  --color-board-light: #ecd9b7;
-  --color-board-dark: #b38960;
-  --color-ink: #eceef7;
-  --color-muted: #8d93b2;
-  --color-paper: #0c0e1c;
-  --color-sheet: #141729;
-  --color-raised: #1a1e35;
-  --color-win: #3ecf8e;
-  --color-draw: #5f6688;
-  --color-loss: #f2566b;
+  --color-felt: #1b6b52;
+  --color-felt-dark: #145541;
+  --color-felt-soft: #e6f1ec;
+  --color-chart-2: #6fa892;
+  --color-brass: #b7791f;
+  --color-board-light: #ebdcc4;
+  --color-board-dark: #b38d66;
+  --color-ink: #15171c;
+  --color-muted: #5f6573;
+  --color-paper: #f5f6f8;
+  --color-sheet: #ffffff;
+  --color-raised: #ffffff;
+  --color-win: #1d7a52;
+  --color-draw: #a3a9b4;
+  --color-loss: #c9303f;
 
-  --color-stone-50: #171a2e;
-  --color-stone-100: #1c2037;
-  --color-stone-200: #262b46;
-  --color-stone-300: #353b5c;
-  --color-stone-400: #555c80;
-  --color-stone-500: #7a81a3;
-  --color-stone-600: #9aa0bf;
-  --color-stone-700: #b9bed7;
-  --color-stone-800: #d5d8ea;
-  --color-stone-900: #eceef7;
+  --color-stone-50: #f9fafb;
+  --color-stone-100: #f2f3f5;
+  --color-stone-200: #e4e6ea;
+  --color-stone-300: #d0d4da;
+  --color-stone-400: #9ca2ad;
+  --color-stone-500: #6d7380;
+  --color-stone-600: #4d5361;
+  --color-stone-700: #363b47;
+  --color-stone-800: #22262f;
+  --color-stone-900: #15171c;
 
-  --color-amber-50: #251f15;
-  --color-amber-100: #30281a;
-  --color-amber-200: #45391f;
-  --color-amber-300: #5e4c24;
-  --color-amber-400: #9c7a35;
-  --color-amber-500: #e3b450;
-  --color-amber-600: #e8c068;
-  --color-amber-700: #edcb80;
-  --color-amber-800: #f2d696;
-  --color-amber-900: #f6e2b2;
-
-  --color-red-50: #2a1420;
-  --color-red-100: #3a1928;
-  --color-red-200: #57223a;
-  --color-red-800: #ff9cab;
-  --color-red-900: #ffb6c1;
-
-  --color-green-50: #0f2520;
-  --color-green-100: #133026;
-  --color-green-200: #1d4a3a;
-  --color-green-800: #86e5b9;
+  --color-amber-50: #fdf8ec;
+  --color-amber-100: #faefd2;
+  --color-amber-200: #f2dca5;
+  --color-amber-300: #e6c274;
+  --color-amber-400: #d3a24a;
+  --color-amber-500: #b7791f;
+  --color-amber-600: #9a6418;
+  --color-amber-700: #7d4f14;
+  --color-amber-800: #643e11;
+  --color-amber-900: #4d300e;
 
   --font-sans:
     var(--font-golos), ui-sans-serif, system-ui, -apple-system, 'Segoe UI', Roboto, Arial,
     sans-serif;
 }
 
-html {
+html[data-theme='dark'] {
   color-scheme: dark;
+
+  --color-felt: #3f9e7c;
+  --color-felt-dark: #56b491;
+  --color-felt-soft: #1b2a25;
+  --color-chart-2: #2f6b57;
+  --color-brass: #d4a04a;
+  --color-ink: #ebecef;
+  --color-muted: #8b8f99;
+  --color-paper: #0f1013;
+  --color-sheet: #16171b;
+  --color-raised: #1c1e22;
+  --color-win: #4cb88c;
+  --color-draw: #5a5f69;
+  --color-loss: #e5565a;
+
+  --color-stone-50: #18191d;
+  --color-stone-100: #1f2125;
+  --color-stone-200: #2a2c32;
+  --color-stone-300: #3a3d44;
+  --color-stone-400: #555963;
+  --color-stone-500: #767a85;
+  --color-stone-600: #9a9ea8;
+  --color-stone-700: #bfc2ca;
+  --color-stone-800: #dcdee3;
+  --color-stone-900: #ebecef;
+
+  --color-amber-50: #231e14;
+  --color-amber-100: #2d2618;
+  --color-amber-200: #42371d;
+  --color-amber-300: #5b4a23;
+  --color-amber-400: #937233;
+  --color-amber-500: #d4a04a;
+  --color-amber-600: #ddb062;
+  --color-amber-700: #e5c07c;
+  --color-amber-800: #ecd096;
+  --color-amber-900: #f2deb2;
+
+  --color-red-50: #28161a;
+  --color-red-100: #351b20;
+  --color-red-200: #52252c;
+  --color-red-800: #f4a3a6;
+  --color-red-900: #f8bfc1;
+
+  --color-green-50: #13221d;
+  --color-green-100: #172b24;
+  --color-green-200: #214437;
+  --color-green-800: #8fd6b6;
 }
 
 body {
-  background:
-    radial-gradient(1200px 600px at 85% -10%, rgb(123 108 246 / 0.14), transparent 60%),
-    var(--color-paper);
-  background-attachment: fixed;
+  background: var(--color-paper);
   color: var(--color-ink);
   font-variant-numeric: tabular-nums;
 }
