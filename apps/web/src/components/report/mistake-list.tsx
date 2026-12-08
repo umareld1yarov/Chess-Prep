@@ -4,10 +4,12 @@ import { useState } from 'react';
 import type { Mistake } from '@chess-prep/engine';
 import { AnalysisBoard } from '@/components/analysis/analysis-board';
 import { legalPrefix, sanToUci } from '@/lib/analysis/variation';
+import { ARROW_BEST, ARROW_PLAYED } from '@/lib/board-style';
+import { figurine } from '@/lib/figurine';
 import { KIND_LABEL, MistakeRow } from './mistake-row';
 
-const GREEN = 'rgba(22, 163, 74, 0.8)';
-const RED = 'rgba(220, 38, 38, 0.7)';
+const GREEN = ARROW_BEST;
+const RED = ARROW_PLAYED;
 
 const keyOf = (m: Mistake) => `${m.gameId}-${m.ply}`;
 
@@ -39,10 +41,12 @@ function MistakeBoard({ mistake: m }: { mistake: Mistake }) {
         ]}
       >
         <p className="text-sm">
-          В партии было <span className="font-mono">{m.san}</span> — {KIND_LABEL[m.kind]}
+          В партии было <span className="font-semibold">{figurine(m.san)}</span> —{' '}
+          {KIND_LABEL[m.kind]}
           {m.bestSan && (
             <>
-              . Лучше <span className="font-mono text-win">{m.bestSan}</span> (зелёная стрелка)
+              . Лучше <span className="font-semibold text-win">{figurine(m.bestSan)}</span> (зелёная
+              стрелка)
             </>
           )}
           . Двигайте фигуры и смотрите, что было бы дальше.

@@ -1,6 +1,7 @@
 import { MULTI_PV } from '@/lib/analysis/browser-engine';
 import { formatScore, type EngineLine } from '@/lib/analysis/uci-info';
 import { moveLabels } from '@/lib/analysis/variation';
+import { figurine } from '@/lib/figurine';
 
 /** Лучшие линии движка; клик по линии делает её первый ход на доске. */
 export function EngineLines({
@@ -36,7 +37,7 @@ export function EngineLines({
               title="Сделать первый ход этой линии"
             >
               <span className="w-12 shrink-0 font-semibold tabular-nums">{formatScore(line)}</span>
-              <span className="truncate font-mono">{moveLabels(fen, line.san).join(' ')}</span>
+              <span className="truncate">{figurine(moveLabels(fen, line.san).join(' '))}</span>
             </button>
           );
         })}

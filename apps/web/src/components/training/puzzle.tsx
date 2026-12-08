@@ -7,12 +7,13 @@ import type { TrainingPosition } from '@chess-prep/engine';
 import { AnalysisBoard } from '@/components/analysis/analysis-board';
 import { Button } from '@/components/ui/button';
 import { checkAlternative, type CheckedAnswer } from '@/lib/analysis/check-answer';
+import { ARROW_BEST, ARROW_PLAYED, BOARD_STYLE } from '@/lib/board-style';
 import { PuzzleFeedback } from './puzzle-feedback';
 
 export type PuzzleStatus = 'solving' | 'checking' | 'correct' | 'wrong';
 
-const GREEN = 'rgba(22, 163, 74, 0.8)';
-const RED = 'rgba(220, 38, 38, 0.7)';
+const GREEN = ARROW_BEST;
+const RED = ARROW_PLAYED;
 const AMBER = 'rgba(217, 119, 6, 0.75)';
 
 const arrow = (uci: string, color: string) => ({
@@ -105,13 +106,14 @@ export function Puzzle({
   }
 
   return (
-    <div className="grid gap-4 md:grid-cols-[minmax(0,450px)_1fr] md:items-start">
+    <div className="grid gap-4 md:grid-cols-[minmax(0,520px)_1fr] md:items-start">
       {/* Пустая полоса на месте оценки: доска не прыгает после ответа, оценку не подсказываем. */}
-      <div className="flex w-full max-w-[450px] gap-1.5">
+      <div className="flex w-full max-w-[520px] gap-1.5">
         <div className="w-5 shrink-0 rounded-sm bg-stone-200" />
         <div className="aspect-square min-w-0 flex-1">
           <Chessboard
             options={{
+              ...BOARD_STYLE,
               id: boardId,
               position: status === 'checking' && tried ? tried.fen : position.fen,
               boardOrientation: position.color,

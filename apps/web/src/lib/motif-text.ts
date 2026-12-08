@@ -26,6 +26,19 @@ export const MOTIF_LABEL: Record<MotifType, string> = {
   other: 'другое',
 };
 
+/** Заголовок главной ошибки: «Фигура без защиты: 33 раза за 48 партий». */
+export const MOTIF_HEADLINE: Record<MotifType, string> = {
+  hanging: 'Фигура без защиты',
+  fork: 'Пропущенная вилка',
+  pin: 'Пропущенная связка',
+  'allowed-mate': 'Ход под мат',
+  'bad-trade': 'Невыгодный размен',
+  'missed-capture': 'Не забрана чужая фигура',
+  'missed-fork': 'Не замечена своя вилка',
+  'missed-mate': 'Не поставлен мат',
+  other: 'Ход ухудшил позицию',
+};
+
 /** Привычка простыми словами: «Чаще всего вы …». */
 export const MOTIF_HABIT: Record<Perspective, Record<MotifType, string>> = {
   self: {

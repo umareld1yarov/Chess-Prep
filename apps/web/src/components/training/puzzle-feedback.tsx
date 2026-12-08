@@ -3,13 +3,17 @@ import { KIND_LABEL, PHASE_LABEL } from '@/components/report/mistake-row';
 import type { CheckedAnswer } from '@/lib/analysis/check-answer';
 import { formatScore } from '@/lib/analysis/uci-info';
 import { formatDate, TIME_CLASS_LABEL } from '@/lib/format';
+import { figurine, figurineText } from '@/lib/figurine';
 import { motifSentence } from '@/lib/motif-text';
 import type { PuzzleStatus } from './puzzle';
 
 const SIDE = { white: 'белыми', black: 'чёрными' } as const;
 
 const score = (e: AnswerEval) => (e.checkmate ? 'мат' : formatScore(e));
-const Mono = ({ children }: { children: string }) => <span className="font-mono">{children}</span>;
+/** Ход фигурками: ♘f3 вместо Nf3. */
+const Mono = ({ children }: { children: string }) => (
+  <span className="font-semibold">{figurine(children)}</span>
+);
 
 /** Условие задачи и разбор после ответа. */
 export function PuzzleFeedback({
@@ -42,6 +46,7 @@ export function PuzzleFeedback({
   // Подсказку «что случилось» показываем только после ответа: до него это спойлер.
   const what =
     status === 'correct' || status === 'wrong' ? motifSentence(p.motif, p.playedSan) : null;
+  const whatText = what ? figurineText(what) : '';
 
   return (
     <div className="grid gap-2 text-sm">
@@ -60,47 +65,58 @@ export function PuzzleFeedback({
           Проверяю ход <Mono>{tried ?? ''}</Mono>…
         </p>
       )}
-      {status === 'correct' && !alternative && (
-        <p className="text-base font-medium text-win">
-          Лучший ход: <Mono>{p.bestSan}</Mono>. {inGame}
-        </p>
-      )}
-      {alternative && (
-        <>
-          <p className="text-base font-medium text-win">
-            Тоже сильный ход: <Mono>{tried}</Mono> — засчитано.
-          </p>
-          <p>
-            {checked?.verdict.slowerMate ? 'Мат есть, но быстрее ставит ' : 'Движок предпочитает '}
-            <Mono>{p.bestSan}</Mono> (зелёная стрелка). {inGame}
-          </p>
-        </>
-      )}
-      {status === 'wrong' && (
-        <>
-          <p className="text-base font-medium">
-            Лучший ход — <span className="font-mono text-win">{p.bestSan}</span> (зелёная стрелка).
-          </p>
-          <p>
-            {tried === p.playedSan
-              ? 'Это тот же ход, что в партии, — он и был ошибкой.'
-              : tried
-                ? `Ваш ход ${tried} заметно слабее.`
-                : 'Позиция вернётся на повторение позже.'}{' '}
-            {checked && (
+      {(status === 'correct' || alternative) && (
+        <div className="grid gap-1.5 rounded-xl bg-amber-100 p-4 text-amber-900">
+          <p className="text-xl font-semibold">
+            {alternative ? (
               <>
-                Оценка после него <Mono>{score(checked.tried)}</Mono>, после лучшего —{' '}
-                <Mono>{score(checked.best)}</Mono>.{' '}
+                Тоже сильный ход: <Mono>{tried ?? ''}</Mono> — засчитано
+              </>
+            ) : (
+              <>
+                Верно: <Mono>{p.bestSan}</Mono>
               </>
             )}
-            {inGame}
           </p>
-        </>
+          {alternative && (
+            <p>
+              {checked?.verdict.slowerMate
+                ? 'Мат есть, но быстрее ставит '
+                : 'Движок предпочитает '}
+              <Mono>{p.bestSan}</Mono> (зелёная стрелка).
+            </p>
+          )}
+          <p>
+            {inGame} {what && whatText}
+          </p>
+        </div>
       )}
-      {what && (
-        <p className="font-medium text-amber-800">
-          Что было в партии: {what.charAt(0).toLowerCase() + what.slice(1)}
-        </p>
+      {status === 'wrong' && (
+        <div className="grid gap-1.5 rounded-xl border border-stone-300 bg-sheet p-4">
+          <p className="text-xl font-semibold">
+            Лучший ход — <span className="text-win">{figurine(p.bestSan)}</span>
+          </p>
+          <p>
+            {tried === p.playedSan ? (
+              'Это тот же ход, что в партии, — он и был ошибкой.'
+            ) : tried ? (
+              <>
+                Ваш ход <Mono>{tried}</Mono> заметно слабее.
+              </>
+            ) : (
+              'Позиция вернётся на повторение позже.'
+            )}{' '}
+            {checked && (
+              <>
+                Оценка после него {score(checked.tried)}, после лучшего — {score(checked.best)}
+                .{' '}
+              </>
+            )}
+          </p>
+          <p>
+            {inGame} {what && whatText}
+          </p>
+        </div>
       )}
       <p className="text-xs text-muted">
         Засчитывается лучший ход Stockfish и любой почти равный ему.

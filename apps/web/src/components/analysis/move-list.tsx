@@ -2,6 +2,7 @@
 
 import { useEffect } from 'react';
 import { moveLabels, type Variation } from '@/lib/analysis/variation';
+import { figurine } from '@/lib/figurine';
 import { cn } from '@/lib/utils';
 
 const NAV =
@@ -33,7 +34,7 @@ export function MoveList({
       {moves.length === 0 ? (
         <p className="text-sm text-muted">Сделайте ход на доске за любую сторону.</p>
       ) : (
-        <p className="flex flex-wrap gap-1 font-mono text-sm">
+        <p className="flex flex-wrap gap-1 text-sm">
           {moveLabels(startFen, moves).map((label, i) => (
             <button
               key={i}
@@ -41,10 +42,10 @@ export function MoveList({
               onClick={() => onGo(i + 1)}
               className={cn(
                 'rounded px-1 hover:bg-stone-200',
-                cursor === i + 1 && 'bg-ink text-white hover:bg-ink',
+                cursor === i + 1 && 'bg-felt text-white hover:bg-felt',
               )}
             >
-              {label}
+              {figurine(label)}
             </button>
           ))}
         </p>

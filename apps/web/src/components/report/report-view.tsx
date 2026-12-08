@@ -35,8 +35,8 @@ export function ReportView({
             className={cn(
               'rounded-full border px-3 py-1.5 text-sm transition-colors',
               i === selected
-                ? 'border-ink bg-ink text-white'
-                : 'border-stone-300 bg-white hover:border-stone-500',
+                ? 'border-felt bg-felt text-white'
+                : 'border-stone-300 bg-sheet hover:border-stone-500',
             )}
           >
             {TIME_CLASS_LABEL[s.timeClass]} · {COLOR_LABEL[s.color].toLowerCase()}

@@ -8,6 +8,7 @@ import { fenAfter, goTo, playMove, type Variation } from '@/lib/analysis/variati
 import { EngineLines } from './engine-lines';
 import { EvalBar } from './eval-bar';
 import { MoveList } from './move-list';
+import { BOARD_STYLE } from '@/lib/board-style';
 import { useEngineLines } from './use-engine-lines';
 
 const BLUE = 'rgba(37, 99, 235, 0.75)';
@@ -59,12 +60,13 @@ export function AnalysisBoard({
   const changed = variation.moves.join(' ') !== initial.moves.join(' ');
 
   return (
-    <div className="grid gap-4 md:grid-cols-[minmax(0,450px)_1fr] md:items-start">
-      <div className="flex w-full max-w-[450px] gap-1.5">
+    <div className="grid gap-4 md:grid-cols-[minmax(0,520px)_1fr] md:items-start">
+      <div className="flex w-full max-w-[520px] gap-1.5">
         <EvalBar line={lines[0]} orientation={orientation} />
         <div className="aspect-square min-w-0 flex-1">
           <Chessboard
             options={{
+              ...BOARD_STYLE,
               id,
               position: fen,
               boardOrientation: orientation,

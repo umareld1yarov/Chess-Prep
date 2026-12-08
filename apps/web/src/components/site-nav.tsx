@@ -12,23 +12,40 @@ const LINKS = [
   PERSPECTIVE_TEXT.opponent,
 ];
 
+/** Знак: четыре клетки доски цветами сукна и латуни. */
+function Mark() {
+  return (
+    <span aria-hidden className="grid h-5 w-5 grid-cols-2 overflow-hidden rounded-[4px]">
+      <span className="bg-felt" />
+      <span className="bg-board-light" />
+      <span className="bg-board-light" />
+      <span className="bg-brass" />
+    </span>
+  );
+}
+
 export function SiteNav({ signedIn }: { signedIn: boolean }) {
   const pathname = usePathname();
   const account = signedIn
     ? { path: '/account', label: 'Мои аккаунты' }
     : { path: '/login', label: 'Войти' };
   return (
-    <nav className="border-b border-stone-200 bg-white/70">
+    <nav className="border-b border-stone-200 bg-sheet/80">
       <div className="mx-auto flex max-w-5xl flex-wrap items-center gap-x-6 gap-y-2 px-4 py-3 sm:px-6">
-        <span className="font-semibold tracking-tight">Chess Prep</span>
-        <div className="flex flex-wrap gap-1">
+        <Link href="/me" className="flex items-center gap-2 font-semibold tracking-tight">
+          <Mark />
+          Chess Prep
+        </Link>
+        <div className="flex flex-wrap gap-x-5 gap-y-1">
           {LINKS.map(({ path, navLabel: label }) => (
             <Link
               key={path}
               href={path}
               className={cn(
-                'rounded-full px-3 py-1.5 text-sm transition-colors',
-                pathname === path ? 'bg-ink text-white' : 'text-muted hover:text-ink',
+                'border-b-2 py-1 text-sm transition-colors',
+                pathname === path
+                  ? 'border-felt font-medium text-ink'
+                  : 'border-transparent text-muted hover:text-ink',
               )}
             >
               {label}

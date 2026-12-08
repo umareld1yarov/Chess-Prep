@@ -1,6 +1,7 @@
 import type { ReactNode } from 'react';
 import type { GamePhase, Mistake, MistakeKind } from '@chess-prep/engine';
 import { formatDate } from '@/lib/format';
+import { figurine, figurineText } from '@/lib/figurine';
 import { motifSentence } from '@/lib/motif-text';
 
 export const KIND_LABEL: Record<MistakeKind, string> = {
@@ -26,14 +27,14 @@ export function MistakeRow({ mistake: m, action }: { mistake: Mistake; action?: 
   const what = motifSentence(m.motif, m.san);
   return (
     <li className="flex flex-wrap items-baseline gap-x-3 gap-y-1 text-sm">
-      <span className="font-mono font-medium">{move}</span>
+      <span className="font-semibold">{figurine(move)}</span>
       <span className={m.kind === 'blunder' ? 'text-loss' : 'text-amber-700'}>
         {KIND_LABEL[m.kind]}
       </span>
       <span className="text-xs text-muted">{PHASE_LABEL[m.phase]}</span>
       {m.bestSan && (
         <span className="text-xs">
-          лучше <span className="font-mono">{m.bestSan}</span>
+          лучше <span className="font-medium text-win">{figurine(m.bestSan)}</span>
         </span>
       )}
       <a
@@ -45,7 +46,7 @@ export function MistakeRow({ mistake: m, action }: { mistake: Mistake; action?: 
         {formatDate(m.playedAt)}
       </a>
       {action}
-      {what && <span className="basis-full text-xs text-stone-600">{what}</span>}
+      {what && <span className="basis-full text-xs text-stone-600">{figurineText(what)}</span>}
     </li>
   );
 }

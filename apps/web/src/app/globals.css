@@ -1,19 +1,67 @@
 @import 'tailwindcss';
 
+/*
+ * «Демонстрационная доска»: цвета турнирного зала.
+ * Сукно (felt) — доска и главные действия; флажок часов (loss) — только ошибки;
+ * латунь (brass, она же amber) — прогресс и успех. Серые с зелёным оттенком — бумага бланка.
+ */
 @theme {
-  --color-board-light: #f0d9b5;
-  --color-board-dark: #b58863;
-  --color-ink: #1c1917;
-  --color-muted: #78716c;
-  --color-paper: #faf8f5;
-  --color-win: #15803d;
-  --color-draw: #a8a29e;
-  --color-loss: #b91c1c;
+  --color-felt: #24463b;
+  --color-felt-dark: #1b362d;
+  --color-felt-soft: #dfe8e2;
+  --color-brass: #b08a3e;
+  --color-board-light: #e9e6d8;
+  --color-board-dark: #8fa996;
+  --color-ink: #1d2421;
+  --color-muted: #5b6660;
+  --color-paper: #eef0ea;
+  --color-sheet: #fafbf8;
+  --color-win: #2f7a55;
+  --color-draw: #a3aba3;
+  --color-loss: #c2382f;
+
+  --color-stone-50: #f7f8f4;
+  --color-stone-100: #eef0ea;
+  --color-stone-200: #e1e4dc;
+  --color-stone-300: #cdd2c8;
+  --color-stone-400: #a3aba3;
+  --color-stone-500: #7a857f;
+  --color-stone-600: #5b6660;
+  --color-stone-700: #3f4a45;
+  --color-stone-800: #2c3531;
+  --color-stone-900: #1d2421;
+
+  --color-amber-50: #faf5e8;
+  --color-amber-100: #f3ecd9;
+  --color-amber-200: #e8d9b3;
+  --color-amber-300: #dcc48c;
+  --color-amber-400: #c9a45d;
+  --color-amber-500: #b08a3e;
+  --color-amber-600: #94722f;
+  --color-amber-700: #7a5a1e;
+  --color-amber-800: #634816;
+  --color-amber-900: #4a3510;
+
   --font-sans:
-    ui-sans-serif, system-ui, -apple-system, 'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif;
+    var(--font-golos), ui-sans-serif, system-ui, -apple-system, 'Segoe UI', Roboto, Arial,
+    sans-serif;
 }
 
 body {
   background: var(--color-paper);
   color: var(--color-ink);
+  font-variant-numeric: tabular-nums;
+}
+
+:focus-visible {
+  outline: 2px solid var(--color-felt);
+  outline-offset: 2px;
+}
+
+/*
+ * Элемент сетки по умолчанию не уже своего содержимого: одна широкая таблица растягивала
+ * всю страницу шире телефона. Широкое содержимое прокручивается внутри своей обёртки.
+ */
+.grid > * {
+  min-width: 0;
 }

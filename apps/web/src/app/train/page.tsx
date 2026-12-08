@@ -102,7 +102,7 @@ export default async function TrainPage({ searchParams }: { searchParams: Search
     if (saved.length > 0) parsed = { kind: 'ok', accounts: saved, query: {} };
   }
   return (
-    <main className="mx-auto grid max-w-5xl gap-8 px-4 py-10 sm:px-6">
+    <main className="mx-auto grid max-w-5xl grid-cols-[minmax(0,1fr)] gap-8 px-4 py-10 sm:px-6">
       <header className="grid gap-2">
         <h1 className="text-3xl font-semibold tracking-tight">Тренировка</h1>
         <p className="max-w-2xl text-muted">

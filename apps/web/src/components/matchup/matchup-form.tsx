@@ -13,7 +13,7 @@ function PlayerFields({
   query?: ReportQuery;
 }) {
   return (
-    <fieldset className="grid gap-3 rounded-xl border border-stone-200 bg-white p-4">
+    <fieldset className="grid gap-3 rounded-xl border border-stone-200 bg-sheet p-4">
       <legend className="px-1 text-sm font-semibold">{title}</legend>
       <label className="grid gap-1.5 text-sm font-medium">
         Lichess

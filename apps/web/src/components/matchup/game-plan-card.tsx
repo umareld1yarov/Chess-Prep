@@ -83,7 +83,7 @@ function Item({ item }: { item: PlanItem }) {
 /** Главная карточка: 3–5 конкретных пунктов на партию, у каждого — партии-доказательства. */
 export function GamePlanCard({ plan }: { plan: PlanItem[] }) {
   return (
-    <Card className="border-ink">
+    <Card className="border-felt">
       <CardHeader>
         <CardTitle>План на партию</CardTitle>
         <CardDescription>

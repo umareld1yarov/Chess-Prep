@@ -59,7 +59,7 @@ export function AnalyzeButton({
 
   const pending = total - analyzed;
   return (
-    <div className="flex flex-wrap items-center gap-3 rounded-xl border border-stone-200 bg-white px-4 py-3 text-sm">
+    <div className="flex flex-wrap items-center gap-3 rounded-xl border border-stone-200 bg-sheet px-4 py-3 text-sm">
       <span>
         Разобрано движком: <b>{analyzed}</b> из {total} партий.
         {pending > 0 && !running && TEXT[perspective].why}
@@ -75,7 +75,7 @@ export function AnalyzeButton({
           <button
             type="button"
             onClick={() => void start()}
-            className="rounded-lg bg-ink px-3 py-1.5 text-white hover:bg-stone-700"
+            className="rounded-lg bg-felt px-3 py-1.5 text-white hover:bg-felt-dark"
           >
             {TEXT[perspective].button}
           </button>

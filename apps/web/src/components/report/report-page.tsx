@@ -4,6 +4,7 @@ import Link from 'next/link';
 import { getSavedAccounts } from '@/lib/auth';
 import { accountsToQuery, loadReport, parseQuery } from '@/lib/load-report';
 import { PERSPECTIVE_TEXT, type Perspective } from '@/lib/perspective';
+import { HabitHero } from './habit-hero';
 import { MistakesCard } from './mistakes-card';
 import { isAnalysisRunning, localAnalysisAvailable } from '@/lib/local-analysis';
 import { AnalyzeButton } from './analyze-button';
@@ -33,6 +34,7 @@ async function Report({
   return (
     <div className="grid gap-6">
       <ReportSummary report={report} errors={errors} />
+      <HabitHero report={mistakes} perspective={perspective} trainHref={trainHref} />
       {report.totalGames === 0 ? (
         <p className="text-sm text-muted">Партий не найдено — отчёт строить не из чего.</p>
       ) : (
@@ -100,10 +102,10 @@ export async function ReportPage({
   const query = parsed.kind === 'empty' ? undefined : parsed.query;
 
   return (
-    <main className="mx-auto grid max-w-5xl gap-8 px-4 py-10 sm:px-6">
+    <main className="mx-auto grid max-w-5xl grid-cols-[minmax(0,1fr)] gap-8 px-4 py-8 sm:px-6 sm:py-10">
       <header className="grid gap-2">
         <h1 className="text-3xl font-semibold tracking-tight">{text.title}</h1>
-        <p className="max-w-2xl text-muted">{text.intro}</p>
+        {parsed.kind !== 'ok' && <p className="max-w-2xl text-muted">{text.intro}</p>}
         {perspective === 'self' && parsed.kind === 'empty' && (
           <p className="text-sm text-muted">
             <Link href="/account" className="text-ink underline underline-offset-2">

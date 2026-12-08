@@ -12,7 +12,7 @@ export default async function LoginPage({ searchParams }: { searchParams: Search
   const { error } = await searchParams;
 
   return (
-    <main className="mx-auto grid max-w-5xl gap-6 px-4 py-10 sm:px-6">
+    <main className="mx-auto grid max-w-5xl grid-cols-[minmax(0,1fr)] gap-6 px-4 py-10 sm:px-6">
       <header className="grid gap-2">
         <h1 className="text-3xl font-semibold tracking-tight">Вход</h1>
         <p className="max-w-xl text-muted">

@@ -12,7 +12,7 @@ export default async function AccountPage() {
   const accounts = await getSavedAccounts();
 
   return (
-    <main className="mx-auto grid max-w-5xl gap-8 px-4 py-10 sm:px-6">
+    <main className="mx-auto grid max-w-5xl grid-cols-[minmax(0,1fr)] gap-8 px-4 py-10 sm:px-6">
       <header className="grid gap-2">
         <h1 className="text-3xl font-semibold tracking-tight">Мои аккаунты</h1>
         <p className="max-w-xl text-muted">

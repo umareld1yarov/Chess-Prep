@@ -5,7 +5,44 @@ import { useRouter } from 'next/navigation';
 import type { TrainingPosition } from '@chess-prep/engine';
 import { recordAnswer } from '@/app/train/actions';
 import { Button } from '@/components/ui/button';
+import { cn } from '@/lib/utils';
 import { Puzzle } from './puzzle';
+
+/**
+ * Ход сессии клетками, как на доске: латунь — решено, красный — нет, рамка — текущая.
+ */
+function SessionProgress({
+  total,
+  index,
+  answers,
+}: {
+  total: number;
+  index: number;
+  answers: boolean[];
+}) {
+  const solved = answers.filter(Boolean).length;
+  return (
+    <div className="flex flex-wrap items-center gap-3 text-sm text-muted">
+      <div className="flex gap-1" aria-hidden>
+        {Array.from({ length: total }, (_, i) => (
+          <span
+            key={i}
+            className={cn(
+              'h-4 w-4 rounded-[3px]',
+              i < answers.length ? (answers[i] ? 'bg-brass' : 'bg-loss') : 'bg-stone-300',
+              i === index &&
+                i >= answers.length &&
+                'ring-2 ring-felt ring-offset-1 ring-offset-paper',
+            )}
+          />
+        ))}
+      </div>
+      <span>
+        Позиция {Math.min(index + 1, total)} из {total}, решено {solved}
+      </span>
+    </div>
+  );
+}
 
 /** Сессия из нескольких позиций: решаем по одной, в конце — итог. */
 export function TrainingSessionView({
@@ -59,14 +96,7 @@ export function TrainingSessionView({
 
   return (
     <div className="grid gap-4">
-      <div className="flex items-center gap-4 text-sm text-muted">
-        <span>
-          Позиция {index + 1} из {items.length}
-        </span>
-        <span>
-          {answers.filter(Boolean).length} верно · {answers.filter((a) => !a).length} нет
-        </span>
-      </div>
+      <SessionProgress total={items.length} index={index} answers={answers} />
       <Puzzle key={current.id} position={current} onAnswer={onAnswer} />
       {answered && (
         <Button className="w-fit" onClick={() => setIndex((i) => i + 1)}>

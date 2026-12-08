@@ -26,7 +26,10 @@ export function FocusTabs({
   baseQuery: string;
 }) {
   return (
-    <nav aria-label="Тема тренировки" className="flex flex-wrap gap-2">
+    <nav
+      aria-label="Тема тренировки"
+      className="-mx-4 flex gap-2 overflow-x-auto px-4 pb-1 sm:mx-0 sm:flex-wrap sm:overflow-visible sm:px-0"
+    >
       {TABS.map(({ focus, label }) => {
         const params = new URLSearchParams(baseQuery);
         if (focus !== 'all') params.set('focus', focus);
@@ -38,8 +41,8 @@ export function FocusTabs({
             href={`/train?${params.toString()}`}
             aria-current={active ? 'page' : undefined}
             className={cn(
-              'rounded-full px-3 py-1.5 text-sm transition-colors',
-              active ? 'bg-ink text-white' : 'bg-stone-200 text-ink hover:bg-stone-300',
+              'shrink-0 rounded-full px-3 py-1.5 text-sm whitespace-nowrap transition-colors',
+              active ? 'bg-felt text-white' : 'bg-stone-200 text-ink hover:bg-stone-300',
               empty && !active && 'pointer-events-none opacity-40',
             )}
           >
