@@ -47,7 +47,7 @@
   --color-amber-900: #4d300e;
 
   --font-sans:
-    var(--font-golos), ui-sans-serif, system-ui, -apple-system, 'Segoe UI', Roboto, Arial,
+    var(--font-inter), ui-sans-serif, system-ui, -apple-system, 'Segoe UI', Roboto, Arial,
     sans-serif;
 }
 

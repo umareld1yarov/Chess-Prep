@@ -155,7 +155,7 @@ packages/
    и графитовая тёмная, переключатель в меню, выбор — cookie `theme` → `html[data-theme]`
    (`lib/theme.ts`, `components/theme-toggle.tsx`). Один акцент — шахматный зелёный (felt),
    красный (loss) — только ошибки, зелёный (win) — улучшения, латунь (amber) — подсказки;
-   деревянная доска; шрифт Golos; ходы фигурками (`web/src/lib/figurine.ts`). Токены —
+   деревянная доска; шрифт Inter; ходы фигурками (`web/src/lib/figurine.ts`). Токены —
    `web/src/app/globals.css`: в тёмной теме шкалы stone/amber/red/green перевёрнуты (50 — тёмная
    подложка, 900 — светлый текст), поэтому одни и те же классы работают в обеих. Меню слева
    (`components/site-nav.tsx`).
