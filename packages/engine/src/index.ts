@@ -81,6 +81,7 @@ export {
   type ProgressSection,
   type Trend,
 } from './progress/progress';
+export { weeklyProgress, WEEKLY_WEEKS, type WeekPoint } from './progress/weekly';
 export { analyzeMatchup, type MatchupSection } from './matchup/matchup';
 export type { ExpectedLine, LineEnd, LinePly, Side } from './matchup/expected-line';
 export { MEETING_MIN_GAMES, type Meeting, type MeetingVerdict } from './matchup/meetings';

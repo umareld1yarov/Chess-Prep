@@ -1,54 +1,75 @@
 @import 'tailwindcss';
 
 /*
- * «Демонстрационная доска»: цвета турнирного зала.
- * Сукно (felt) — доска и главные действия; флажок часов (loss) — только ошибки;
- * латунь (brass, она же amber) — прогресс и успех. Серые с зелёным оттенком — бумага бланка.
+ * «Ночной клуб»: тёмная тема. Фиолетовый (felt) — главные действия и выбранное;
+ * красный (loss) — только ошибки; зелёный (win) — улучшения; латунь (brass = amber) — подсказки
+ * и задачи недели. Шкалы stone/amber/red/green перевёрнуты: 50 — тёмный фон-подложка,
+ * 900 — светлый текст. Поэтому старые классы (bg-stone-50, text-amber-800…) работают и в тёмной теме.
  */
 @theme {
-  --color-felt: #24463b;
-  --color-felt-dark: #1b362d;
-  --color-felt-soft: #dfe8e2;
-  --color-brass: #b08a3e;
-  --color-board-light: #e9e6d8;
-  --color-board-dark: #8fa996;
-  --color-ink: #1d2421;
-  --color-muted: #5b6660;
-  --color-paper: #eef0ea;
-  --color-sheet: #fafbf8;
-  --color-win: #2f7a55;
-  --color-draw: #a3aba3;
-  --color-loss: #c2382f;
+  --color-felt: #7b6cf6;
+  --color-felt-dark: #9285ff;
+  --color-felt-soft: #262250;
+  --color-brass: #e3b450;
+  --color-sky: #4d8dff;
+  --color-board-light: #ecd9b7;
+  --color-board-dark: #b38960;
+  --color-ink: #eceef7;
+  --color-muted: #8d93b2;
+  --color-paper: #0c0e1c;
+  --color-sheet: #141729;
+  --color-raised: #1a1e35;
+  --color-win: #3ecf8e;
+  --color-draw: #5f6688;
+  --color-loss: #f2566b;
 
-  --color-stone-50: #f7f8f4;
-  --color-stone-100: #eef0ea;
-  --color-stone-200: #e1e4dc;
-  --color-stone-300: #cdd2c8;
-  --color-stone-400: #a3aba3;
-  --color-stone-500: #7a857f;
-  --color-stone-600: #5b6660;
-  --color-stone-700: #3f4a45;
-  --color-stone-800: #2c3531;
-  --color-stone-900: #1d2421;
+  --color-stone-50: #171a2e;
+  --color-stone-100: #1c2037;
+  --color-stone-200: #262b46;
+  --color-stone-300: #353b5c;
+  --color-stone-400: #555c80;
+  --color-stone-500: #7a81a3;
+  --color-stone-600: #9aa0bf;
+  --color-stone-700: #b9bed7;
+  --color-stone-800: #d5d8ea;
+  --color-stone-900: #eceef7;
 
-  --color-amber-50: #faf5e8;
-  --color-amber-100: #f3ecd9;
-  --color-amber-200: #e8d9b3;
-  --color-amber-300: #dcc48c;
-  --color-amber-400: #c9a45d;
-  --color-amber-500: #b08a3e;
-  --color-amber-600: #94722f;
-  --color-amber-700: #7a5a1e;
-  --color-amber-800: #634816;
-  --color-amber-900: #4a3510;
+  --color-amber-50: #251f15;
+  --color-amber-100: #30281a;
+  --color-amber-200: #45391f;
+  --color-amber-300: #5e4c24;
+  --color-amber-400: #9c7a35;
+  --color-amber-500: #e3b450;
+  --color-amber-600: #e8c068;
+  --color-amber-700: #edcb80;
+  --color-amber-800: #f2d696;
+  --color-amber-900: #f6e2b2;
+
+  --color-red-50: #2a1420;
+  --color-red-100: #3a1928;
+  --color-red-200: #57223a;
+  --color-red-800: #ff9cab;
+  --color-red-900: #ffb6c1;
+
+  --color-green-50: #0f2520;
+  --color-green-100: #133026;
+  --color-green-200: #1d4a3a;
+  --color-green-800: #86e5b9;
 
   --font-sans:
     var(--font-golos), ui-sans-serif, system-ui, -apple-system, 'Segoe UI', Roboto, Arial,
     sans-serif;
 }
 
+html {
+  color-scheme: dark;
+}
+
 body {
-  background: var(--color-paper);
+  background:
+    radial-gradient(1200px 600px at 85% -10%, rgb(123 108 246 / 0.14), transparent 60%),
+    var(--color-paper);
+  background-attachment: fixed;
   color: var(--color-ink);
   font-variant-numeric: tabular-nums;
 }

@@ -17,7 +17,7 @@ export const metadata: Metadata = {
   description: 'Разбор своей игры и подготовка к сопернику по партиям с Lichess и Chess.com',
 };
 
-export const viewport: Viewport = { themeColor: '#eef0ea' };
+export const viewport: Viewport = { themeColor: '#0c0e1c' };
 
 export default async function RootLayout({ children }: { children: ReactNode }) {
   const user = await getCurrentUser();
@@ -25,7 +25,7 @@ export default async function RootLayout({ children }: { children: ReactNode }) 
     <html lang="ru" className={golos.variable}>
       <body className="min-h-dvh font-sans antialiased">
         <SiteNav signedIn={user !== null} />
-        {children}
+        <div className="lg:pl-60">{children}</div>
       </body>
     </html>
   );

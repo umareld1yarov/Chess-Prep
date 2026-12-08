@@ -7,10 +7,13 @@ import {
   analyzeTime,
   type MistakeReport,
   type PlayerAccount,
+  type TimeClass,
   type ProgressReport,
   type RepertoireReport,
   type TiltReport,
   type TimeReport,
+  type WeekPoint,
+  weeklyProgress,
 } from '@chess-prep/engine';
 import type { AccountError } from '@chess-prep/game-sources';
 import { loadGames } from './games';
@@ -77,24 +80,47 @@ export interface LoadedReport {
   mistakes: MistakeReport;
   progress: ProgressReport;
   time: TimeReport;
+  /** Главный контроль: тот, где больше всего разобранных партий (как в «главной ошибке»). */
+  mainTimeClass: TimeClass | null;
+  /** Прогресс главного контроля по неделям — для графиков. */
+  weekly: { timeClass: TimeClass | null; weeks: WeekPoint[] };
   errors: AccountError[];
 }
 
-/** Скачивает партии игрока и строит отчёт: про соперника или про свою игру. */
+/**
+ * Скачивает партии игрока и строит отчёт: про соперника или про свою игру.
+ * `limit` — только последние N партий (выбор периода в «Моей игре»).
+ */
 export async function loadReport(
   accounts: PlayerAccount[],
   perspective: Perspective,
+  limit?: number,
 ): Promise<LoadedReport> {
-  const { games, errors } = await loadGames(accounts, AbortSignal.timeout(50_000));
+  const loaded = await loadGames(accounts, AbortSignal.timeout(50_000));
+  const games = limit
+    ? [...loaded.games].sort((a, b) => b.playedAt - a.playedAt).slice(0, limit)
+    : loaded.games;
   const now = Date.now();
   // В своей игре важны и собственные неудачные ходы, у соперника — только то, куда его можно направить.
   const weaknessChoices = perspective === 'self' ? 'all' : 'opponent';
+  const progress = analyzeProgress(games, accounts, now);
+  const mistakes = analyzeMistakes(games, accounts, now);
+  const mainTimeClass =
+    mistakes.sections.find((s) => !s.insufficientData)?.timeClass ??
+    progress.sections[0]?.timeClass ??
+    null;
+  // Для графиков — тот же контроль, если есть с чем сравнивать, иначе самый частый.
+  const timeClass = progress.sections.some((s) => s.timeClass === mainTimeClass)
+    ? mainTimeClass
+    : (progress.sections[0]?.timeClass ?? null);
   return {
     report: analyzeRepertoire(games, accounts, { now, weaknessChoices }),
     tilt: analyzeTilt(games, accounts, now),
-    mistakes: analyzeMistakes(games, accounts, now),
-    progress: analyzeProgress(games, accounts, now),
+    mistakes,
+    progress,
     time: analyzeTime(games, accounts),
-    errors,
+    mainTimeClass,
+    weekly: { timeClass, weeks: timeClass ? weeklyProgress(games, accounts, timeClass, now) : [] },
+    errors: loaded.errors,
   };
 }

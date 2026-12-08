@@ -1,0 +1,118 @@
+import type { PlanTask, WeeklyPlan } from '@chess-prep/engine';
+import Link from 'next/link';
+import { Icon } from '@/components/icons';
+import { taskText } from '@/components/report/plan-task-text';
+import { plural } from '@/lib/format';
+import { cn } from '@/lib/utils';
+import { NoData, Panel } from './panel';
+import type { DetailView } from './views';
+
+const DAY_MS = 24 * 60 * 60 * 1000;
+
+/** «7–13 декабря» — текущая неделя с понедельника. */
+export function weekRange(now: number): string {
+  const day = (new Date(now).getDay() + 6) % 7;
+  const monday = now - day * DAY_MS;
+  const sunday = monday + 6 * DAY_MS;
+  const dm = new Intl.DateTimeFormat('ru-RU', { day: 'numeric', month: 'long' });
+  const d = new Intl.DateTimeFormat('ru-RU', { day: 'numeric' });
+  const sameMonth = new Date(monday).getMonth() === new Date(sunday).getMonth();
+  return `${sameMonth ? d.format(monday) : dm.format(monday)}–${dm.format(sunday)}`;
+}
+
+/** Задача без позиций для тренировки ведёт к подробностям: партиям дебюта или тильту. */
+const DETAIL: Partial<Record<PlanTask['kind'], DetailView>> = { opening: 'openings', tilt: 'tilt' };
+
+function Task({
+  task,
+  first,
+  trainHref,
+  detailHref,
+}: {
+  task: PlanTask;
+  first: boolean;
+  trainHref: string;
+  detailHref: (view: DetailView) => string;
+}) {
+  const text = taskText(task);
+  const detail = DETAIL[task.kind];
+  const href = text.focus
+    ? text.focus === 'all'
+      ? trainHref
+      : `${trainHref}&focus=${text.focus}`
+    : detail && detailHref(detail);
+  return (
+    <li className="grid grid-cols-[20px_1fr] items-center gap-x-3.5 py-3.5 sm:grid-cols-[20px_1fr_auto]">
+      <span
+        aria-hidden
+        className={cn(
+          'h-5 w-5 rounded-full border-2',
+          first ? 'border-felt shadow-[0_0_12px] shadow-felt/60' : 'border-stone-300',
+        )}
+      />
+      <div className="grid gap-0.5">
+        <h3 className="font-medium">{text.title}</h3>
+        <p className="line-clamp-2 text-sm text-muted" title={`${text.why} ${text.todo}`}>
+          {text.why}
+        </p>
+      </div>
+      {href && (
+        <Link
+          href={href}
+          className="col-start-2 mt-2.5 inline-flex w-fit items-center gap-1 rounded-full bg-stone-100 px-3.5 py-2 text-sm font-medium whitespace-nowrap hover:bg-stone-200 sm:col-start-auto sm:mt-0"
+        >
+          {text.focus ? 'Тренировать' : 'Партии'}
+          <Icon name="chevron" className="h-4 w-4" />
+        </Link>
+      )}
+    </li>
+  );
+}
+
+/** План на неделю: 3–4 задачи по самым заметным слабостям. Первая — главная. */
+export function PlanPanel({
+  plan,
+  now,
+  trainHref,
+  detailHref,
+}: {
+  plan: WeeklyPlan;
+  now: number;
+  trainHref: string;
+  detailHref: (view: DetailView) => string;
+}) {
+  const n = plan.tasks.length;
+  return (
+    <Panel
+      icon="calendar"
+      title={`План на ${weekRange(now)}`}
+      aside={
+        n > 0 && (
+          <span className="rounded-full bg-stone-100 px-2.5 py-1 text-xs text-stone-700">
+            {n} {plural(n, ['задача', 'задачи', 'задач'])}
+          </span>
+        )
+      }
+    >
+      {n === 0 ? (
+        <NoData>
+          {plan.analyzedGames === 0
+            ? 'Чтобы составить план, нужны партии, разобранные движком. Нажмите «Обновить разбор» вверху.'
+            : 'Явных слабостей пока не видно — данных мало. Сыграйте ещё партий, и план появится.'}
+        </NoData>
+      ) : (
+        <ul className="-my-3.5 divide-y divide-stone-200">
+          {plan.tasks.map((task, i) => (
+            <Task
+              key={`${task.kind}-${i}`}
+              task={task}
+              first={i === 0}
+              trainHref={trainHref}
+              detailHref={detailHref}
+            />
+          ))}
+        </ul>
+      )}
+    </Panel>
+  );
+}

@@ -1,16 +1,16 @@
 import type { CSSProperties } from 'react';
 
-/** Цвета клеток «демонстрационной доски»: слоновая кость и шалфей под цвет сукна. */
+/** Цвета клеток: классическое дерево — светлое пятно на тёмном интерфейсе. */
 export const BOARD_STYLE: {
   lightSquareStyle: CSSProperties;
   darkSquareStyle: CSSProperties;
   boardStyle: CSSProperties;
 } = {
-  lightSquareStyle: { backgroundColor: '#e9e6d8' },
-  darkSquareStyle: { backgroundColor: '#8fa996' },
-  boardStyle: { borderRadius: '6px', overflow: 'hidden' },
+  lightSquareStyle: { backgroundColor: '#ecd9b7' },
+  darkSquareStyle: { backgroundColor: '#b38960' },
+  boardStyle: { borderRadius: '10px', overflow: 'hidden' },
 };
 
-/** Стрелки: зелёная — лучший ход, красная — сыгранный (цвет флажка часов). */
-export const ARROW_BEST = 'rgba(47, 138, 95, 0.85)';
-export const ARROW_PLAYED = 'rgba(194, 56, 47, 0.8)';
+/** Стрелки: зелёная — лучший ход, красная — сыгранный. */
+export const ARROW_BEST = 'rgba(34, 170, 110, 0.9)';
+export const ARROW_PLAYED = 'rgba(226, 52, 76, 0.85)';
