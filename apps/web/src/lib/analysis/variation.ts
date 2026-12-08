@@ -45,3 +45,26 @@ export function moveLabels(startFen: string, moves: readonly string[]): string[]
     return i === 0 ? `${number}… ${san}` : san;
   });
 }
+
+/** Ходы линии, пока они возможны по правилам (линию от платформы не принимаем на веру). */
+export function legalPrefix(startFen: string, moves: readonly string[]): string[] {
+  const chess = new Chess(startFen);
+  const legal: string[] = [];
+  for (const san of moves) {
+    try {
+      legal.push(chess.move(san).san);
+    } catch {
+      break;
+    }
+  }
+  return legal;
+}
+
+/** Ход SAN → UCI в позиции; null — ход невозможен. */
+export function sanToUci(fen: string, san: string): string | null {
+  try {
+    return new Chess(fen).move(san).lan;
+  } catch {
+    return null;
+  }
+}

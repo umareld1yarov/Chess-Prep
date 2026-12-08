@@ -1,3 +1,4 @@
+import type { ReactNode } from 'react';
 import type { GamePhase, Mistake, MistakeKind } from '@chess-prep/engine';
 import { formatDate } from '@/lib/format';
 
@@ -19,7 +20,7 @@ function moveUrl(m: Mistake): string {
 }
 
 /** Одна ошибка-доказательство: ход, цена, фаза, что было лучше, ссылка на партию. */
-export function MistakeRow({ mistake: m }: { mistake: Mistake }) {
+export function MistakeRow({ mistake: m, action }: { mistake: Mistake; action?: ReactNode }) {
   const move = `${m.moveNumber}${m.color === 'white' ? '.' : '…'} ${m.san}`;
   return (
     <li className="flex flex-wrap items-baseline gap-x-3 gap-y-1 text-sm">
@@ -41,6 +42,7 @@ export function MistakeRow({ mistake: m }: { mistake: Mistake }) {
       >
         {formatDate(m.playedAt)}
       </a>
+      {action}
     </li>
   );
 }

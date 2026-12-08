@@ -1,0 +1,85 @@
+'use client';
+
+import { useState } from 'react';
+import type { Mistake } from '@chess-prep/engine';
+import { AnalysisBoard } from '@/components/analysis/analysis-board';
+import { legalPrefix, sanToUci } from '@/lib/analysis/variation';
+import { KIND_LABEL, MistakeRow } from './mistake-row';
+
+const GREEN = 'rgba(22, 163, 74, 0.8)';
+const RED = 'rgba(220, 38, 38, 0.7)';
+
+const keyOf = (m: Mistake) => `${m.gameId}-${m.ply}`;
+
+const arrow = (uci: string, color: string) => ({
+  startSquare: uci.slice(0, 2),
+  endSquare: uci.slice(2, 4),
+  color,
+});
+
+/** Позиция перед ошибкой на доске анализа: зелёная — лучший ход, красная — сыгранный. */
+function MistakeBoard({ mistake: m }: { mistake: Mistake }) {
+  const line = m.evalAfter.line;
+  const moves = legalPrefix(
+    m.fenBefore,
+    m.bestSan ? (line?.[0] === m.bestSan ? line : [m.bestSan]) : [],
+  );
+  const played = sanToUci(m.fenBefore, m.san);
+  const best = m.evalAfter.best;
+  return (
+    <div className="mt-2 w-full rounded-xl border border-stone-200 bg-stone-50 p-3">
+      <AnalysisBoard
+        id={`mistake-${keyOf(m).replace(/[^A-Za-z0-9-]/g, '-')}`}
+        startFen={m.fenBefore}
+        initial={{ moves, cursor: 0 }}
+        orientation={m.color}
+        hintArrows={[
+          ...(best ? [arrow(best, GREEN)] : []),
+          ...(played && played !== best ? [arrow(played, RED)] : []),
+        ]}
+      >
+        <p className="text-sm">
+          В партии было <span className="font-mono">{m.san}</span> — {KIND_LABEL[m.kind]}
+          {m.bestSan && (
+            <>
+              . Лучше <span className="font-mono text-win">{m.bestSan}</span> (зелёная стрелка)
+            </>
+          )}
+          . Двигайте фигуры и смотрите, что было бы дальше.
+        </p>
+      </AnalysisBoard>
+    </div>
+  );
+}
+
+/** Ошибки-доказательства с кнопкой «Разобрать»: открыта одна доска — движок на странице один. */
+export function MistakeList({ mistakes }: { mistakes: Mistake[] }) {
+  const [open, setOpen] = useState<string | null>(null);
+  return (
+    <ul className="grid gap-1">
+      {mistakes.map((m) => {
+        const key = keyOf(m);
+        const isOpen = open === key;
+        return (
+          <MistakeRow
+            key={key}
+            mistake={m}
+            action={
+              <>
+                <button
+                  type="button"
+                  onClick={() => setOpen(isOpen ? null : key)}
+                  className="rounded bg-stone-200 px-2 py-0.5 text-xs hover:bg-stone-300"
+                  aria-expanded={isOpen}
+                >
+                  {isOpen ? 'Скрыть' : 'Разобрать'}
+                </button>
+                {isOpen && <MistakeBoard mistake={m} />}
+              </>
+            }
+          />
+        );
+      })}
+    </ul>
+  );
+}

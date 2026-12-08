@@ -8,7 +8,8 @@ import Link from 'next/link';
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
 import { gamesLabel, ofGamesLabel, TIME_CLASS_LABEL } from '@/lib/format';
 import type { Perspective } from '@/lib/perspective';
-import { MistakeRow, PHASE_LABEL } from './mistake-row';
+import { MistakeList } from './mistake-list';
+import { PHASE_LABEL } from './mistake-row';
 
 const TEXT: Record<Perspective, { title: string; worst: string; weak: (p: GamePhase) => string }> =
   {
@@ -65,11 +66,7 @@ function Section({
       {s.worst.length > 0 && (
         <>
           <p className="text-xs text-muted">{text.worst}</p>
-          <ul className="grid gap-1">
-            {s.worst.map((m) => (
-              <MistakeRow key={`${m.gameId}-${m.ply}`} mistake={m} />
-            ))}
-          </ul>
+          <MistakeList mistakes={s.worst} />
         </>
       )}
     </div>
