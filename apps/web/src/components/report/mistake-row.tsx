@@ -23,7 +23,7 @@ export function moveUrl(m: { url: string; ply: number }): string {
 /** Одна ошибка-доказательство: ход, цена, фаза, что было лучше, ссылка на партию. */
 export function MistakeRow({ mistake: m, action }: { mistake: Mistake; action?: ReactNode }) {
   const move = `${m.moveNumber}${m.color === 'white' ? '.' : '…'} ${m.san}`;
-  const what = motifSentence(m.motif);
+  const what = motifSentence(m.motif, m.san);
   return (
     <li className="flex flex-wrap items-baseline gap-x-3 gap-y-1 text-sm">
       <span className="font-mono font-medium">{move}</span>

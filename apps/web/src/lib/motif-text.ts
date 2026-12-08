@@ -18,7 +18,7 @@ export const MOTIF_LABEL: Record<MotifType, string> = {
   hanging: 'фигуры без защиты',
   fork: 'вилки',
   pin: 'связки',
-  'allowed-mate': 'угроза мата',
+  'allowed-mate': 'ход под мат',
   'bad-trade': 'невыгодные размены',
   'missed-capture': 'не забрана чужая фигура',
   'missed-fork': 'не замечена своя вилка',
@@ -32,7 +32,7 @@ export const MOTIF_HABIT: Record<Perspective, Record<MotifType, string>> = {
     hanging: 'оставляете фигуры без защиты',
     fork: 'пропускаете вилки',
     pin: 'не замечаете связки',
-    'allowed-mate': 'не замечаете угрозу мата',
+    'allowed-mate': 'делаете ходы, после которых соперник ставит мат',
     'bad-trade': 'невыгодно размениваетесь',
     'missed-capture': 'не забираете фигуры, которые соперник оставил без защиты',
     'missed-fork': 'не видите свои вилки',
@@ -43,7 +43,7 @@ export const MOTIF_HABIT: Record<Perspective, Record<MotifType, string>> = {
     hanging: 'оставляет фигуры без защиты',
     fork: 'пропускает вилки',
     pin: 'не замечает связки',
-    'allowed-mate': 'не замечает угрозу мата',
+    'allowed-mate': 'делает ходы, после которых ему ставят мат',
     'bad-trade': 'невыгодно разменивается',
     'missed-capture': 'не забирает фигуры, оставленные без защиты',
     'missed-fork': 'не видит свои вилки',
@@ -58,8 +58,11 @@ const cap = (s: string) => s.charAt(0).toUpperCase() + s.slice(1);
 const join = (xs: string[]) =>
   xs.length <= 1 ? (xs[0] ?? '') : `${xs.slice(0, -1).join(', ')} и ${xs.at(-1)}`;
 
-/** Что случилось в одной ошибке, одной фразой; null — объяснить простыми словами не можем. */
-export function motifSentence(m: MistakeMotif): string | null {
+/**
+ * Что случилось в одной ошибке, одной фразой; null — объяснить простыми словами не можем.
+ * `played` — сыгранный ход: без него «угрозу мата» ищут в позиции, где её ещё нет.
+ */
+export function motifSentence(m: MistakeMotif, played?: string): string | null {
   const p = piece(m.piece);
   const at = m.square ? ` на ${m.square}` : '';
   const by = m.move ? ` — ${m.move}` : '';
@@ -75,10 +78,12 @@ export function motifSentence(m: MistakeMotif): string | null {
       const behind = targets[0];
       return `Связка ${m.move ?? ''}: ${p.nom}${at} ${p.fem ? 'связана' : 'связан'}${behind ? ` с ${behind.ins}` : ''}.`;
     }
-    case 'allowed-mate':
+    case 'allowed-mate': {
+      const after = played ? `После хода ${played}` : 'После этого хода';
       return m.mateIn && m.mateIn > 1
-        ? `Не замечена угроза мата в ${movesLabel(m.mateIn)}${m.move ? `, начиная с ${m.move}` : ''}.`
-        : `Не замечена угроза мата${by}.`;
+        ? `${after} соперник ставит мат в ${movesLabel(m.mateIn)}${m.move ? `, начиная с ${m.move}` : ''}.`
+        : `${after} соперник ставит мат${by}.`;
+    }
     case 'bad-trade': {
       const took = targets[0];
       return `Невыгодный размен: ${p.nom} ${p.fem ? 'отдана' : 'отдан'}${took ? ` за ${took.acc}` : ''}${by}.`;

@@ -40,7 +40,8 @@ export function PuzzleFeedback({
   );
   const alternative = status === 'correct' && tried !== null && tried !== p.bestSan;
   // Подсказку «что случилось» показываем только после ответа: до него это спойлер.
-  const what = status === 'correct' || status === 'wrong' ? motifSentence(p.motif) : null;
+  const what =
+    status === 'correct' || status === 'wrong' ? motifSentence(p.motif, p.playedSan) : null;
 
   return (
     <div className="grid gap-2 text-sm">
