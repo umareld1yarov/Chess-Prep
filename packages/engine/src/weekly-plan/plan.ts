@@ -5,6 +5,7 @@ import type { RepertoireReport } from '../repertoire';
 import { MAX_EXAMPLES, type GameRef } from '../stats';
 import type { TiltReport } from '../tilt';
 import type { TimeReport } from '../time/time-trouble';
+import { motifTask, type MotifTask } from './motif-task';
 import { timeTask, type TimeTask } from './time-task';
 
 /** Не больше задач в неделю: 3–4 — столько реально сделать. */
@@ -56,6 +57,7 @@ export type PlanTask =
       examples: GameRef[];
     }
   | TimeTask
+  | MotifTask
   /** Повторение своих позиций — каждый день, в любой неделе. */
   | { kind: 'daily' };
 
@@ -74,10 +76,20 @@ const refsOf = (s: MistakeSection, phase?: GamePhase): GameRef[] => {
     .slice(0, MAX_EXAMPLES);
 };
 
-/** Ошибки: слабая фаза в основном контроле, иначе — зевки, если их много. */
-function mistakeTask(report: MistakeReport): PlanTask | null {
+/**
+ * Ошибки в основном контроле: слабая фаза и главная привычка («оставляете фигуры без защиты»).
+ * Нет ни того ни другого — зевки, если их много.
+ */
+function mistakeTasks(report: MistakeReport): PlanTask[] {
   const main = report.sections.find((s) => !s.insufficientData);
-  if (!main) return null;
+  if (!main) return [];
+  const phase = phaseTask(main);
+  // Общая задача «меньше зевков» — только если нет ни фазы, ни конкретной привычки.
+  const habit = motifTask(main) ?? (phase ? null : blundersTask(main));
+  return [phase, habit].filter((t): t is PlanTask => t !== null);
+}
+
+function phaseTask(main: MistakeSection): PlanTask | null {
   const weak = main.phases.find((p) => p.phase === main.weakPhase);
   if (weak) {
     const moves = main.phases.reduce((n, p) => n + p.moves, 0);
@@ -93,6 +105,10 @@ function mistakeTask(report: MistakeReport): PlanTask | null {
       examples: refsOf(main, weak.phase),
     };
   }
+  return null;
+}
+
+function blundersTask(main: MistakeSection): PlanTask | null {
   if (main.perGame.blunder < BLUNDERS_TASK_MIN) return null;
   return {
     kind: 'blunders',
@@ -128,7 +144,7 @@ function openingTasks(report: RepertoireReport): PlanTask[] {
 
 /**
  * План на неделю из готовых отчётов «Моей игры»: 3–4 задачи по самым заметным слабостям
- * (ошибки → время → дебют → тильт) и ежедневное повторение своих позиций. У каждой задачи — данные
+ * (фаза и привычка в ошибках → время → дебют → тильт) и ежедневное повторение своих позиций. У каждой задачи — данные
  * и партии-доказательства; где данных мало, задачи нет.
  */
 export function buildWeeklyPlan(
@@ -138,8 +154,7 @@ export function buildWeeklyPlan(
   time: TimeReport = { totalGames: 0, gamesWithClocks: 0, sections: [] },
 ): WeeklyPlan {
   const tasks: PlanTask[] = [];
-  const mistake = mistakeTask(mistakes);
-  if (mistake) tasks.push(mistake);
+  tasks.push(...mistakeTasks(mistakes));
   // На уровне 1000–1800 цейтнот стоит очков чаще, чем дебютная теория, — поэтому раньше дебюта.
   const clock = timeTask(time);
   if (clock) tasks.push(clock);

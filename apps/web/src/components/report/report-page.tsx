@@ -67,6 +67,7 @@ function planKeys(plan: WeeklyPlan): Set<PlanKey> {
     if (t.kind === 'phase') keys.add(`${t.timeClass}:${t.phase}`);
     if (t.kind === 'blunders') keys.add(`${t.timeClass}:blunders`);
     if (t.kind === 'time') keys.add(`${t.timeClass}:timeTrouble`);
+    if (t.kind === 'motif') keys.add(`${t.timeClass}:${t.group}`);
   }
   return keys;
 }

@@ -1,8 +1,20 @@
 import { z } from 'zod';
-import type { TrainingPosition } from '@chess-prep/engine';
+import { motifGroup, type MotifGroup, type TrainingPosition } from '@chess-prep/engine';
 
-/** На чём сосредоточена тренировка: фаза партии, только зевки или ошибки в цейтноте. */
-export const TRAINING_FOCUSES = ['opening', 'middlegame', 'endgame', 'blunders', 'time'] as const;
+/**
+ * На чём сосредоточена тренировка: фаза партии, только зевки, ошибки в цейтноте
+ * или тема ошибки (фигуры без защиты, вилки и связки, мат).
+ */
+export const TRAINING_FOCUSES = [
+  'opening',
+  'middlegame',
+  'endgame',
+  'blunders',
+  'time',
+  'hanging',
+  'tactics',
+  'mate',
+] as const;
 export type TrainingFocus = (typeof TRAINING_FOCUSES)[number];
 
 export const FOCUS_LABEL: Record<TrainingFocus, string> = {
@@ -11,7 +23,13 @@ export const FOCUS_LABEL: Record<TrainingFocus, string> = {
   endgame: 'эндшпиль',
   blunders: 'зевки',
   time: 'цейтнот',
+  hanging: 'фигуры без защиты',
+  tactics: 'вилки и связки',
+  mate: 'мат',
 };
+
+const isMotifFocus = (f: TrainingFocus): f is MotifGroup =>
+  f === 'hanging' || f === 'tactics' || f === 'mate';
 
 /** ?focus=… из адреса; неизвестное значение — без фокуса. */
 export function parseFocus(value: string | string[] | undefined): TrainingFocus | undefined {
@@ -36,10 +54,11 @@ export function matchesFocus(p: TrainingPosition, focus: TrainingFocus | undefin
   if (!focus) return true;
   if (focus === 'blunders') return p.kind === 'blunder';
   if (focus === 'time') return p.timeTrouble;
+  if (isMotifFocus(focus)) return motifGroup(p.motif.type) === focus;
   return p.phase === focus;
 }
 
-/** Сколько позиций в каждой теме (зевки и цейтнот пересекаются с фазами) и всего. */
+/** Сколько позиций в каждой теме (зевки, цейтнот и темы ошибок пересекаются с фазами) и всего. */
 export function countByFocus(
   positions: readonly TrainingPosition[],
 ): Record<TrainingFocus | 'all', number> {
@@ -50,11 +69,16 @@ export function countByFocus(
     endgame: 0,
     blunders: 0,
     time: 0,
+    hanging: 0,
+    tactics: 0,
+    mate: 0,
   };
   for (const p of positions) {
     counts[p.phase] += 1;
     if (p.kind === 'blunder') counts.blunders += 1;
     if (p.timeTrouble) counts.time += 1;
+    const group = motifGroup(p.motif.type);
+    if (group) counts[group] += 1;
   }
   return counts;
 }

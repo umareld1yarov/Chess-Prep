@@ -1,6 +1,7 @@
 import type { Game, PlayerAccount, TimeClass } from '../game';
 import type { GamePhase } from '../mistakes/phase';
 import { playerColor } from '../player';
+import { MOTIF_GROUPS, type MotifGroup } from '../mistakes/motif-group';
 import { addToPeriod, emptyPeriod, type PeriodTotals } from './period';
 
 /** «Свежий» период — последние 7 дней (неделя плана); сравниваем с тем, что было до. */
@@ -12,13 +13,13 @@ export const PROGRESS_MIN_GAMES = 10;
 /** Ходов в фазе за период, чтобы считать долю ошибок в ней. */
 const MIN_PHASE_MOVES = 30;
 
-export type ProgressKey = 'blunders' | 'errors' | GamePhase | 'timeTrouble' | 'score';
+export type ProgressKey = 'blunders' | 'errors' | GamePhase | MotifGroup | 'timeTrouble' | 'score';
 export type Trend = 'better' | 'worse' | 'same';
 
 export interface ProgressMetric {
   key: ProgressKey;
   /**
-   * blunders/errors — за партию, фазы — ошибок на 100 ходов,
+   * blunders/errors и темы ошибок (hanging, tactics, mate) — за партию, фазы — ошибок на 100 ходов,
    * timeTrouble — доля партий с цейтнотом 0..1, score — очки 0..1.
    */
   earlier: number | null;
@@ -55,6 +56,9 @@ const MIN_CHANGE: Record<ProgressKey, number> = {
   opening: 0.5,
   middlegame: 0.5,
   endgame: 0.5,
+  hanging: 0.15,
+  tactics: 0.15,
+  mate: 0.1,
   timeTrouble: 0.1,
   score: 0.05,
 };
@@ -113,6 +117,14 @@ function metricsOf(earlier: PeriodTotals, recent: PeriodTotals): ProgressMetric[
     metric('opening', phaseRate('opening'), earlier, recent),
     metric('middlegame', phaseRate('middlegame'), earlier, recent),
     metric('endgame', phaseRate('endgame'), earlier, recent),
+    ...MOTIF_GROUPS.map((g) =>
+      metric(
+        g,
+        perGame((p) => p.motifErrors[g]),
+        earlier,
+        recent,
+      ),
+    ),
     metric('timeTrouble', trouble, earlier, recent),
     metric('score', score, earlier, recent),
   ];

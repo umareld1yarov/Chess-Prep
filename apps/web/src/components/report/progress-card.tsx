@@ -1,4 +1,5 @@
 import {
+  MOTIF_GROUPS,
   PROGRESS_MIN_ANALYZED,
   PROGRESS_WINDOW_DAYS,
   type ProgressKey,
@@ -21,9 +22,14 @@ const LABEL: Record<ProgressKey, string> = {
   opening: 'Ошибок в дебюте на 100 ходов',
   middlegame: 'Ошибок в миттельшпиле на 100 ходов',
   endgame: 'Ошибок в эндшпиле на 100 ходов',
+  hanging: 'Фигур без защиты за партию',
+  tactics: 'Вилок и связок за партию',
+  mate: 'Ошибок с матом за партию',
   timeTrouble: 'Партий с цейтнотом',
   score: 'Очки',
 };
+
+const MOTIF_KEYS: ReadonlySet<ProgressKey> = new Set(MOTIF_GROUPS);
 
 const TREND: Record<Trend, { text: string; className: string }> = {
   better: { text: 'лучше', className: 'bg-green-100 text-green-800' },
@@ -88,9 +94,13 @@ function Section({ s, planKeys }: { s: ProgressSection; planKeys: ReadonlySet<Pl
           </tr>
         </thead>
         <tbody>
-          {s.metrics.map((m) => (
-            <Row key={m.key} m={m} inPlan={planKeys.has(`${s.timeClass}:${m.key}`)} />
-          ))}
+          {s.metrics
+            .map((m) => ({ m, inPlan: planKeys.has(`${s.timeClass}:${m.key}`) }))
+            // Темы ошибок — только та, что в плане недели: иначе таблица разрастается.
+            .filter(({ m, inPlan }) => inPlan || !MOTIF_KEYS.has(m.key))
+            .map(({ m, inPlan }) => (
+              <Row key={m.key} m={m} inPlan={inPlan} />
+            ))}
         </tbody>
       </table>
       {few && (

@@ -1,5 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import type { Mistake } from '../mistakes/find-mistakes';
+import type { MotifStat } from '../mistakes/motif-stats';
 import type { MistakeReport, MistakeSection } from '../mistakes/report';
 import type { RepertoireReport, RepertoireSection } from '../repertoire';
 import { emptyStats, type OutcomeStats } from '../stats';
@@ -162,6 +163,33 @@ describe('buildWeeklyPlan', () => {
     );
     expect(plan.tasks.map((t) => t.kind)).toEqual(['blunders', 'daily']);
     expect(plan.tasks[0]).toMatchObject({ perGame: 0.8, examples: [{ id: 'a' }, { id: 'b' }] });
+  });
+
+  it('главная привычка — отдельная задача вместо общих зевков', () => {
+    const hung = (gameId: string): Mistake => ({
+      ...mistake(gameId, 'middlegame'),
+      motif: { type: 'hanging' },
+    });
+    const motifs: MotifStat[] = [
+      { type: 'hanging', count: 9, share: 0.3, examples: [hung('h1'), hung('h2')] },
+      { type: 'missed-capture', count: 3, share: 0.1, examples: [hung('h2'), hung('h3')] },
+      { type: 'fork', count: 4, share: 0.13, examples: [] },
+    ];
+    const plan = buildWeeklyPlan(
+      mistakes([
+        section({ motifs, weakPhase: null, perGame: { inaccuracy: 1, mistake: 1, blunder: 0.8 } }),
+      ]),
+      repertoire([]),
+      tilt(false),
+    );
+    expect(plan.tasks.map((t) => t.kind)).toEqual(['motif', 'daily']);
+    // Своя фигура без защиты и незабранная чужая — одна тема.
+    expect(plan.tasks[0]).toMatchObject({
+      group: 'hanging',
+      count: 12,
+      errors: 30,
+      examples: [{ id: 'h1' }, { id: 'h2' }, { id: 'h3' }],
+    });
   });
 
   it('мало данных — задач по ошибкам нет; без разбора нет и повторения', () => {

@@ -9,9 +9,12 @@ const TABS: { focus: TrainingFocus | 'all'; label: string }[] = [
   { focus: 'middlegame', label: 'Миттельшпиль' },
   { focus: 'endgame', label: 'Эндшпиль' },
   { focus: 'time', label: 'Цейтнот' },
+  { focus: 'hanging', label: 'Фигуры без защиты' },
+  { focus: 'tactics', label: 'Вилки и связки' },
+  { focus: 'mate', label: 'Мат' },
 ];
 
-/** Переключатель темы тренировки: все позиции, только зевки, одна фаза или цейтнот. */
+/** Переключатель темы тренировки: все позиции, зевки, фаза, цейтнот или тема ошибки. */
 export function FocusTabs({
   current,
   counts,

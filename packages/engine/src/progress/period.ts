@@ -1,5 +1,6 @@
 import type { Color, Game } from '../game';
 import { findMistakes } from '../mistakes/find-mistakes';
+import { MOTIF_GROUPS, motifGroup, type MotifGroup } from '../mistakes/motif-group';
 import { GAME_PHASES, type GamePhase } from '../mistakes/phase';
 import { outcomeFor } from '../player';
 import { hadTimeTrouble } from '../time/clock-moves';
@@ -16,6 +17,8 @@ export interface PeriodTotals {
   errors: number;
   phaseErrors: Record<GamePhase, number>;
   phaseMoves: Record<GamePhase, number>;
+  /** Ошибок и зевков по темам: фигуры без защиты, вилки и связки, мат. */
+  motifErrors: Record<MotifGroup, number>;
   /** Партий с часами и сколько из них с цейтнотом. */
   clockGames: number;
   troubleGames: number;
@@ -34,6 +37,7 @@ export function emptyPeriod(): PeriodTotals {
     errors: 0,
     phaseErrors: byPhase(),
     phaseMoves: byPhase(),
+    motifErrors: Object.fromEntries(MOTIF_GROUPS.map((g) => [g, 0])) as Record<MotifGroup, number>,
     clockGames: 0,
     troubleGames: 0,
   };
@@ -60,6 +64,8 @@ export function addToPeriod(p: PeriodTotals, game: Game, color: Color): void {
     p.errors += 1;
     if (m.kind === 'blunder') p.blunders += 1;
     p.phaseErrors[m.phase] += 1;
+    const group = motifGroup(m.motif.type);
+    if (group) p.motifErrors[group] += 1;
   }
   for (const phase of GAME_PHASES) p.phaseMoves[phase] += found.movesByPhase[phase];
 }

@@ -6,13 +6,14 @@ const pos = (
   phase: TrainingPosition['phase'],
   kind: TrainingPosition['kind'],
   timeTrouble = false,
-) => ({ phase, kind, timeTrouble }) as TrainingPosition;
+  motif: TrainingPosition['motif']['type'] = 'other',
+) => ({ phase, kind, timeTrouble, motif: { type: motif } }) as TrainingPosition;
 
 describe('темы тренировки', () => {
   const positions = [
     pos('endgame', 'blunder'),
     pos('endgame', 'mistake', true),
-    pos('opening', 'blunder'),
+    pos('opening', 'blunder', false, 'fork'),
   ];
 
   it('считает фазы и зевки (зевки пересекаются с фазами)', () => {
@@ -23,6 +24,9 @@ describe('темы тренировки', () => {
       endgame: 2,
       blunders: 2,
       time: 1,
+      hanging: 0,
+      tactics: 1,
+      mate: 0,
     });
   });
 
