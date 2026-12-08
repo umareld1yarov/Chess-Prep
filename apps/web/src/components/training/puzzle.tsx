@@ -112,7 +112,7 @@ export function Puzzle({
     <div className="grid gap-4 md:grid-cols-[minmax(0,520px)_1fr] md:items-start">
       {/* Пустая полоса на месте оценки: доска не прыгает после ответа, оценку не подсказываем. */}
       <div className="flex w-full max-w-[520px] gap-1.5">
-        <div className="w-5 shrink-0 rounded-sm bg-stone-200" />
+        <div className="w-5 shrink-0 rounded-sm bg-stone-100" />
         <div className="relative aspect-square min-w-0 flex-1">
           <Chessboard
             options={{
@@ -140,7 +140,7 @@ export function Puzzle({
         {feedback}
         {status === 'solving' && (
           <Button
-            className="w-fit bg-stone-200 text-ink hover:bg-stone-300"
+            className="w-fit border border-stone-200 bg-sheet text-ink hover:bg-stone-50"
             onClick={() => finish('wrong')}
           >
             Показать ответ

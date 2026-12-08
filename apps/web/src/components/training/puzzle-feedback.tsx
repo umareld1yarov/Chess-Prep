@@ -56,7 +56,7 @@ export function PuzzleFeedback({
         {SIDE[p.color]}.
       </p>
       {status === 'solving' && (
-        <p className="text-base font-medium">
+        <p className="text-lg leading-snug font-semibold">
           В этой позиции вы допустили {KIND_LABEL[p.kind]}. Найдите лучший ход.
         </p>
       )}
@@ -66,8 +66,8 @@ export function PuzzleFeedback({
         </p>
       )}
       {(status === 'correct' || alternative) && (
-        <div className="grid gap-1.5 rounded-xl bg-amber-100 p-4 text-amber-900">
-          <p className="text-xl font-semibold">
+        <div className="grid gap-1.5 rounded-lg border border-green-200 bg-green-50 p-4 text-green-800">
+          <p className="text-lg font-semibold">
             {alternative ? (
               <>
                 Тоже сильный ход: <Mono>{tried ?? ''}</Mono> — засчитано
@@ -92,8 +92,8 @@ export function PuzzleFeedback({
         </div>
       )}
       {status === 'wrong' && (
-        <div className="grid gap-1.5 rounded-xl border border-stone-300 bg-sheet p-4">
-          <p className="text-xl font-semibold">
+        <div className="grid gap-1.5 rounded-lg border border-stone-200 bg-stone-50 p-4">
+          <p className="text-lg font-semibold">
             Лучший ход — <span className="text-win">{figurine(p.bestSan)}</span>
           </p>
           <p>
@@ -119,8 +119,8 @@ export function PuzzleFeedback({
         </div>
       )}
       {status === 'unchecked' && (
-        <div className="grid gap-1.5 rounded-xl border border-stone-300 bg-sheet p-4">
-          <p className="text-xl font-semibold">
+        <div className="grid gap-1.5 rounded-lg border border-stone-200 bg-stone-50 p-4">
+          <p className="text-lg font-semibold">
             Лучший ход — <span className="text-win">{figurine(p.bestSan)}</span>
           </p>
           <p>

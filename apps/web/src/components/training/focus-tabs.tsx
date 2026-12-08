@@ -2,19 +2,40 @@ import Link from 'next/link';
 import { cn } from '@/lib/utils';
 import type { TrainingFocus } from '@/lib/training-focus';
 
-const TABS: { focus: TrainingFocus | 'all'; label: string }[] = [
-  { focus: 'all', label: 'Все' },
-  { focus: 'blunders', label: 'Зевки' },
-  { focus: 'opening', label: 'Дебют' },
-  { focus: 'middlegame', label: 'Миттельшпиль' },
-  { focus: 'endgame', label: 'Эндшпиль' },
-  { focus: 'time', label: 'Цейтнот' },
-  { focus: 'hanging', label: 'Фигуры без защиты' },
-  { focus: 'tactics', label: 'Вилки и связки' },
-  { focus: 'mate', label: 'Мат' },
+type Tab = { focus: TrainingFocus | 'all'; label: string };
+
+/** Темы группами: по виду ошибки, по фазе партии, по тактической теме. */
+const GROUPS: { title: string | null; tabs: Tab[] }[] = [
+  {
+    title: null,
+    tabs: [
+      { focus: 'all', label: 'Все позиции' },
+      { focus: 'blunders', label: 'Зевки' },
+      { focus: 'time', label: 'Цейтнот' },
+    ],
+  },
+  {
+    title: 'Фаза партии',
+    tabs: [
+      { focus: 'opening', label: 'Дебют' },
+      { focus: 'middlegame', label: 'Миттельшпиль' },
+      { focus: 'endgame', label: 'Эндшпиль' },
+    ],
+  },
+  {
+    title: 'Что упустили',
+    tabs: [
+      { focus: 'hanging', label: 'Фигуры без защиты' },
+      { focus: 'tactics', label: 'Вилки и связки' },
+      { focus: 'mate', label: 'Мат' },
+    ],
+  },
 ];
 
-/** Переключатель темы тренировки: все позиции, зевки, фаза, цейтнот или тема ошибки. */
+/**
+ * Переключатель темы тренировки. На широком экране — список с группами в левой колонке,
+ * на телефоне — прокручиваемая лента без заголовков групп.
+ */
 export function FocusTabs({
   current,
   counts,
@@ -28,29 +49,40 @@ export function FocusTabs({
   return (
     <nav
       aria-label="Тема тренировки"
-      className="-mx-4 flex gap-2 overflow-x-auto px-4 pb-1 sm:mx-0 sm:flex-wrap sm:overflow-visible sm:px-0"
+      className="-mx-4 flex gap-2 overflow-x-auto px-4 pb-1 lg:mx-0 lg:grid lg:gap-4 lg:overflow-visible lg:p-0"
     >
-      {TABS.map(({ focus, label }) => {
-        const params = new URLSearchParams(baseQuery);
-        if (focus !== 'all') params.set('focus', focus);
-        const active = (current ?? 'all') === focus;
-        const empty = counts[focus] === 0;
-        return (
-          <Link
-            key={focus}
-            href={`/train?${params.toString()}`}
-            aria-current={active ? 'page' : undefined}
-            className={cn(
-              'shrink-0 rounded-full px-3 py-1.5 text-sm whitespace-nowrap transition-colors',
-              active ? 'bg-felt text-white' : 'bg-stone-200 text-ink hover:bg-stone-300',
-              empty && !active && 'pointer-events-none opacity-40',
-            )}
-          >
-            {label}{' '}
-            <span className={active ? 'text-stone-300' : 'text-muted'}>{counts[focus]}</span>
-          </Link>
-        );
-      })}
+      {GROUPS.map((g) => (
+        <div key={g.title ?? 'main'} className="contents lg:grid lg:gap-0.5">
+          {g.title && (
+            <p className="hidden px-3 pb-1 text-xs font-medium text-muted lg:block">{g.title}</p>
+          )}
+          {g.tabs.map(({ focus, label }) => {
+            const params = new URLSearchParams(baseQuery);
+            if (focus !== 'all') params.set('focus', focus);
+            const active = (current ?? 'all') === focus;
+            const empty = counts[focus] === 0;
+            return (
+              <Link
+                key={focus}
+                href={`/train?${params.toString()}`}
+                aria-current={active ? 'page' : undefined}
+                className={cn(
+                  'flex shrink-0 items-center justify-between gap-3 rounded-md border px-3 py-1.5 text-sm whitespace-nowrap transition-colors lg:border-transparent lg:py-2',
+                  active
+                    ? 'border-felt bg-felt-soft font-medium text-ink'
+                    : 'border-stone-200 text-stone-700 hover:bg-stone-50 hover:text-ink',
+                  empty && !active && 'pointer-events-none opacity-40',
+                )}
+              >
+                {label}
+                <span className={cn('text-xs tabular-nums', active ? 'text-felt' : 'text-muted')}>
+                  {counts[focus]}
+                </span>
+              </Link>
+            );
+          })}
+        </div>
+      ))}
     </nav>
   );
 }

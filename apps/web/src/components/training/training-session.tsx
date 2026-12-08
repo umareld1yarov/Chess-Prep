@@ -9,14 +9,14 @@ import { cn } from '@/lib/utils';
 import { Puzzle, type PuzzleResult } from './puzzle';
 
 const CELL: Record<PuzzleResult, string> = {
-  correct: 'bg-brass',
+  correct: 'bg-win',
   wrong: 'bg-loss',
   unchecked: 'bg-stone-400',
 };
 
 /**
- * Ход сессии клетками, как на доске: латунь — решено, красный — нет, серый — ход
- * не успели проверить, рамка — текущая.
+ * Ход сессии полосой из отрезков: зелёный — решено, красный — нет, серый — ход
+ * не успели проверить, акцент — текущая позиция.
  */
 function SessionProgress({
   total,
@@ -29,7 +29,7 @@ function SessionProgress({
 }) {
   const solved = answers.filter((a) => a === 'correct').length;
   return (
-    <div className="flex flex-wrap items-center gap-3 text-sm text-muted">
+    <div className="grid gap-2 text-sm text-muted">
       <div className="flex gap-1" aria-hidden>
         {Array.from({ length: total }, (_, i) => {
           const answer = answers[i];
@@ -37,9 +37,8 @@ function SessionProgress({
             <span
               key={i}
               className={cn(
-                'h-4 w-4 rounded-[3px]',
-                answer ? CELL[answer] : 'bg-stone-300',
-                i === index && !answer && 'ring-2 ring-felt ring-offset-1 ring-offset-paper',
+                'h-1.5 flex-1 rounded-full',
+                answer ? CELL[answer] : i === index ? 'bg-felt/50' : 'bg-stone-200',
               )}
             />
           );
@@ -80,8 +79,8 @@ export function TrainingSessionView({
   if (!current) {
     const solved = answers.filter((a) => a === 'correct').length;
     return (
-      <div className="grid gap-3">
-        <p className="text-lg font-medium">
+      <div className="grid gap-3 py-4">
+        <p className="text-xl font-semibold">
           Готово: решено {solved} из {answers.length}.
         </p>
         <p className="text-sm text-muted">
