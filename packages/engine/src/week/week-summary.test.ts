@@ -41,6 +41,22 @@ describe('weekGames', () => {
     expect(week.costliest.every((c) => c.playedAt >= week.from)).toBe(true);
   });
 
+  it('шум движка (лучший ход = сыгранный) в самые дорогие не попадает', () => {
+    const noisy = EVALS.map((e, i) => (i === 2 ? { ...e, best: 'g1f3' } : e));
+    const week = weekGames(
+      [makeGame({ playedAt: NOW - DAY, moves: MOVES, evals: noisy })],
+      HERO,
+      NOW,
+    );
+    const clean = weekGames(
+      [makeGame({ playedAt: NOW - DAY, moves: MOVES, evals: EVALS })],
+      HERO,
+      NOW,
+    );
+    expect(clean.costliest.map((c) => c.mistake.san)).toContain('Nf3');
+    expect(week.costliest.map((c) => c.mistake.san)).not.toContain('Nf3');
+  });
+
   it('нет партий — пусто', () => {
     expect(weekGames([], HERO, NOW)).toMatchObject({
       games: 0,

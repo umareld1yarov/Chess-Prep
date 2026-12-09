@@ -28,8 +28,9 @@ export async function getTrainingAttempts(db: Db, sinceDay: string): Promise<Att
     .from('training_attempts')
     .select('day, correct, themes')
     .gte('day', sinceDay)
-    .order('created_at', { ascending: true })
+    // Самые свежие, если попыток вдруг больше предела; отдаём по порядку времени.
+    .order('created_at', { ascending: false })
     .limit(5000);
   if (error) throw fail('загрузить попытки', error.message);
-  return data.map((row) => ({ day: row.day, correct: row.correct, themes: row.themes }));
+  return data.map((row) => ({ day: row.day, correct: row.correct, themes: row.themes })).reverse();
 }

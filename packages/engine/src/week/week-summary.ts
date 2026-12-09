@@ -78,6 +78,8 @@ export function weekGames(
     for (const mistake of found.mistakes) {
       if (mistake.kind === 'inaccuracy') continue;
       result[mistake.kind === 'blunder' ? 'blunders' : 'mistakes'] += 1;
+      // Движок на другой глубине советует тот же ход — шум оценки: в «самых дорогих» не показываем.
+      if (mistake.bestSan === mistake.san) continue;
       costly.push({
         gameId: game.id,
         platform: game.platform,

@@ -5,6 +5,8 @@ import type { Attempt } from './streak';
 
 /** Попыток по теме в каждой половине, чтобы сравнивать точность. */
 export const EFFECT_MIN_HALF = 5;
+/** «Тему тренировали» — хотя бы столько попыток: одна-две позиции заслугой тренировки не считаем. */
+export const EFFECT_MIN_TRAINED = 5;
 /** Меньше 10 процентных пунктов — не повод для вывода, даже если не случайно. */
 const MIN_ACCURACY_CHANGE = 0.1;
 
@@ -16,7 +18,7 @@ export interface Accuracy {
 
 /**
  * Итог по теме:
- * - `works` — тему тренировали, и в партиях эта ошибка стала заметно реже;
+ * - `works` — тему тренировали (от `EFFECT_MIN_TRAINED` попыток), и в партиях эта ошибка стала заметно реже;
  * - `games-better` — в партиях реже, но тему ещё не тренировали (заслуга не тренировки);
  * - `training-only` — в тренировке решаете лучше, в партиях пока не ясно;
  * - `worse` — в партиях стало чаще;
@@ -68,7 +70,8 @@ export function themeEffect(
   const games = section?.metrics.find((m) => m.key === theme) ?? null;
 
   let verdict: EffectVerdict = 'unclear';
-  if (games?.trend === 'better') verdict = mine.length > 0 ? 'works' : 'games-better';
+  if (games?.trend === 'better')
+    verdict = mine.length >= EFFECT_MIN_TRAINED ? 'works' : 'games-better';
   else if (games?.trend === 'worse') verdict = 'worse';
   else if (trainingTrend === 'better') verdict = 'training-only';
   return { theme, earlier, recent, trainingTrend, games, attempts: mine.length, verdict };

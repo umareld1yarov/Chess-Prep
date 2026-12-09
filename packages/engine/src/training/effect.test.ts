@@ -38,6 +38,10 @@ describe('themeEffect', () => {
     });
     expect(themeEffect('hanging', [], section({ trend: 'worse' })).verdict).toBe('worse');
     expect(themeEffect('hanging', [], section({ trend: 'better' })).verdict).toBe('games-better');
+    // Пара попыток — ещё не «тренировали»: заслугу тренировке не приписываем.
+    expect(themeEffect('hanging', tries('11'), section({ trend: 'better' })).verdict).toBe(
+      'games-better',
+    );
   });
 
   it('случайная разница в точности — «same»', () => {

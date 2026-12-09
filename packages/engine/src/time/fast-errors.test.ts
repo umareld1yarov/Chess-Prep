@@ -46,5 +46,8 @@ describe('быстрые ошибки', () => {
     expect(analyzeFastErrors([game()], HERO)[0]?.significant).toBe(false);
     expect(moveClock(game(), 'white', 20)).toEqual({ spent: 2, left: 550, fast: true });
     expect(moveClock(makeGame(), 'white', 2)).toBeNull();
+    // Чёрными — свои полуходы (нечётные): над 21-м думал 10 с.
+    expect(moveClock(game(), 'black', 21)).toMatchObject({ spent: 10, fast: false });
+    expect(moveClock(game(), 'black', 20)).toBeNull();
   });
 });
