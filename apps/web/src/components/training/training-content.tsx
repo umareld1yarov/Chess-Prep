@@ -53,6 +53,26 @@ export async function TrainingContent({
     ...(game && { game }),
     ...(week && { week }),
   });
+  // Ника нет на площадке или партий нет: темы из нулей ни к чему — только причина и выход.
+  if (totalGames === 0) {
+    return (
+      <section className={`${CARD} grid gap-3 p-5 text-sm`}>
+        {errors.map((e) => (
+          <p key={e.account.platform} className="text-loss">
+            {e.message}
+          </p>
+        ))}
+        <p className="text-muted">
+          Партий не найдено — тренироваться пока не на чем. Позиции появятся из ваших партий, когда
+          Stockfish их разберёт: проверьте ник в{' '}
+          <Link href={`/me?${baseQuery}`} className={LINK}>
+            «Моей игре»
+          </Link>
+          .
+        </p>
+      </section>
+    );
+  }
   const tabsQuery = new URLSearchParams(baseQuery);
   if (opening) tabsQuery.set('opening', opening);
   const current: TabFocus = focus ?? (isDaily ? 'today' : 'all');
