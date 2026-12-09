@@ -7,6 +7,7 @@ import type { ReportQuery } from '@/lib/load-report';
 import type { NextGameTip } from '@/lib/next-game';
 import { openingNameRu } from '@/lib/opening-names';
 import { cn } from '@/lib/utils';
+import { GameCurveChart } from './game-curve';
 import { LastGameMoments } from './last-game-moments';
 import { RecentGames } from './recent-games';
 
@@ -92,6 +93,7 @@ export function LastGamePanel({
               </Chip>
             )}
           </ul>
+          {game.curve && <GameCurveChart curve={game.curve} id={game.gameId} />}
           {positions > 0 && (
             <Link
               href={`${trainHref}&game=${encodeURIComponent(game.gameId)}`}

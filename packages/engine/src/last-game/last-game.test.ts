@@ -1,6 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import type { MoveEval } from '../game';
 import { HERO, makeGame } from '../testing';
+import { gameCurve } from './curve';
 import { keyMoments } from './key-moments';
 import { lastGameReview } from './last-game';
 import { recentGames } from './recent';
@@ -99,5 +100,26 @@ describe('выбор партии', () => {
       ],
     );
     expect(recentGames(games, HERO, 1)).toHaveLength(1);
+  });
+});
+
+describe('gameCurve', () => {
+  it('шансы с точки зрения игрока и ошибки обеих сторон по ходу партии', () => {
+    const game = makeGame({ moves: MOVES, evals: EVALS });
+    const white = gameCurve(game, 'white');
+    expect(white?.points).toHaveLength(MOVES.length);
+    expect(white?.points[1]).toBeGreaterThan(0.7); // после 1... e5?? у белых перевес
+    expect(white?.points[4]).toBeLessThan(0.3); // после 3. Bb5?? — у чёрных
+    expect(white?.marks.map((m) => [m.ply, m.side])).toEqual([
+      [1, 'opponent'],
+      [2, 'me'], // упустил подарок — тоже ошибка
+      [4, 'me'],
+      [5, 'opponent'],
+    ]);
+    // Чёрными — та же партия зеркально.
+    const black = gameCurve(game, 'black');
+    expect(black?.points[1]).toBeCloseTo(1 - (white?.points[1] ?? 0));
+    expect(black?.marks[0]).toMatchObject({ ply: 1, side: 'me' });
+    expect(gameCurve(makeGame(), 'white')).toBeNull();
   });
 });

@@ -5,6 +5,7 @@ import { isWinning } from '../missed-wins/missed-wins';
 import { winningChances } from '../mistakes/judgement';
 import { outcomeFor, playerColor, type Outcome } from '../player';
 import { moveClock } from '../time/fast-errors';
+import { gameCurve, type GameCurve } from './curve';
 import { keyMoments, type KeyMoment } from './key-moments';
 
 /** Сколько ошибок и зевков у стороны (неточности не считаем). */
@@ -34,6 +35,8 @@ export interface LastGameReview {
   analyzed: boolean;
   moments: KeyMoment[];
   errors: { me: ErrorCount; opponent: ErrorCount };
+  /** График партии: шансы по ходам и ошибки сторон; нет — партия не разобрана. */
+  curve?: GameCurve;
   /** Был выигрыш на доске, а партия не выиграна: лучший момент. */
   missedWin?: { peak: MoveEval; moveNumber: number };
 }
@@ -42,7 +45,8 @@ const opposite = (c: Color): Color => (c === 'white' ? 'black' : 'white');
 const sign = (c: Color) => (c === 'white' ? 1 : -1);
 
 function countErrors(game: Game, color: Color): ErrorCount {
-  const found = findMistakes(game, color)?.mistakes ?? [];
+  // Шум «лучший ход = сыгранный» не считаем — как на графике и в ключевых моментах.
+  const found = (findMistakes(game, color)?.mistakes ?? []).filter((m) => m.bestSan !== m.san);
   return {
     mistakes: found.filter((m) => m.kind === 'mistake').length,
     blunders: found.filter((m) => m.kind === 'blunder').length,
@@ -98,6 +102,7 @@ export function lastGameReview(
   const outcome = outcomeFor(game, color);
   // Название — по ходам из книги дебютов: у Chess.com в партии лежит ссылка, а не имя.
   const opening = classifyOpening(game.moves)?.name;
+  const curve = gameCurve(game, color);
   const missedWin =
     moments && outcome !== 'win' && game.evals
       ? peakWin(game.evals.slice(0, game.moves.length), color)
@@ -120,5 +125,6 @@ export function lastGameReview(
     moments: (moments ?? []).map((m) => withClock(m, game, color)),
     errors: { me: countErrors(game, color), opponent: countErrors(game, opposite(color)) },
     ...(missedWin && { missedWin }),
+    ...(curve && { curve }),
   };
 }
