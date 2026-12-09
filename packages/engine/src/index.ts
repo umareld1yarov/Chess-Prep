@@ -159,6 +159,7 @@ export {
 export { phaseOf } from './mistakes/phase';
 export { keyMoments, MAX_MOMENTS, type KeyMoment, type MomentKind } from './last-game/key-moments';
 export { lastGameReview, type ErrorCount, type LastGameReview } from './last-game/last-game';
+export { RECENT_GAMES, recentGames, type RecentGame } from './last-game/recent';
 export {
   buildDailySession,
   DAILY_SIZE,

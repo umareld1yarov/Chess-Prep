@@ -2,6 +2,8 @@ import {
   buildDailySession,
   buildWeeklyPlan,
   habitGroup,
+  lastGameReview,
+  recentGames,
   trainingPositions,
   type PlayerAccount,
 } from '@chess-prep/engine';
@@ -32,10 +34,13 @@ export async function MyGame({
   accounts,
   limit,
   view,
+  game,
 }: {
   accounts: PlayerAccount[];
   limit?: PeriodLimit;
   view?: DetailView;
+  /** Какую из свежих партий разобрать вместо последней (?game=…). */
+  game?: string;
 }) {
   const [data, user] = await Promise.all([loadReport(accounts, 'self', limit), loadUserTraining()]);
   const { report, mistakes, progress, tilt, time } = data;
@@ -68,7 +73,10 @@ export async function MyGame({
   const habit = habitGroup(mistakes);
   const positions = trainingPositions(data.games, accounts);
   const daily = buildDailySession(positions, user.cards, now, habit);
-  const last = data.lastGame;
+  const last = game ? lastGameReview(data.games, accounts, game) : data.lastGame;
+  const recent = recentGames(data.games, accounts);
+  const gameHref = (id: string) =>
+    `${meHref(params, id === recent[0]?.gameId ? {} : { game: id })}#last-game`;
   const lastPositions = last ? positions.filter((p) => positionGame(p) === last.gameId).length : 0;
 
   return (
@@ -87,9 +95,11 @@ export async function MyGame({
               autoStart
             />
           )}
-          {data.lastGame && (
+          {last && (
             <LastGamePanel
-              game={data.lastGame}
+              game={last}
+              recent={recent}
+              gameHref={gameHref}
               query={query}
               habit={habit}
               trainHref={trainHref}

@@ -2,6 +2,7 @@ import { Suspense } from 'react';
 import Link from 'next/link';
 import { MyGame } from '@/components/me/my-game';
 import { parseLimit, parseView } from '@/components/me/views';
+import { parseGameId } from '@/lib/training-focus';
 import { OpponentGame } from '@/components/opponent/opponent-game';
 import { getSavedAccounts } from '@/lib/auth';
 import { accountsToQuery, parseQuery } from '@/lib/load-report';
@@ -46,6 +47,7 @@ export async function ReportPage({
   const self = perspective === 'self';
   const limit = parseLimit(raw.last);
   const view = parseView(raw.view);
+  const game = parseGameId(raw.game);
 
   return (
     <main className="mx-auto grid max-w-[1360px] grid-cols-[minmax(0,1fr)] gap-8 px-4 py-8 sm:px-8 sm:py-10">
@@ -77,7 +79,12 @@ export async function ReportPage({
           fallback={<ReportSkeleton perspective={perspective} />}
         >
           {self ? (
-            <MyGame accounts={parsed.accounts} {...(limit && { limit })} {...(view && { view })} />
+            <MyGame
+              accounts={parsed.accounts}
+              {...(limit && { limit })}
+              {...(view && { view })}
+              {...(game && { game })}
+            />
           ) : (
             <OpponentGame
               accounts={parsed.accounts}

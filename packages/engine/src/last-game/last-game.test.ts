@@ -3,6 +3,7 @@ import type { MoveEval } from '../game';
 import { HERO, makeGame } from '../testing';
 import { keyMoments } from './key-moments';
 import { lastGameReview } from './last-game';
+import { recentGames } from './recent';
 
 // hero белыми: 1. e4 e5?? 2. Nf3? (упустил подарок) Nc6 3. Bb5?? a6?? 4. Ba4 (наказал).
 const MOVES = ['e4', 'e5', 'Nf3', 'Nc6', 'Bb5', 'a6', 'Ba4'];
@@ -74,5 +75,29 @@ describe('lastGameReview', () => {
     const raw = lastGameReview([makeGame({ lostOnTime: 'white', winner: 'black' })], HERO);
     expect(raw).toMatchObject({ analyzed: false, moments: [], onTime: 'me' });
     expect(lastGameReview([], HERO)).toBeNull();
+  });
+});
+
+describe('выбор партии', () => {
+  const games = [
+    makeGame({ id: 'a', playedAt: 1, winner: 'black' }),
+    makeGame({ id: 'b', playedAt: 3, moves: MOVES, evals: EVALS }),
+    makeGame({ id: 'c', playedAt: 2, white: { username: 'x' }, black: { username: 'hero' } }),
+  ];
+
+  it('выбранная партия вместо свежей; неизвестный id — самая свежая', () => {
+    expect(lastGameReview(games, HERO, 'a')?.gameId).toBe('a');
+    expect(lastGameReview(games, HERO, 'zzz')?.gameId).toBe('b');
+  });
+
+  it('свежие партии от новых к старым', () => {
+    expect(recentGames(games, HERO).map((g) => [g.gameId, g.color, g.outcome, g.analyzed])).toEqual(
+      [
+        ['b', 'white', 'win', true],
+        ['c', 'black', 'loss', false],
+        ['a', 'white', 'loss', false],
+      ],
+    );
+    expect(recentGames(games, HERO, 1)).toHaveLength(1);
   });
 });

@@ -70,16 +70,25 @@ function withClock(m: KeyMoment, game: Game, color: Color): KeyMoment {
   return clock ? { ...m, clock } : m;
 }
 
-/** Самая свежая партия игрока с ключевыми моментами; null — партий нет. */
+/**
+ * Самая свежая партия игрока (или выбранная `gameId`, если она есть среди партий)
+ * с ключевыми моментами; null — партий нет.
+ */
 export function lastGameReview(
   games: readonly Game[],
   accounts: Parameters<typeof playerColor>[1],
+  gameId?: string,
 ): LastGameReview | null {
   let game: Game | undefined;
   let color: Color | null = null;
   for (const g of games) {
     const c = playerColor(g, accounts);
-    if (c && g.moves.length > 0 && (!game || g.playedAt > game.playedAt)) {
+    if (!c || g.moves.length === 0) continue;
+    if (gameId !== undefined && g.id === gameId) {
+      [game, color] = [g, c];
+      break;
+    }
+    if (!game || g.playedAt > game.playedAt) {
       game = g;
       color = c;
     }

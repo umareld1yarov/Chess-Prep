@@ -1,4 +1,4 @@
-import type { LastGameReview, MotifGroup } from '@chess-prep/engine';
+import type { LastGameReview, MotifGroup, RecentGame } from '@chess-prep/engine';
 import Link from 'next/link';
 import { Icon } from '@/components/icons';
 import { advantage, formatDate, TIME_CLASS_LABEL } from '@/lib/format';
@@ -7,6 +7,7 @@ import type { ReportQuery } from '@/lib/load-report';
 import { openingNameRu } from '@/lib/opening-names';
 import { cn } from '@/lib/utils';
 import { LastGameMoments } from './last-game-moments';
+import { RecentGames } from './recent-games';
 
 const OUTCOME_CLASS = { win: 'text-win', draw: 'text-stone-600', loss: 'text-loss' } as const;
 const COLOR_TEXT = { white: 'белыми', black: 'чёрными' } as const;
@@ -21,6 +22,8 @@ export function LastGamePanel({
   habit,
   trainHref,
   positions,
+  recent = [],
+  gameHref,
 }: {
   game: LastGameReview;
   query: ReportQuery;
@@ -28,7 +31,11 @@ export function LastGamePanel({
   trainHref: string;
   /** Сколько позиций для тренировки дали ваши ошибки в этой партии. */
   positions: number;
+  /** Свежие партии для переключателя и адрес выбранной. */
+  recent?: RecentGame[];
+  gameHref?: (gameId: string) => string;
 }) {
+  const latest = !recent[0] || recent[0].gameId === game.gameId;
   const opponent = `${game.opponent.username}${game.opponent.rating ? ` (${game.opponent.rating})` : ''}`;
   const details = [
     `${TIME_CLASS_LABEL[game.timeClass]} ${timeControlLabel(game.timeControl)}`.trim(),
@@ -37,12 +44,16 @@ export function LastGamePanel({
     formatDate(game.playedAt),
   ].filter(Boolean);
   return (
-    <section className="grid gap-4 rounded-xl border border-stone-200 bg-sheet p-4 sm:p-5">
+    <section
+      id="last-game"
+      className="grid scroll-mt-4 gap-4 rounded-xl border border-stone-200 bg-sheet p-4 sm:p-5"
+    >
+      {gameHref && <RecentGames games={recent} current={game.gameId} href={gameHref} />}
       <header className="flex flex-wrap items-start gap-x-4 gap-y-2">
         <div className="grid gap-1">
           <p className="inline-flex items-center gap-2 text-sm font-medium text-felt">
             <Icon name="play" className="h-4 w-4" />
-            Последняя партия
+            {latest ? 'Последняя партия' : 'Партия'}
           </p>
           <h2 className="text-xl font-semibold tracking-tight sm:text-2xl">
             <span className={OUTCOME_CLASS[game.outcome]}>{OUTCOME_LABEL[game.outcome]}</span>{' '}
