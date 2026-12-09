@@ -157,15 +157,14 @@ export {
   type TimeHabits,
 } from './opponent-bot/clock';
 export { phaseOf } from './mistakes/phase';
-export { keyMoments, MAX_MOMENTS, type KeyMoment, type MomentKind } from './last-game/key-moments';
+export { keyMoments, type KeyMoment, type MomentKind } from './last-game/key-moments';
 export { lastGameReview, type ErrorCount, type LastGameReview } from './last-game/last-game';
-export { RECENT_GAMES, recentGames, type RecentGame } from './last-game/recent';
+export { recentGames, type RecentGame } from './last-game/recent';
 export { gameCurve, type CurveMark, type GameCurve } from './last-game/curve';
 export {
   buildDailySession,
   DAILY_SIZE,
   habitGroup,
-  RECENT_DAYS,
   recentPositions,
   WEEK_SIZE,
   type DailyReason,
@@ -173,7 +172,6 @@ export {
 } from './training/daily';
 export {
   addDays,
-  daysBetween,
   streakDays,
   todayProgress,
   trainingDays,
@@ -183,7 +181,6 @@ export {
   type TodayProgress,
 } from './training/streak';
 export {
-  EFFECT_MIN_HALF,
   themeEffect,
   trainingEffects,
   type Accuracy,
@@ -191,11 +188,10 @@ export {
   type ThemeEffect,
 } from './training/effect';
 export {
-  WEEK_COSTLIEST,
   weekGames,
   weekTraining,
   type WeekGames,
   type WeekMistake,
   type WeekTraining,
 } from './week/week-summary';
-export { analyzeFastErrors, fastSeconds, moveClock, type FastErrors } from './time/fast-errors';
+export { analyzeFastErrors, moveClock, type FastErrors } from './time/fast-errors';
