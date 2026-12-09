@@ -14,6 +14,8 @@ export interface MotifStat {
   type: MotifType;
   /** Ошибок и зевков этого типа. */
   count: number;
+  /** Из них — угроза соперника была на доске ещё до хода. */
+  ignored: number;
   /** Доля от всех ошибок и зевков, 0..1. */
   share: number;
   /** Самые дорогие примеры — по одному на партию. */
@@ -39,7 +41,8 @@ export function motifStats(
       const examples = own
         .filter((m) => !seen.has(m.gameId) && seen.add(m.gameId))
         .slice(0, MAX_EXAMPLES);
-      return { type, count: own.length, share: own.length / errors.length, examples };
+      const ignored = own.filter((m) => m.motif.ignored).length;
+      return { type, count: own.length, ignored, share: own.length / errors.length, examples };
     })
     .filter((s) => s.count > 0)
     .sort((a, b) => b.count - a.count);

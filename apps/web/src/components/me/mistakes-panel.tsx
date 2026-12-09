@@ -1,4 +1,5 @@
 import type { GamePhase, MistakeReport, MistakeSection } from '@chess-prep/engine';
+import { IgnoredThreats } from '@/components/report/ignored-threats';
 import { moveUrl, KIND_LABEL } from '@/components/report/mistake-row';
 import { figurine } from '@/lib/figurine';
 import { formatDate, gamesLabel, TIME_CLASS_LABEL } from '@/lib/format';
@@ -134,6 +135,7 @@ export function MistakesPanel({
               {perspective === 'self' ? 'Где ошибаетесь' : 'Где ошибается'}
             </h3>
             <Phases section={s} />
+            <IgnoredThreats section={s} perspective={perspective} />
           </div>
           <div className="grid content-start gap-3 md:pl-6">
             <h3 className="text-sm text-muted">Самые дорогие ошибки</h3>

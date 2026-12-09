@@ -8,7 +8,7 @@ import type { GamePhase } from '../mistakes/phase';
 import { classifyOpening } from '../opening-book/classify';
 import { playerColor } from '../player';
 import { clockMoves } from '../time/clock-moves';
-import { threatOf, type Threat } from './threat';
+import { ideaOf, threatOf, type OpponentIdea, type Threat } from './threat';
 
 /** Позиция для тренировки: момент из партии игрока, где он ошибся. */
 export interface TrainingPosition {
@@ -44,6 +44,8 @@ export interface TrainingPosition {
   sacrifice: boolean;
   /** Чем соперник мог наказать ход из партии — для режима «Проверка перед ходом». */
   threat?: Threat;
+  /** Угроза соперника, бывшая до хода, — для режима «Что хочет соперник?». */
+  idea?: OpponentIdea;
 }
 
 /** Сколько полуходов продолжения показываем. */
@@ -94,6 +96,7 @@ export function trainingPositions(
       if (seen.has(key)) continue;
       seen.add(key);
       const threat = threatOf(m.fenBefore, m.san, m.motif);
+      const idea = ideaOf(game.moves, m.ply, m.fenBefore, m.san, m.motif);
       result.push({
         id: `${game.platform}:${game.id}:${m.ply}`,
         fen: m.fenBefore,
@@ -115,6 +118,7 @@ export function trainingPositions(
         motif: m.motif,
         sacrifice: missedSacrifice(m) !== null,
         ...(threat && { threat }),
+        ...(idea && { idea }),
       });
     }
   }

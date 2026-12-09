@@ -12,6 +12,8 @@ export interface MotifTask {
   /** Ошибок и зевков этой темы и всего ошибок и зевков. */
   count: number;
   errors: number;
+  /** Из ошибок темы — угроза соперника была на доске ещё до хода. */
+  ignored: number;
   games: number;
   examples: GameRef[];
 }
@@ -34,6 +36,7 @@ export function motifTask(s: MistakeSection): MotifTask | null {
     group,
     count: inGroup.reduce((n, m) => n + m.count, 0),
     errors: Math.round(main.count / main.share),
+    ignored: inGroup.reduce((n, m) => n + m.ignored, 0),
     games: s.analyzedGames,
     examples,
   };

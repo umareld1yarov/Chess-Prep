@@ -2,7 +2,7 @@
 
 import { useEffect, useRef, useState } from 'react';
 import { Chessboard } from 'react-chessboard';
-import type { Color, Threat, TrainingPosition } from '@chess-prep/engine';
+import type { Color, OpponentIdea, Threat, TrainingPosition } from '@chess-prep/engine';
 import { PromotionPicker } from '@/components/analysis/promotion-picker';
 import { useBoardInput } from '@/components/analysis/use-board-input';
 import { Button } from '@/components/ui/button';
@@ -11,6 +11,7 @@ import { checkAlternative } from '@/lib/analysis/check-answer';
 import { ARROW_PLAYED, BOARD_STYLE } from '@/lib/board-style';
 import { figurine, figurineText } from '@/lib/figurine';
 import { motifSentence } from '@/lib/motif-text';
+import { Checklist } from './checklist';
 
 type Status = 'asking' | 'checking' | 'seen' | 'missed';
 
@@ -28,32 +29,63 @@ const other = (c: Color): Color => (c === 'white' ? 'black' : 'white');
 const sameCapture = (threat: Threat, uci: string) =>
   uci.slice(2, 4) === threat.uci.slice(2, 4) && threat.san.includes('x');
 
-/** Памятка Хейсмана: три вопроса перед каждым ходом. */
-function Checklist() {
+/** «Проверка перед ходом» — ответ на свой ход; «Что хочет соперник?» — угроза до своего хода. */
+export type StepMode = 'check' | 'idea';
+
+const TEXT: Record<
+  StepMode,
+  { question: string; hint: string; seen: string; missed: string; next: string; checklist: string }
+> = {
+  check: {
+    question: 'Чем ответит соперник?',
+    hint: 'Сделайте на доске ход за соперника — самый опасный.',
+    seen: 'Верно, угрозу видно: ',
+    missed: 'Соперник отвечает ',
+    next: 'Найти ход лучше',
+    checklist: 'Перед каждым ходом спросите себя:',
+  },
+  idea: {
+    question: 'Что он угрожает?',
+    hint: 'Сделайте на доске ход за соперника — как будто он ходит ещё раз.',
+    seen: 'Верно, соперник угрожает ',
+    missed: 'Соперник угрожает ',
+    next: 'Найти защиту',
+    checklist: 'После каждого хода соперника спросите: зачем он так сыграл?',
+  },
+};
+
+/** Какой ход показан стрелкой: свой из партии или последний ход соперника. */
+function Intro({ p, threat }: { p: TrainingPosition; threat: Threat | OpponentIdea }) {
+  if ('lastSan' in threat) {
+    const last =
+      p.color === 'white'
+        ? `${p.moveNumber - 1}… ${threat.lastSan}`
+        : `${p.moveNumber}. ${threat.lastSan}`;
+    return <p className="text-muted">Соперник сыграл {figurine(last)} (стрелка на доске).</p>;
+  }
+  const dots = p.color === 'white' ? '.' : '…';
   return (
-    <div className="grid gap-1.5 rounded-lg border border-stone-200 bg-stone-50 p-4 text-sm">
-      <p className="font-medium">Перед каждым ходом спросите себя:</p>
-      <ol className="grid list-decimal gap-0.5 pl-5 text-stone-700">
-        <li>Есть ли у соперника шах?</li>
-        <li>Может ли он что-то взять?</li>
-        <li>Что он угрожает сделать?</li>
-      </ol>
-    </div>
+    <p className="text-muted">
+      Вы сыграли {figurine(`${p.moveNumber}${dots} ${p.playedSan}`)} (стрелка на доске).
+    </p>
   );
 }
 
 /**
- * Первый шаг «Проверки перед ходом»: позиция после хода из партии, игрок делает ход
- * за соперника — тот, которым его наказали. Засчитывается и любой почти такой же сильный.
+ * Первый шаг «Проверки перед ходом» (позиция после хода из партии) или «Что хочет соперник?»
+ * (позиция перед ним, ход передан сопернику): игрок делает ход за соперника — его угрозу.
+ * Засчитывается и любой почти такой же сильный.
  */
 export function ThreatStep({
   position,
   threat,
+  mode,
   onDone,
 }: {
   position: TrainingPosition;
-  threat: Threat;
-  /** Увидел ли угрозу; вызывается по кнопке «Найти ход лучше». */
+  threat: Threat | OpponentIdea;
+  mode: StepMode;
+  /** Увидел ли угрозу; вызывается по кнопке перехода к задаче. */
   onDone: (seen: boolean) => void;
 }) {
   const [status, setStatus] = useState<Status>('asking');
@@ -83,7 +115,7 @@ export function ThreatStep({
     arrow(threat.playedUci, ARROW_OWN),
     ...(answered ? [arrow(threat.uci, ARROW_PLAYED)] : []),
   ];
-  const dots = position.color === 'white' ? '.' : '…';
+  const text = TEXT[mode];
   const why = motifSentence(position.motif, position.playedSan);
   const boardId = `threat-${position.id.replace(/[^A-Za-z0-9-]/g, '-')}`;
 
@@ -117,14 +149,11 @@ export function ThreatStep({
           </div>
         </div>
         <div className="grid gap-3 text-sm">
-          <p className="text-muted">
-            Вы сыграли {figurine(`${position.moveNumber}${dots} ${position.playedSan}`)} (стрелка на
-            доске).
-          </p>
+          <Intro p={position} threat={threat} />
           {status === 'asking' && (
             <>
-              <p className="text-lg leading-snug font-semibold">Чем ответит соперник?</p>
-              <p className="text-stone-700">Сделайте на доске ход за соперника — самый опасный.</p>
+              <p className="text-lg leading-snug font-semibold">{text.question}</p>
+              <p className="text-stone-700">{text.hint}</p>
             </>
           )}
           {status === 'checking' && (
@@ -139,10 +168,13 @@ export function ThreatStep({
               }
             >
               <p className="font-semibold">
-                {status === 'seen' ? 'Верно, угрозу видно: ' : 'Соперник отвечает '}
+                {status === 'seen' ? text.seen : text.missed}
                 {figurine(threat.san)}
               </p>
               {why && <p>{figurineText(why)}</p>}
+              {mode === 'idea' && (
+                <p>В партии вы сыграли {figurine(position.playedSan)} и угрозу не остановили.</p>
+              )}
               {status === 'missed' && tried && (
                 <p className="text-muted">Ваш вариант {figurine(tried.san)} не так опасен.</p>
               )}
@@ -158,10 +190,10 @@ export function ThreatStep({
           )}
           {answered && (
             <Button className="w-fit" onClick={() => onDone(status === 'seen')}>
-              Найти ход лучше
+              {text.next}
             </Button>
           )}
-          <Checklist />
+          <Checklist title={text.checklist} />
         </div>
       </div>
     </div>

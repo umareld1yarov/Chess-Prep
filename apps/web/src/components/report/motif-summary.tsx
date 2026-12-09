@@ -1,6 +1,7 @@
 import { mainMotif, type MistakeSection } from '@chess-prep/engine';
 import { MOTIF_HABIT, MOTIF_LABEL } from '@/lib/motif-text';
 import type { Perspective } from '@/lib/perspective';
+import { IgnoredThreats } from './ignored-threats';
 import { MistakeList } from './mistake-list';
 
 const SUBJECT: Record<Perspective, string> = { self: 'вы', opponent: 'соперник' };
@@ -32,6 +33,7 @@ export function MotifSummary({
         Что случалось в ошибках и зевках:{' '}
         {s.motifs.map((m) => `${MOTIF_LABEL[m.type]} — ${m.count}`).join(' · ')}.
       </p>
+      <IgnoredThreats section={s} perspective={perspective} />
     </div>
   );
 }

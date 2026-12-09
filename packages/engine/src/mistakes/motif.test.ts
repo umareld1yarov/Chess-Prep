@@ -103,6 +103,8 @@ describe('findMistakes + motif', () => {
       type: 'allowed-mate',
       mateIn: 1,
       move: 'Qxf7#',
+      // Ферзь и слон уже грозили матом до хода Nf6: игрок не заметил угрозу.
+      ignored: true,
     });
   });
 });

@@ -108,4 +108,4 @@ export {
   type BrilliantMove,
   type BrilliantReport,
 } from './brilliant/brilliant';
-export type { Threat } from './training/threat';
+export type { OpponentIdea, Threat } from './training/threat';

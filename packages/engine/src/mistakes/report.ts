@@ -37,6 +37,9 @@ export interface MistakeSection {
   weakPhase: GamePhase | null;
   /** Самые дорогие ошибки (свежие весят больше) — доказательства и позиции для тренировки. */
   worst: Mistake[];
+  /** Ошибок и зевков всего и сколько из них — не заметил угрозу соперника, бывшую до хода. */
+  errors: number;
+  ignoredThreats: number;
   /** Что именно случалось (оставил фигуру, пропустил вилку…), по убыванию. */
   motifs: MotifStat[];
 }
@@ -77,12 +80,12 @@ function buildSection(timeClass: TimeClass, b: Bucket, now: number): MistakeSect
     const moves = b.moves[phase];
     return { phase, moves, errors, rate: moves > 0 ? errors / moves : 0 };
   });
+  const errors = b.mistakes.filter((m) => m.kind !== 'inaccuracy');
   const insufficientData = b.games < MISTAKES_MIN_GAMES;
   const severity = (m: Mistake) => m.loss * recencyWeight(m.playedAt, now);
   // Не больше двух примеров из одной партии: одна сумбурная партия не должна заслонять остальные.
   const perGameShown = new Map<string, number>();
-  const worst = b.mistakes
-    .filter((m) => m.kind !== 'inaccuracy')
+  const worst = [...errors]
     .sort((x, y) => severity(y) - severity(x))
     .filter((m) => {
       const shown = perGameShown.get(m.gameId) ?? 0;
@@ -102,6 +105,8 @@ function buildSection(timeClass: TimeClass, b: Bucket, now: number): MistakeSect
     phases,
     weakPhase: weakPhase(phases, insufficientData),
     worst,
+    errors: errors.length,
+    ignoredThreats: errors.filter((m) => m.motif.ignored).length,
     motifs: motifStats(b.mistakes, severity),
   };
 }

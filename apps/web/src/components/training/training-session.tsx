@@ -7,7 +7,7 @@ import { recordAnswer } from '@/app/train/actions';
 import { Button } from '@/components/ui/button';
 import { cn } from '@/lib/utils';
 import { Puzzle, type PuzzleResult } from './puzzle';
-import { ThreatStep } from './threat-step';
+import { ThreatStep, type StepMode } from './threat-step';
 
 const CELL: Record<PuzzleResult, string> = {
   correct: 'bg-win',
@@ -56,22 +56,26 @@ function SessionProgress({
 export function TrainingSessionView({
   items,
   signedIn,
-  checkMode = false,
+  step,
 }: {
   items: TrainingPosition[];
   signedIn: boolean;
-  /** «Проверка перед ходом»: сначала найти ответ соперника на ход из партии. */
-  checkMode?: boolean;
+  /**
+   * Шаг перед задачей: «check» — найти ответ соперника на ход из партии,
+   * «idea» — найти угрозу соперника, бывшую до хода.
+   */
+  step?: StepMode;
 }) {
   const router = useRouter();
   const [index, setIndex] = useState(0);
   const [answers, setAnswers] = useState<PuzzleResult[]>([]);
-  // Увидел ли угрозу соперника в каждой позиции (режим проверки).
+  // Увидел ли угрозу соперника в каждой позиции (режимы с шагом перед задачей).
   const [threats, setThreats] = useState<boolean[]>([]);
   const [, startTransition] = useTransition();
   const current = items[index];
   const answered = answers.length > index;
-  const threat = checkMode && threats.length <= index ? current?.threat : undefined;
+  const pending = step && threats.length <= index;
+  const threat = pending ? (step === 'idea' ? current?.idea : current?.threat) : undefined;
 
   const onAnswer = (result: PuzzleResult) => {
     setAnswers((prev) => [...prev, result]);
@@ -89,8 +93,10 @@ export function TrainingSessionView({
     return (
       <div className="grid gap-3 py-4">
         <p className="text-xl font-semibold">
-          {checkMode && threats.length > 0
-            ? `Угрозу соперника вы увидели в ${seen} из ${threats.length}, лучший ход нашли в ${solved}.`
+          {step && threats.length > 0
+            ? step === 'idea'
+              ? `Угрозы соперника вы заметили в ${seen} из ${threats.length}, защиту нашли в ${solved}.`
+              : `Угрозу соперника вы увидели в ${seen} из ${threats.length}, лучший ход нашли в ${solved}.`
             : `Готово: решено ${solved} из ${answers.length}.`}
         </p>
         <p className="text-sm text-muted">
@@ -116,15 +122,22 @@ export function TrainingSessionView({
   return (
     <div className="grid gap-4">
       <SessionProgress total={items.length} index={index} answers={answers} />
-      {threat ? (
+      {threat && step ? (
         <ThreatStep
           key={`threat-${current.id}`}
           position={current}
           threat={threat}
+          mode={step}
           onDone={(seen) => setThreats((prev) => [...prev, seen])}
         />
       ) : (
-        <Puzzle key={current.id} position={current} onAnswer={onAnswer} />
+        <Puzzle
+          key={current.id}
+          position={current}
+          onAnswer={onAnswer}
+          {...(step === 'idea' &&
+            current.idea && { prompt: 'Как защититься от угрозы соперника? Найдите лучший ход.' })}
+        />
       )}
       {answered && (
         <Button className="w-fit" onClick={() => setIndex((i) => i + 1)}>

@@ -77,7 +77,7 @@ async function Training({
             key={session.items.map((p) => p.id).join()}
             items={session.items}
             signedIn={signedIn}
-            checkMode={focus === 'check'}
+            step={focus === 'check' || focus === 'idea' ? focus : undefined}
           />
         ) : (
           <p className="text-[15px] text-stone-700">

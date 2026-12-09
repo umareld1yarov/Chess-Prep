@@ -70,13 +70,29 @@ const MOTIF_TASK: Record<
   },
 };
 
+/** Столько ошибок темы с угрозой, бывшей до хода, — и это половина темы: тренируем «что хочет соперник». */
+const IDEA_MIN = 3;
+
 function motifTaskText(t: MotifTask): TaskText {
   const m = MOTIF_TASK[t.group];
+  const why =
+    `${t.count} из ${t.errors} ваших ошибок и зевков — ${m.what} ` +
+    `(${TIME_CLASS_LABEL[t.timeClass].toLowerCase()}, ${gamesLabel(t.games)}).`;
+  // Угрозу соперника не замечают ещё до своего хода — тренируем вопрос «зачем он так сыграл?».
+  if (t.ignored >= IDEA_MIN && t.ignored * 2 >= t.count) {
+    return {
+      title: m.title,
+      why: `${why} В ${t.ignored} из них угроза соперника была на доске ещё до вашего хода.`,
+      todo:
+        'Пройдите 10 позиций «Что хочет соперник?»: найдите его угрозу, потом защиту. ' +
+        'После каждого хода соперника в партии спрашивайте: зачем он так сыграл?',
+      focus: 'idea',
+      linkLabel: 'Тренировать: что хочет соперник',
+    };
+  }
   return {
     title: m.title,
-    why:
-      `${t.count} из ${t.errors} ваших ошибок и зевков — ${m.what} ` +
-      `(${TIME_CLASS_LABEL[t.timeClass].toLowerCase()}, ${gamesLabel(t.games)}).`,
+    why,
     todo: `${m.todo ?? 'Решите 15 позиций на эту тему из своих партий.'} Перед каждым ходом в партии спрашивайте: ${m.check}`,
     focus: m.focus ?? t.group,
     linkLabel: `Тренировать: ${m.tab}`,

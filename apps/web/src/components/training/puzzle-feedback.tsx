@@ -21,11 +21,14 @@ export function PuzzleFeedback({
   status,
   tried,
   checked,
+  prompt,
 }: {
   position: TrainingPosition;
   status: PuzzleStatus;
   tried: string | null;
   checked: CheckedAnswer | null;
+  /** Свой вопрос вместо обычного «Найдите лучший ход» (например, после шага с угрозой). */
+  prompt?: string;
 }) {
   const source = (
     <a
@@ -57,9 +60,10 @@ export function PuzzleFeedback({
       </p>
       {status === 'solving' && (
         <p className="text-lg leading-snug font-semibold">
-          {p.sacrifice
-            ? 'Здесь была сильная жертва, а вы её упустили. Найдите её.'
-            : `В этой позиции вы допустили ${KIND_LABEL[p.kind]}. Найдите лучший ход.`}
+          {prompt ??
+            (p.sacrifice
+              ? 'Здесь была сильная жертва, а вы её упустили. Найдите её.'
+              : `В этой позиции вы допустили ${KIND_LABEL[p.kind]}. Найдите лучший ход.`)}
         </p>
       )}
       {status === 'checking' && (

@@ -40,6 +40,8 @@ function section(over: Partial<MistakeSection> = {}): MistakeSection {
     ],
     weakPhase: 'endgame',
     worst: [mistake('a', 'endgame'), mistake('a', 'endgame'), mistake('b', 'opening')],
+    errors: 30,
+    ignoredThreats: 0,
     motifs: [],
     ...over,
   };
@@ -171,9 +173,15 @@ describe('buildWeeklyPlan', () => {
       motif: { type: 'hanging' },
     });
     const motifs: MotifStat[] = [
-      { type: 'hanging', count: 9, share: 0.3, examples: [hung('h1'), hung('h2')] },
-      { type: 'missed-capture', count: 3, share: 0.1, examples: [hung('h2'), hung('h3')] },
-      { type: 'fork', count: 4, share: 0.13, examples: [] },
+      { type: 'hanging', count: 9, ignored: 2, share: 0.3, examples: [hung('h1'), hung('h2')] },
+      {
+        type: 'missed-capture',
+        count: 3,
+        ignored: 0,
+        share: 0.1,
+        examples: [hung('h2'), hung('h3')],
+      },
+      { type: 'fork', count: 4, ignored: 0, share: 0.13, examples: [] },
     ];
     const plan = buildWeeklyPlan(
       mistakes([

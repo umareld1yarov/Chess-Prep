@@ -1,6 +1,7 @@
 import { Chess } from 'chess.js';
 import type { Color, Game, MoveEval } from '../game';
 import { chanceLoss, judge, START_EVAL, type MistakeKind } from './judgement';
+import { existingThreat } from './ignored-threat';
 import { classifyMistake, type MistakeMotif } from './motif';
 import { phaseOf, type GamePhase } from './phase';
 
@@ -101,7 +102,7 @@ function computeMistakes(game: Game, color: Color): GameMistakes | null {
     const bestSan = after.best ? uciToSan(fenBefore, after.best) : undefined;
     // Наказание: лучший ответ соперника, а если движок его не дал — соперник сыграл верно.
     const reply = evals[ply + 1]?.best ?? game.moves[ply + 1];
-    const motif = classifyMistake({
+    const named = classifyMistake({
       fenBefore,
       played: san,
       mover,
@@ -110,6 +111,7 @@ function computeMistakes(game: Game, color: Color): GameMistakes | null {
       ...(after.best && { best: after.best }),
       ...(reply && { reply }),
     });
+    const motif = existingThreat(fenBefore, san, named) ? { ...named, ignored: true } : named;
     mistakes.push({
       gameId: game.id,
       url: game.url,

@@ -36,9 +36,11 @@ const arrow = (uci: string, color: string) => ({
 export function Puzzle({
   position,
   onAnswer,
+  prompt,
 }: {
   position: TrainingPosition;
   onAnswer: (result: PuzzleResult) => void;
+  prompt?: string;
 }) {
   const [status, setStatus] = useState<PuzzleStatus>('solving');
   const [tried, setTried] = useState<{ san: string; uci: string; fen: string } | null>(null);
@@ -88,6 +90,7 @@ export function Puzzle({
       status={status}
       tried={tried?.san ?? null}
       checked={checked}
+      {...(prompt && { prompt })}
     />
   );
 
