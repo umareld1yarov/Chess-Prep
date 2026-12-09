@@ -23,6 +23,8 @@ import { WeekSummaryCard } from './week-summary-card';
 
 const LINK = 'text-felt hover:text-felt-dark';
 
+const PLATFORM_NAME = { lichess: 'Lichess', chesscom: 'Chess.com' } as const;
+
 /**
  * Итоги недели: партии и тренировка, прогресс, самые дорогие ошибки с «Переиграть»,
  * лучшие и упущенные моменты, работает ли тренировка и план на следующую неделю.
@@ -30,6 +32,27 @@ const LINK = 'text-felt hover:text-felt-dark';
 export async function WeekContent({ accounts }: { accounts: PlayerAccount[] }) {
   const [data, user] = await Promise.all([loadReport(accounts, 'self'), loadUserTraining()]);
   const query = accountsToQuery(accounts);
+  if (data.games.length === 0) {
+    return (
+      <div className="grid gap-3 text-sm">
+        {data.errors.map((e) => (
+          <p
+            key={e.account.platform}
+            className="rounded-lg border border-red-200 bg-red-50 px-4 py-3 text-red-900"
+          >
+            {PLATFORM_NAME[e.account.platform]}: {e.message}
+          </p>
+        ))}
+        <p className="text-muted">
+          Партий не найдено — подводить итоги не из чего. Проверьте ник в{' '}
+          <Link href={meHref({ query })} className={LINK}>
+            «Моей игре»
+          </Link>
+          .
+        </p>
+      </div>
+    );
+  }
   const now = Date.now();
   const week = weekGames(data.games, accounts, now);
   const detailHref = (view: DetailView) => meHref({ query }, { view });
@@ -119,7 +142,9 @@ export async function WeekContent({ accounts }: { accounts: PlayerAccount[] }) {
               <span className="text-muted">
                 {brilliant.length > 0
                   ? '— жертвы, которые сработали.'
-                  : '— жертв с перевесом на этой неделе не было.'}
+                  : week.analyzed === 0
+                    ? '— разобранных партий за неделю нет.'
+                    : '— жертв с перевесом на этой неделе не было.'}
               </span>
             </li>
             <li>
@@ -132,6 +157,8 @@ export async function WeekContent({ accounts }: { accounts: PlayerAccount[] }) {
                       Тренировать перевес
                     </Link>
                   </>
+                ) : week.analyzed === 0 ? (
+                  '— разобранных партий за неделю нет.'
                 ) : (
                   '— выигранное доводили до победы.'
                 )}
