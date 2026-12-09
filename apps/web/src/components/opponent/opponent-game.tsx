@@ -1,4 +1,4 @@
-import type { PlayerAccount } from '@chess-prep/engine';
+import { giftStats, type PlayerAccount } from '@chess-prep/engine';
 import { DetailPage } from '@/components/me/detail-page';
 import { MeHeader } from '@/components/me/me-header';
 import { MistakesPanel } from '@/components/me/mistakes-panel';
@@ -12,6 +12,7 @@ import { HabitHero } from '@/components/report/habit-hero';
 import { drillHref } from '@/lib/drill';
 import { accountsToQuery, loadReport } from '@/lib/load-report';
 import { getAdminDb } from '@/lib/supabase/server';
+import { PunishPanel } from './punish-panel';
 import { RepertoirePanel } from './repertoire-panel';
 import { SteerPanel } from './steer-panel';
 
@@ -86,6 +87,7 @@ export async function OpponentGame({
               perspective="opponent"
             />
             <TiltPanel tilt={tilt} moreHref={detailHref('tilt')} perspective="opponent" />
+            <PunishPanel gifts={giftStats(data.games, accounts)} />
           </div>
         </>
       )}
