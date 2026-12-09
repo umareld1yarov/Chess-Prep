@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import type { MoveEval } from '../game';
 import { HERO, makeGame } from '../testing';
-import { gameGifts, giftStats } from './gifts';
+import { gameGifts, giftStats, giftTrend } from './gifts';
 
 // hero белыми: 1... e5?? — подарок, 2. Nf3? — упущен; 3... a6?? — подарок, 4. Ba4 — наказан.
 const MOVES = ['e4', 'e5', 'Nf3', 'Nc6', 'Bb5', 'a6', 'Ba4'];
@@ -32,5 +32,27 @@ describe('подарки соперника', () => {
     ];
     expect(giftStats(games, HERO)).toEqual({ total: 4, punished: 2, games: 2 });
     expect(giftStats(games, HERO, 15)).toEqual({ total: 2, punished: 1, games: 1 });
+  });
+});
+
+describe('giftTrend', () => {
+  const DAY = 24 * 60 * 60 * 1000;
+  const NOW = 100 * DAY;
+  // Каждая партия — 2 подарка: в первой версии один наказан, во второй (лучше) — оба.
+  const half = (playedAt: number) =>
+    makeGame({ id: `h${playedAt}`, playedAt, moves: MOVES, evals: EVALS });
+  const kept = EVALS.map((e, i) => (i === 2 ? { cp: 280, best: 'f1c4' } : e));
+  const both = (playedAt: number) =>
+    makeGame({ id: `b${playedAt}`, playedAt, moves: MOVES, evals: kept });
+
+  it('неделя против 4 недель до: лучше, только если не случайно', () => {
+    const earlier = Array.from({ length: 15 }, (_, i) => half(NOW - 10 * DAY - i));
+    const recent = Array.from({ length: 15 }, (_, i) => both(NOW - DAY - i));
+    const t = giftTrend([...earlier, ...recent], HERO, NOW);
+    expect(t.recent).toMatchObject({ total: 30, punished: 30 });
+    expect(t.earlier).toMatchObject({ total: 30, punished: 15 });
+    expect(t.trend).toBe('better');
+    // Мало подарков — без вывода.
+    expect(giftTrend([half(NOW - DAY), half(NOW - 10 * DAY)], HERO, NOW).trend).toBeNull();
   });
 });

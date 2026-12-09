@@ -3,6 +3,8 @@ import { gameMemo } from '../game-memo';
 import { findMistakes } from '../mistakes/find-mistakes';
 import { punishChecks } from '../opponent-bot/punish';
 import { playerColor } from '../player';
+import { PROGRESS_BASELINE_DAYS, PROGRESS_WINDOW_DAYS, type Trend } from '../progress/progress';
+import { proportionZ, Z_SIGNIFICANT } from '../progress/stats';
 
 /** Подарки соперника: его ошибки и зевки, и сколько из них вы наказали следующим ходом. */
 export interface Gifts {
@@ -38,10 +40,11 @@ export function giftStats(
   games: readonly Game[],
   accounts: readonly PlayerAccount[],
   since = 0,
+  until = Infinity,
 ): Gifts & { games: number } {
   const sum = { total: 0, punished: 0, games: 0 };
   for (const game of games) {
-    if (game.playedAt < since) continue;
+    if (game.playedAt < since || game.playedAt >= until) continue;
     const color = playerColor(game, accounts);
     const gifts = color && gameGifts(game, color);
     if (!gifts) continue;
@@ -50,4 +53,38 @@ export function giftStats(
     sum.punished += gifts.punished;
   }
   return sum;
+}
+
+const DAY_MS = 24 * 60 * 60 * 1000;
+/** Подарков в каждом периоде, чтобы сравнивать. */
+const MIN_GIFTS = 20;
+/** Меньше 10 процентных пунктов — не повод для вывода. */
+const MIN_CHANGE = 0.1;
+
+/** Подарки: последние 7 дней против 4 недель до них; trend null — мало данных для вывода. */
+export interface GiftTrend {
+  recent: Gifts;
+  earlier: Gifts;
+  trend: Trend | null;
+}
+
+export function giftTrend(
+  games: readonly Game[],
+  accounts: readonly PlayerAccount[],
+  now: number,
+): GiftTrend {
+  const since = now - PROGRESS_WINDOW_DAYS * DAY_MS;
+  const recent = giftStats(games, accounts, since, now + 1);
+  const earlier = giftStats(games, accounts, since - PROGRESS_BASELINE_DAYS * DAY_MS, since);
+  if (recent.total < MIN_GIFTS || earlier.total < MIN_GIFTS)
+    return { recent, earlier, trend: null };
+  const z = proportionZ(earlier.punished, earlier.total, recent.punished, recent.total);
+  const delta = recent.punished / recent.total - earlier.punished / earlier.total;
+  const trend: Trend =
+    Math.abs(z) < Z_SIGNIFICANT || Math.abs(delta) < MIN_CHANGE
+      ? 'same'
+      : delta > 0
+        ? 'better'
+        : 'worse';
+  return { recent, earlier, trend };
 }

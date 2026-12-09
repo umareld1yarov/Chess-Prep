@@ -2,7 +2,7 @@ import Link from 'next/link';
 import {
   analyzeFastErrors,
   buildWeeklyPlan,
-  giftStats,
+  giftTrend,
   recentPositions,
   trainingPositions,
   WEEK_SIZE,
@@ -16,7 +16,7 @@ import { ProgressPanel } from '@/components/me/progress-panel';
 import { meHref, type DetailView } from '@/components/me/views';
 import { accountsToQuery, loadReport } from '@/lib/load-report';
 import { loadUserTraining } from '@/lib/user-training';
-import { gamesWord, giftsNote } from '@/lib/week-text';
+import { gamesWord, giftsNote, giftsTrendText } from '@/lib/week-text';
 import { HastePanel } from './haste-panel';
 import { WeekMistakes } from './week-mistakes';
 import { WeekSummaryCard } from './week-summary-card';
@@ -38,7 +38,9 @@ export async function WeekContent({ accounts }: { accounts: PlayerAccount[] }) {
   const missed = data.missedWins.missed.filter((m) => m.playedAt >= week.from);
   const plan = buildWeeklyPlan(data.mistakes, data.report, data.tilt, data.time);
   const notAnalyzed = week.games - week.analyzed;
-  const gifts = giftStats(data.games, accounts, week.from);
+  const giftsWeek = giftTrend(data.games, accounts, now);
+  const gifts = giftsWeek.recent;
+  const giftsTrend = giftsTrendText(giftsWeek);
   const toSolve = recentPositions(trainingPositions(data.games, accounts), now).length;
   const fast = analyzeFastErrors(data.games, accounts).find(
     (f) => f.timeClass === data.weekly.timeClass,
@@ -98,7 +100,10 @@ export async function WeekContent({ accounts }: { accounts: PlayerAccount[] }) {
                 <span className="font-semibold">
                   Наказали ошибок соперника: {gifts.punished} из {gifts.total}
                 </span>{' '}
-                <span className="text-muted">{giftsNote(gifts)}</span>
+                <span className="text-muted">
+                  {giftsNote(gifts)}
+                  {giftsTrend && ` ${giftsTrend}`}
+                </span>
                 {gifts.punished < gifts.total && (
                   <>
                     {' '}

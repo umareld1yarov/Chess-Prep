@@ -161,7 +161,7 @@ export { keyMoments, type KeyMoment, type MomentKind } from './last-game/key-mom
 export { lastGameReview, type ErrorCount, type LastGameReview } from './last-game/last-game';
 export { recentGames, type RecentGame } from './last-game/recent';
 export { gameCurve, type CurveMark, type GameCurve } from './last-game/curve';
-export { gameGifts, giftStats, type Gifts } from './gifts/gifts';
+export { gameGifts, giftStats, giftTrend, type Gifts, type GiftTrend } from './gifts/gifts';
 export {
   buildDailySession,
   DAILY_SIZE,
