@@ -1,5 +1,6 @@
 import { Chess } from 'chess.js';
 import type { Color, Game, MoveEval } from '../game';
+import { gameMemo } from '../game-memo';
 import { chanceLoss, judge, START_EVAL, type MistakeKind } from './judgement';
 import { existingThreat } from './ignored-threat';
 import { classifyMistake, type MistakeMotif } from './motif';
@@ -55,6 +56,8 @@ function uciToSan(fen: string, uci: string): string | undefined {
  * на партию и цвет. Результат общий для всех вызовов — менять его нельзя.
  */
 const cache = new WeakMap<Game, Partial<Record<Color, GameMistakes | null>>>();
+/** Между запросами: партии приходят из базы новыми объектами, а разбор тот же. */
+const memo = gameMemo<GameMistakes | null>();
 
 /**
  * Ошибки игрока цветом `color` в партии с оценками движка.
@@ -64,7 +67,7 @@ export function findMistakes(game: Game, color: Color): GameMistakes | null {
   const cached = cache.get(game);
   const hit = cached?.[color];
   if (hit !== undefined) return hit;
-  const result = computeMistakes(game, color);
+  const result = memo(game, color, () => computeMistakes(game, color));
   cache.set(game, { ...cached, [color]: result });
   return result;
 }

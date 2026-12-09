@@ -58,10 +58,9 @@ describe('findMistakes', () => {
     const black = findMistakes(game, 'black');
     expect(findMistakes(game, 'black')).toBe(black);
     expect(findMistakes(game, 'white')).not.toBe(black);
-    // Другой объект партии с теми же ходами — свой разбор.
-    const copy = mated('same');
-    expect(findMistakes(copy, 'black')).not.toBe(black);
-    expect(findMistakes(copy, 'black')).toEqual(black);
+    // Та же партия новым объектом (как из базы на следующий запрос) — без пересчёта.
+    const copy = structuredClone(game);
+    expect(findMistakes(copy, 'black')).toBe(black);
   });
 
   it('находит зевок с позицией и лучшим ходом', () => {

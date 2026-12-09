@@ -1,6 +1,7 @@
 import { Chess } from 'chess.js';
 import type { Color, Game, PlayerAccount, TimeClass } from '../game';
 import { missedSacrifice } from '../brilliant/brilliant';
+import { gameMemo } from '../game-memo';
 import { isWinning } from '../missed-wins/missed-wins';
 import { findMistakes } from '../mistakes/find-mistakes';
 import type { MistakeKind } from '../mistakes/judgement';
@@ -75,6 +76,47 @@ export function legalLine(fen: string, bestSan: string, line: readonly string[] 
 /** Первые четыре поля FEN: одна и та же позиция из разных партий — одно упражнение. */
 const positionKey = (fen: string) => fen.split(' ').slice(0, 4).join(' ');
 
+/** Позиции одной партии (угрозы, жертвы, линии — дорого); запоминаются между запросами. */
+const memo = gameMemo<TrainingPosition[]>();
+
+function gamePositions(game: Game, color: Color): TrainingPosition[] {
+  const result: TrainingPosition[] = [];
+  const mistakes = findMistakes(game, color)?.mistakes ?? [];
+  const opening = mistakes.length > 0 ? (classifyOpening(game.moves)?.family ?? null) : null;
+  const clocks = new Map((clockMoves(game, color) ?? []).map((c) => [c.ply, c]));
+  for (const m of mistakes) {
+    const bestUci = m.evalAfter.best;
+    if (m.kind === 'inaccuracy' || !m.bestSan || !bestUci) continue;
+    const threat = threatOf(m.fenBefore, m.san, m.motif);
+    const idea = ideaOf(game.moves, m.ply, m.fenBefore, m.san, m.motif);
+    result.push({
+      id: `${game.platform}:${game.id}:${m.ply}`,
+      fen: m.fenBefore,
+      color,
+      moveNumber: m.moveNumber,
+      playedSan: m.san,
+      bestSan: m.bestSan,
+      bestUci,
+      line: legalLine(m.fenBefore, m.bestSan, m.evalAfter.line),
+      kind: m.kind,
+      phase: m.phase,
+      loss: m.loss,
+      url: m.url,
+      playedAt: m.playedAt,
+      timeClass: m.timeClass,
+      opening,
+      clock: clocks.get(m.ply)?.before ?? null,
+      timeTrouble: clocks.get(m.ply)?.inTrouble ?? false,
+      motif: m.motif,
+      winning: isWinning(m.evalBefore, color),
+      sacrifice: missedSacrifice(m) !== null,
+      ...(threat && { threat }),
+      ...(idea && { idea }),
+    });
+  }
+  return result;
+}
+
 /**
  * Ошибки и зевки игрока, для которых движок знает лучший ход, — свежие первыми.
  * Неточности не берём: в них часто несколько равноценных ходов.
@@ -89,41 +131,12 @@ export function trainingPositions(
   for (const game of sorted) {
     const color = playerColor(game, accounts);
     if (!color) continue;
-    const mistakes = findMistakes(game, color)?.mistakes ?? [];
-    const opening = mistakes.length > 0 ? (classifyOpening(game.moves)?.family ?? null) : null;
-    const clocks = new Map((clockMoves(game, color) ?? []).map((c) => [c.ply, c]));
-    for (const m of mistakes) {
-      const bestUci = m.evalAfter.best;
-      if (m.kind === 'inaccuracy' || !m.bestSan || !bestUci) continue;
-      const key = positionKey(m.fenBefore);
+    for (const p of memo(game, color, () => gamePositions(game, color))) {
+      // Одна и та же позиция из разных партий — один раз, из самой свежей.
+      const key = positionKey(p.fen);
       if (seen.has(key)) continue;
       seen.add(key);
-      const threat = threatOf(m.fenBefore, m.san, m.motif);
-      const idea = ideaOf(game.moves, m.ply, m.fenBefore, m.san, m.motif);
-      result.push({
-        id: `${game.platform}:${game.id}:${m.ply}`,
-        fen: m.fenBefore,
-        color,
-        moveNumber: m.moveNumber,
-        playedSan: m.san,
-        bestSan: m.bestSan,
-        bestUci,
-        line: legalLine(m.fenBefore, m.bestSan, m.evalAfter.line),
-        kind: m.kind,
-        phase: m.phase,
-        loss: m.loss,
-        url: m.url,
-        playedAt: m.playedAt,
-        timeClass: m.timeClass,
-        opening,
-        clock: clocks.get(m.ply)?.before ?? null,
-        timeTrouble: clocks.get(m.ply)?.inTrouble ?? false,
-        motif: m.motif,
-        winning: isWinning(m.evalBefore, color),
-        sacrifice: missedSacrifice(m) !== null,
-        ...(threat && { threat }),
-        ...(idea && { idea }),
-      });
+      result.push(p);
     }
   }
   return result;

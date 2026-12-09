@@ -27,22 +27,25 @@ export async function loadCachedGames(
   account: PlayerAccount,
   options: LoadCachedOptions,
 ): Promise<CachedGames> {
-  const state = await getFetchState(db, account);
+  // Оба запроса сразу: обычно кеш свежий, и партии уже прочитаны — один круг до базы.
+  const [state, cachedGames] = await Promise.all([
+    getFetchState(db, account),
+    readGames(db, account, options.max),
+  ]);
   let plan: FetchPlan = planFetch(state, options.now);
   // Раньше партии кешировались без часов: один раз перекачиваем целиком (оценки сохраняются).
-  if (state && needsClockBackfill(await readGames(db, account, BACKFILL_SAMPLE))) {
+  if (state && needsClockBackfill(cachedGames.slice(0, BACKFILL_SAMPLE))) {
     plan = { kind: 'fetch' };
   }
-  if (plan.kind === 'cached') return { games: await readGames(db, account, options.max) };
+  if (plan.kind === 'cached') return { games: cachedGames };
 
   try {
     const fresh = await options.fetchFromPlatform(plan.since);
     await saveGames(db, account, fresh, state, options.now);
   } catch (err) {
-    const cached = state ? await readGames(db, account, options.max) : [];
-    if (cached.length === 0) throw err;
+    if (cachedGames.length === 0) throw err;
     const message = err instanceof Error ? err.message : 'площадка недоступна';
-    return { games: cached, staleReason: message };
+    return { games: cachedGames, staleReason: message };
   }
   return { games: await readGames(db, account, options.max) };
 }

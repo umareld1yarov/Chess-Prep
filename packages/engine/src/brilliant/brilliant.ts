@@ -2,6 +2,7 @@ import { Chess, type PieceSymbol, type Square } from 'chess.js';
 import type { Color, Game, MoveEval, PlayerAccount, TimeClass } from '../game';
 import { findMistakes, type Mistake } from '../mistakes/find-mistakes';
 import { chanceLoss, START_EVAL, winningChances } from '../mistakes/judgement';
+import { gameMemo } from '../game-memo';
 import { playerColor } from '../player';
 import { sacrificeOf } from './sacrifice';
 
@@ -110,6 +111,28 @@ export function missedSacrifice(m: Mistake): { piece: PieceSymbol; square: Squar
   return sac && { piece: sac.piece, square: sac.square };
 }
 
+type GameBrilliant = Pick<BrilliantReport, 'played' | 'missed'>;
+
+/** Сыгранные и упущенные жертвы одной партии; запоминаются между запросами. */
+const memo = gameMemo<GameBrilliant>();
+
+function gameBrilliant(game: Game, color: Color, mistakes: readonly Mistake[]): GameBrilliant {
+  const missed: BrilliantMove[] = [];
+  for (const m of mistakes) {
+    const sac = missedSacrifice(m);
+    if (!sac || !m.bestSan) continue;
+    missed.push({
+      ...base(game, m.ply, m.color, m.fenBefore),
+      san: m.bestSan,
+      playedSan: m.san,
+      ...sac,
+      eval: scoreOf(m.evalBefore),
+      line: lineOf(m.evalAfter, m.bestSan),
+    });
+  }
+  return { played: playedBrilliant(game, color), missed };
+}
+
 export interface BrilliantReport {
   analyzedGames: number;
   /** Свои блестящие ходы, свежие первыми. */
@@ -130,19 +153,9 @@ export function analyzeBrilliant(
     const found = color && findMistakes(game, color);
     if (!color || !found) continue;
     report.analyzedGames += 1;
-    report.played.push(...playedBrilliant(game, color));
-    for (const m of found.mistakes) {
-      const sac = missedSacrifice(m);
-      if (!sac || !m.bestSan) continue;
-      report.missed.push({
-        ...base(game, m.ply, m.color, m.fenBefore),
-        san: m.bestSan,
-        playedSan: m.san,
-        ...sac,
-        eval: scoreOf(m.evalBefore),
-        line: lineOf(m.evalAfter, m.bestSan),
-      });
-    }
+    const { played, missed } = memo(game, color, () => gameBrilliant(game, color, found.mistakes));
+    report.played.push(...played);
+    report.missed.push(...missed);
   }
   return report;
 }
