@@ -71,8 +71,14 @@ export function StreakCard({
       <h2 className="text-base font-semibold">Серия</h2>
       <div className={cn('grid gap-3', !ready && 'invisible')}>
         <p className="flex items-baseline justify-between gap-3">
-          <span className="text-2xl font-semibold">{daysLabel(streak)}</span>
-          <span className="text-sm text-muted">подряд</span>
+          {streak > 0 ? (
+            <>
+              <span className="text-2xl font-semibold">{daysLabel(streak)}</span>
+              <span className="text-sm text-muted">подряд</span>
+            </>
+          ) : (
+            <span className="text-lg font-semibold">Начните сегодня</span>
+          )}
         </p>
         {dots}
         <p className="text-sm text-muted">{todayText}.</p>

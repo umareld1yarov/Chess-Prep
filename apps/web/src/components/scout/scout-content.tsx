@@ -74,12 +74,7 @@ export async function ScoutContent({ accounts }: { accounts: PlayerAccount[] }) 
       </section>
 
       <div className="grid gap-6 xl:grid-cols-[minmax(0,1.25fr)_minmax(0,1fr)]">
-        <SteerPanel
-          report={data.report}
-          moreHref={detail('openings')}
-          drillHref={drillHref(self)}
-          perspective="self"
-        />
+        <SteerPanel report={data.report} moreHref={detail('openings')} perspective="self" />
         <div className="grid gap-6">
           <TimePanel
             time={data.time}

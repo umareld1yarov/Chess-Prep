@@ -18,6 +18,8 @@ const WAS = {
   mistake: 'была ошибка',
   inaccuracy: 'была неточность',
 } as const;
+/** «9 дек. 2026 г.» уже кончается точкой — вторую не ставим. */
+const sentenceEnd = (s: string) => (s.endsWith('.') ? s : `${s}.`);
 const OPPOSITE = { white: 'black', black: 'white' } as const satisfies Record<Color, Color>;
 
 /** Своя партия до выбранного момента → доска против бота силы того соперника. */
@@ -54,7 +56,7 @@ export async function ReplayContent({
       <p className="max-w-3xl text-sm text-muted">
         Партия против {name}
         {rating ? ` (${rating})` : ''}, {TIME_CLASS_LABEL[game.timeClass].toLowerCase()},{' '}
-        {formatDate(game.playedAt)}. Позиция перед вашим ходом{' '}
+        {sentenceEnd(formatDate(game.playedAt))} Позиция перед вашим ходом{' '}
         {played && (
           <>
             {figurine(moveLabel(ply + 1, played))}
