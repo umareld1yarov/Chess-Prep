@@ -1,6 +1,7 @@
 import { Chess } from 'chess.js';
 import type { Color, Game, PlayerAccount, TimeClass } from '../game';
 import { missedSacrifice } from '../brilliant/brilliant';
+import { isWinning } from '../missed-wins/missed-wins';
 import { findMistakes } from '../mistakes/find-mistakes';
 import type { MistakeKind } from '../mistakes/judgement';
 import type { MistakeMotif } from '../mistakes/motif';
@@ -40,6 +41,8 @@ export interface TrainingPosition {
   opening: string | null;
   /** Что случилось в партии простыми словами: оставил фигуру, пропустил вилку… */
   motif: MistakeMotif;
+  /** Ошибка в выигранной позиции (+3 и больше): перевес начал уходить. */
+  winning: boolean;
   /** Лучший ход здесь — жертва материала, которую игрок упустил. */
   sacrifice: boolean;
   /** Чем соперник мог наказать ход из партии — для режима «Проверка перед ходом». */
@@ -116,6 +119,7 @@ export function trainingPositions(
         clock: clocks.get(m.ply)?.before ?? null,
         timeTrouble: clocks.get(m.ply)?.inTrouble ?? false,
         motif: m.motif,
+        winning: isWinning(m.evalBefore, color),
         sacrifice: missedSacrifice(m) !== null,
         ...(threat && { threat }),
         ...(idea && { idea }),

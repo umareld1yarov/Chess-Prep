@@ -20,7 +20,7 @@ const arrow = (uci: string, color: string) => ({
 });
 
 /** Позиция перед ошибкой на доске анализа: зелёная — лучший ход, красная — сыгранный. */
-function MistakeBoard({ mistake: m }: { mistake: Mistake }) {
+export function MistakeBoard({ mistake: m }: { mistake: Mistake }) {
   const line = m.evalAfter.line;
   const moves = legalPrefix(
     m.fenBefore,

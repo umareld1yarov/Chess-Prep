@@ -4,6 +4,7 @@ import { HabitHero } from '@/components/report/habit-hero';
 import { accountsToQuery, loadReport } from '@/lib/load-report';
 import { getAdminDb } from '@/lib/supabase/server';
 import { BrilliantPanel } from './brilliant-panel';
+import { MissedWinsPanel } from './missed-wins-panel';
 import { DetailPage } from './detail-page';
 import { MeHeader } from './me-header';
 import { MistakesPanel } from './mistakes-panel';
@@ -75,7 +76,10 @@ export async function MyGame({
             <MistakesPanel report={mistakes} moreHref={detailHref('mistakes')} />
           </div>
           <div className="grid gap-6 md:grid-cols-2">
+            <MissedWinsPanel report={data.missedWins} trainHref={`${trainHref}&focus=convert`} />
             <BrilliantPanel brilliant={data.brilliant} trainHref={`${trainHref}&focus=sacrifice`} />
+          </div>
+          <div className="grid gap-6 md:grid-cols-2 xl:grid-cols-3">
             <TimePanel
               time={time}
               mainTimeClass={data.mainTimeClass}

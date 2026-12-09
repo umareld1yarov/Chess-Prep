@@ -6,6 +6,7 @@ import { TiltPanel } from '@/components/me/tilt-panel';
 import { TimePanel } from '@/components/me/time-panel';
 import { meHref, type DetailView, type MeParams, type PeriodLimit } from '@/components/me/views';
 import { BrilliantPanel } from '@/components/me/brilliant-panel';
+import { MissedWinsPanel } from '@/components/me/missed-wins-panel';
 import { AnalyzeButton } from '@/components/report/analyze-button';
 import { HabitHero } from '@/components/report/habit-hero';
 import { accountsToQuery, loadReport } from '@/lib/load-report';
@@ -70,7 +71,8 @@ export async function OpponentGame({
               perspective="opponent"
             />
           </div>
-          <div className="grid gap-6 md:grid-cols-2 xl:grid-cols-3">
+          <div className="grid gap-6 md:grid-cols-2">
+            <MissedWinsPanel report={data.missedWins} perspective="opponent" />
             <BrilliantPanel brilliant={data.brilliant} perspective="opponent" />
             <TimePanel
               time={time}

@@ -109,3 +109,10 @@ export {
   type BrilliantReport,
 } from './brilliant/brilliant';
 export type { OpponentIdea, Threat } from './training/threat';
+export {
+  analyzeMissedWins,
+  isWinning,
+  MISSED_WINS_MIN_GAMES,
+  type MissedWin,
+  type MissedWinsReport,
+} from './missed-wins/missed-wins';

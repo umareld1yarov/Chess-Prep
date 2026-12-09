@@ -1,12 +1,14 @@
 import { z } from 'zod';
 import {
   analyzeBrilliant,
+  analyzeMissedWins,
   analyzeMistakes,
   analyzeProgress,
   analyzeRepertoire,
   analyzeTilt,
   analyzeTime,
   type BrilliantReport,
+  type MissedWinsReport,
   type MistakeReport,
   type PlayerAccount,
   type TimeClass,
@@ -82,6 +84,8 @@ export interface LoadedReport {
   mistakes: MistakeReport;
   /** Блестящие ходы (жертвы) и упущенные жертвы. */
   brilliant: BrilliantReport;
+  /** Выигранные позиции, не доведённые до победы. */
+  missedWins: MissedWinsReport;
   progress: ProgressReport;
   time: TimeReport;
   /** Главный контроль: тот, где больше всего разобранных партий (как в «главной ошибке»). */
@@ -122,6 +126,7 @@ export async function loadReport(
     tilt: analyzeTilt(games, accounts, now),
     mistakes,
     brilliant: analyzeBrilliant(games, accounts),
+    missedWins: analyzeMissedWins(games, accounts),
     progress,
     time: analyzeTime(games, accounts),
     mainTimeClass,
