@@ -1,5 +1,6 @@
 import {
   analyzeMistakes,
+  analyzeProgress,
   buildDailySession,
   buildSession,
   habitGroup,
@@ -7,6 +8,7 @@ import {
   type Attempt,
   type DailySession,
   type PlayerAccount,
+  type ProgressSection,
   type TrainingSession,
 } from '@chess-prep/engine';
 import type { AccountError } from '@chess-prep/game-sources';
@@ -18,6 +20,8 @@ export interface LoadedTraining {
   session: TrainingSession;
   /** Тренировка на сегодня — когда не выбраны ни тема, ни дебют, ни «все позиции». */
   daily: DailySession | null;
+  /** Прогресс основного контроля — для «Тренировка работает?» в итоге дня (только на сегодня). */
+  effectSection?: ProgressSection;
   /** Позиций в каждой теме — для переключателя (без учёта выбранной темы). */
   counts: ReturnType<typeof countByFocus>;
   /** Партий всего и разобранных движком: позиции берутся только из разобранных. */
@@ -47,11 +51,15 @@ export async function loadTraining(
   // Дебют сужает всё, включая счётчики тем; тема — только саму сессию.
   const all = trainingPositions(games, accounts).filter((p) => !opening || p.opening === opening);
   const positions = all.filter((p) => matchesFocus(p, focus));
+  const mistakes = daily ? analyzeMistakes(games, accounts, now) : null;
+  const mainTimeClass = mistakes?.sections.find((s) => !s.insufficientData)?.timeClass;
+  const progress = daily ? analyzeProgress(games, accounts, now) : null;
+  const effectSection =
+    progress?.sections.find((s) => s.timeClass === mainTimeClass) ?? progress?.sections[0];
   return {
     session: buildSession(positions, user.cards, now),
-    daily: daily
-      ? buildDailySession(all, user.cards, now, habitGroup(analyzeMistakes(games, accounts, now)))
-      : null,
+    daily: mistakes ? buildDailySession(all, user.cards, now, habitGroup(mistakes)) : null,
+    ...(effectSection && { effectSection }),
     counts: countByFocus(all),
     totalGames: games.length,
     analyzedGames: games.filter((g) => g.evals && g.evals.length > 0).length,

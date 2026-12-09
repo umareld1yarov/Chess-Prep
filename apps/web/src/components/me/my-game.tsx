@@ -13,6 +13,7 @@ import { loadUserTraining } from '@/lib/user-training';
 import { BrilliantPanel } from './brilliant-panel';
 import { MissedWinsPanel } from './missed-wins-panel';
 import { DetailPage } from './detail-page';
+import { EffectPanel } from './effect-panel';
 import { LastGamePanel } from './last-game-panel';
 import { MeHeader } from './me-header';
 import { MistakesPanel } from './mistakes-panel';
@@ -42,11 +43,12 @@ export async function MyGame({
   const trainHref = `/train?${new URLSearchParams({ ...query }).toString()}`;
   const plan = buildWeeklyPlan(mistakes, report, tilt, time);
   const now = Date.now();
-  const daily = buildDailySession(
-    trainingPositions(data.games, accounts),
-    user.cards,
-    now,
-    habitGroup(mistakes),
+  const effect = (
+    <EffectPanel
+      section={data.progress.sections.find((s) => s.timeClass === data.weekly.timeClass)}
+      attempts={user.attempts}
+      trainHref={trainHref}
+    />
   );
 
   if (view) {
@@ -57,9 +59,16 @@ export async function MyGame({
         plan={plan}
         trainHref={trainHref}
         backHref={meHref(params)}
+        {...(view === 'progress' && { after: effect })}
       />
     );
   }
+  const daily = buildDailySession(
+    trainingPositions(data.games, accounts),
+    user.cards,
+    now,
+    habitGroup(mistakes),
+  );
 
   return (
     <div className="grid gap-6">
@@ -92,6 +101,7 @@ export async function MyGame({
             />
             <MistakesPanel report={mistakes} moreHref={detailHref('mistakes')} />
           </div>
+          {effect}
           <div className="grid gap-6 md:grid-cols-2">
             <MissedWinsPanel report={data.missedWins} trainHref={`${trainHref}&focus=convert`} />
             <BrilliantPanel brilliant={data.brilliant} trainHref={`${trainHref}&focus=sacrifice`} />

@@ -1,5 +1,6 @@
 import type { WeeklyPlan } from '@chess-prep/engine';
 import Link from 'next/link';
+import type { ReactNode } from 'react';
 import { Icon } from '@/components/icons';
 import { MistakesCard } from '@/components/report/mistakes-card';
 import { ProgressCard, type PlanKey } from '@/components/report/progress-card';
@@ -30,6 +31,7 @@ export function DetailPage({
   trainHref,
   backHref,
   perspective = 'self',
+  after,
 }: {
   view: DetailView;
   data: LoadedReport;
@@ -38,6 +40,8 @@ export function DetailPage({
   trainHref: string;
   backHref: string;
   perspective?: Perspective;
+  /** Под разделом: например, «Тренировка работает?» под прогрессом. */
+  after?: ReactNode;
 }) {
   const self = perspective === 'self';
   return (
@@ -63,6 +67,7 @@ export function DetailPage({
       {view === 'openings' && (
         <ReportView report={data.report} perspective={perspective} {...(self && { trainHref })} />
       )}
+      {after}
     </div>
   );
 }

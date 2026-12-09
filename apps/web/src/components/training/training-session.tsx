@@ -2,7 +2,12 @@
 
 import { useState, useTransition } from 'react';
 import { useRouter } from 'next/navigation';
-import type { DailyReason, MotifGroup, TrainingPosition } from '@chess-prep/engine';
+import type {
+  DailyReason,
+  MotifGroup,
+  ProgressSection,
+  TrainingPosition,
+} from '@chess-prep/engine';
 import { recordAnswer } from '@/app/train/actions';
 import { Button } from '@/components/ui/button';
 import { localDay } from '@/lib/day';
@@ -19,6 +24,8 @@ export interface DailyPlan {
   reasons: DailyReason[];
   steps: ('check' | null)[];
   habit: MotifGroup | null;
+  /** Прогресс основного контроля: в итоге дня — «Тренировка работает?» по главной теме. */
+  section?: ProgressSection | undefined;
 }
 
 /** Сессия из нескольких позиций: решаем по одной, в конце — итог. */
@@ -75,7 +82,7 @@ export function TrainingSessionView({
     return (
       <div className="grid gap-3 py-4">
         {daily ? (
-          <DaySummary habit={daily.habit} />
+          <DaySummary habit={daily.habit} section={daily.section} />
         ) : (
           <p className="text-xl font-semibold">
             {step && seenAll.length > 0

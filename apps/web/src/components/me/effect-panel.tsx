@@ -1,0 +1,30 @@
+import type { Attempt, ProgressSection } from '@chess-prep/engine';
+import { EffectList } from '@/components/training/effect-list';
+import { TIME_CLASS_LABEL } from '@/lib/format';
+import { Panel } from './panel';
+
+/** Доказательство пользы: по темам ошибок — точность в тренировке и та же ошибка в партиях. */
+export function EffectPanel({
+  section,
+  attempts,
+  trainHref,
+}: {
+  section: ProgressSection | undefined;
+  attempts: Attempt[] | null;
+  trainHref: string;
+}) {
+  return (
+    <Panel
+      icon="trend"
+      title="Тренировка работает?"
+      aside={section && <span>{TIME_CLASS_LABEL[section.timeClass].toLowerCase()}</span>}
+      more={{ href: trainHref, label: 'Тренировать' }}
+    >
+      <EffectList section={section} server={attempts} />
+      <p className="text-xs leading-relaxed text-muted">
+        «Работает» — только если в партиях ошибка стала реже и это не похоже на случайность.
+        Точность в тренировке растёт и оттого, что позиции повторяются, поэтому главное — партии.
+      </p>
+    </Panel>
+  );
+}

@@ -161,3 +161,11 @@ export {
   type Attempt,
   type DayStat,
 } from './training/streak';
+export {
+  EFFECT_MIN_HALF,
+  themeEffect,
+  trainingEffects,
+  type Accuracy,
+  type EffectVerdict,
+  type ThemeEffect,
+} from './training/effect';

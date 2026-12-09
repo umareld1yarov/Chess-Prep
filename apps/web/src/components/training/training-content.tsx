@@ -32,8 +32,17 @@ export async function TrainingContent({
   baseQuery: string;
 }) {
   const isDaily = !focus && !opening && !showAll;
-  const { session, daily, counts, totalGames, analyzedGames, signedIn, attempts, errors } =
-    await loadTraining(accounts, focus, opening, isDaily);
+  const {
+    session,
+    daily,
+    effectSection,
+    counts,
+    totalGames,
+    analyzedGames,
+    signedIn,
+    attempts,
+    errors,
+  } = await loadTraining(accounts, focus, opening, isDaily);
   const tabsQuery = new URLSearchParams(baseQuery);
   if (opening) tabsQuery.set('opening', opening);
   const current: TabFocus = focus ?? (isDaily ? 'today' : 'all');
@@ -104,7 +113,12 @@ export async function TrainingContent({
             signedIn={signedIn}
             step={focus === 'check' || focus === 'idea' ? focus : undefined}
             {...(daily && {
-              daily: { reasons: daily.reasons, steps: daily.steps, habit: daily.habit },
+              daily: {
+                reasons: daily.reasons,
+                steps: daily.steps,
+                habit: daily.habit,
+                section: effectSection,
+              },
             })}
           />
         ) : (
