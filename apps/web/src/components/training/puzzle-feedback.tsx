@@ -1,11 +1,14 @@
 import { formatClock, type AnswerEval, type TrainingPosition } from '@chess-prep/engine';
-import { KIND_LABEL, PHASE_LABEL } from '@/components/report/mistake-row';
+import { PHASE_LABEL } from '@/components/report/mistake-row';
 import type { CheckedAnswer } from '@/lib/analysis/check-answer';
 import { formatScore } from '@/lib/analysis/uci-info';
 import { formatDate, TIME_CLASS_LABEL } from '@/lib/format';
 import { figurine, figurineText } from '@/lib/figurine';
 import { motifSentence } from '@/lib/motif-text';
 import type { PuzzleStatus } from './puzzle';
+
+/** «Вы допустили зевок / ошибку» — винительный падеж. */
+const MADE = { blunder: 'зевок', mistake: 'ошибку' } as const;
 
 const SIDE = { white: 'белыми', black: 'чёрными' } as const;
 
@@ -65,7 +68,7 @@ export function PuzzleFeedback({
               ? 'Здесь была сильная жертва, а вы её упустили. Найдите её.'
               : p.winning
                 ? 'Здесь у вас был выигрыш, но перевес начал уходить. Найдите ход, который его сохраняет.'
-                : `В этой позиции вы допустили ${KIND_LABEL[p.kind]}. Найдите лучший ход.`)}
+                : `В этой позиции вы допустили ${MADE[p.kind]}. Найдите лучший ход.`)}
         </p>
       )}
       {status === 'checking' && (

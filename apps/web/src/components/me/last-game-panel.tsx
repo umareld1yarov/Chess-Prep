@@ -1,4 +1,5 @@
 import type { LastGameReview, MotifGroup } from '@chess-prep/engine';
+import Link from 'next/link';
 import { Icon } from '@/components/icons';
 import { advantage, formatDate, TIME_CLASS_LABEL } from '@/lib/format';
 import { errorsText, OUTCOME_LABEL, timeControlLabel } from '@/lib/last-game-text';
@@ -19,11 +20,14 @@ export function LastGamePanel({
   query,
   habit,
   trainHref,
+  positions,
 }: {
   game: LastGameReview;
   query: ReportQuery;
   habit: MotifGroup | null;
   trainHref: string;
+  /** Сколько позиций для тренировки дали ваши ошибки в этой партии. */
+  positions: number;
 }) {
   const opponent = `${game.opponent.username}${game.opponent.rating ? ` (${game.opponent.rating})` : ''}`;
   const details = [
@@ -73,6 +77,15 @@ export function LastGamePanel({
               </Chip>
             )}
           </ul>
+          {positions > 0 && (
+            <Link
+              href={`${trainHref}&game=${encodeURIComponent(game.gameId)}`}
+              className="inline-flex w-fit items-center gap-1 rounded-lg border border-felt/40 bg-felt-soft px-3 py-1.5 text-sm font-medium text-felt hover:border-felt"
+            >
+              Решить ошибки этой партии · {positions}
+              <Icon name="chevron" className="h-4 w-4" />
+            </Link>
+          )}
           {game.moments.length > 0 ? (
             <LastGameMoments game={game} query={query} habit={habit} trainHref={trainHref} />
           ) : (

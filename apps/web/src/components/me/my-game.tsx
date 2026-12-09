@@ -9,6 +9,7 @@ import { AnalyzeButton } from '@/components/report/analyze-button';
 import { HabitHero } from '@/components/report/habit-hero';
 import { accountsToQuery, loadReport } from '@/lib/load-report';
 import { getAdminDb } from '@/lib/supabase/server';
+import { positionGame } from '@/lib/training-focus';
 import { loadUserTraining } from '@/lib/user-training';
 import { BrilliantPanel } from './brilliant-panel';
 import { MissedWinsPanel } from './missed-wins-panel';
@@ -65,7 +66,10 @@ export async function MyGame({
     );
   }
   const habit = habitGroup(mistakes);
-  const daily = buildDailySession(trainingPositions(data.games, accounts), user.cards, now, habit);
+  const positions = trainingPositions(data.games, accounts);
+  const daily = buildDailySession(positions, user.cards, now, habit);
+  const last = data.lastGame;
+  const lastPositions = last ? positions.filter((p) => positionGame(p) === last.gameId).length : 0;
 
   return (
     <div className="grid gap-6">
@@ -84,7 +88,13 @@ export async function MyGame({
             />
           )}
           {data.lastGame && (
-            <LastGamePanel game={data.lastGame} query={query} habit={habit} trainHref={trainHref} />
+            <LastGamePanel
+              game={data.lastGame}
+              query={query}
+              habit={habit}
+              trainHref={trainHref}
+              positions={lastPositions}
+            />
           )}
           <div className="grid gap-6 xl:grid-cols-[minmax(0,1fr)_minmax(0,1.25fr)]">
             <TodayPanel daily={daily} attempts={user.attempts} trainHref={trainHref} />

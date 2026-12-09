@@ -4,7 +4,7 @@ import Link from 'next/link';
 import { TrainingContent } from '@/components/training/training-content';
 import { getSavedAccounts } from '@/lib/auth';
 import { parseQuery } from '@/lib/load-report';
-import { parseFocus, parseOpening } from '@/lib/training-focus';
+import { parseFocus, parseGameId, parseOpening } from '@/lib/training-focus';
 import type { SearchParams } from '@/components/report/report-page';
 
 export const maxDuration = 60;
@@ -29,6 +29,7 @@ export default async function TrainPage({ searchParams }: { searchParams: Search
   const focus = parseFocus(params.focus);
   const opening = parseOpening(params.opening);
   const showAll = params.focus === 'all';
+  const game = parseGameId(params.game);
   const allParams = new URLSearchParams();
   for (const key of ['lichess', 'chesscom']) {
     const value = params[key];
@@ -62,7 +63,7 @@ export default async function TrainPage({ searchParams }: { searchParams: Search
       )}
       {parsed.kind === 'ok' && (
         <Suspense
-          key={JSON.stringify([parsed.accounts, focus, opening, showAll])}
+          key={JSON.stringify([parsed.accounts, focus, opening, showAll, game])}
           fallback={<TrainingSkeleton />}
         >
           <TrainingContent
@@ -70,6 +71,7 @@ export default async function TrainPage({ searchParams }: { searchParams: Search
             focus={focus}
             opening={opening}
             showAll={showAll}
+            {...(game && { game })}
             baseQuery={allParams.toString()}
           />
         </Suspense>

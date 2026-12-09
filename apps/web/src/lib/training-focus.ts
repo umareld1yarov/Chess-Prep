@@ -107,3 +107,13 @@ export function countByFocus(
 export function positionThemes(p: TrainingPosition): TrainingFocus[] {
   return TRAINING_FOCUSES.filter((f) => matchesFocus(p, f));
 }
+
+/** Партия, из которой позиция: id — «платформа:партия:полуход». */
+export const positionGame = (p: Pick<TrainingPosition, 'id'>) =>
+  p.id.split(':').slice(1, -1).join(':');
+
+/** ?game=…: тренировка на ошибках одной партии. */
+export function parseGameId(value: string | string[] | undefined): string | undefined {
+  const id = Array.isArray(value) ? value[0] : value;
+  return id && /^[A-Za-z0-9_-]{1,64}$/.test(id) ? id : undefined;
+}
