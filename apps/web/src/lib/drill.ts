@@ -75,9 +75,12 @@ export function parseDrillParams(params: QueryParams): {
   return { ...(timeClass && { timeClass }), ...(myColor && { myColor }), mode };
 }
 
+/** Ники «соперника»; self — это вы сами: «Сыграть против себя» (тексты про вас). */
+export type DrillQuery = ReportQuery & { self?: '1' };
+
 /** Адрес прогона дебюта против соперника `query`. */
 export function drillHref(
-  query: ReportQuery,
+  query: DrillQuery,
   section?: { timeClass: TimeClass; myColor: Color },
   mode: DrillMode = 'drill',
 ): string {

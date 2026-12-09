@@ -10,11 +10,11 @@ import {
   drillSections,
   opponentRating,
   pickSection,
+  type DrillQuery,
   type parseDrillParams,
 } from '@/lib/drill';
 import { COLOR_LABEL, gamesLabel, TIME_CLASS_LABEL } from '@/lib/format';
 import { loadGames } from '@/lib/games';
-import type { ReportQuery } from '@/lib/load-report';
 import { BotGame } from './bot-game';
 import { DrillModeTabs, DrillPicker } from './drill-picker';
 import { OpeningDrill } from './opening-drill';
@@ -28,12 +28,13 @@ export async function DrillContent({
   wanted,
 }: {
   accounts: PlayerAccount[];
-  query: ReportQuery;
+  query: DrillQuery;
   wanted: ReturnType<typeof parseDrillParams>;
 }) {
   const { games, errors } = await loadGames(accounts, AbortSignal.timeout(55_000));
   const sections = drillSections(games, accounts);
   const section = pickSection(sections, wanted);
+  const self = query.self === '1';
   const name = accounts.map((a) => a.username).join(' + ');
   if (!section) {
     return (
@@ -71,10 +72,13 @@ export async function DrillContent({
         harder={harderStyle(like.rating)}
       />
     );
-    about =
-      `Начало партии ${name} играет своими ходами из партий (${where}), дальше — бот его силы` +
-      `${rating ? ` (рейтинг ${rating})` : ' (рейтинг неизвестен, берём 1500)'}. ` +
-      'Часов нет: думайте сколько нужно.';
+    about = self
+      ? `Начало бот играет вашими ходами из ваших партий (${where}), дальше — бот вашей силы` +
+        `${rating ? ` (рейтинг ${rating})` : ''}, который ошибается так же часто, как вы. ` +
+        'Найдите, как наказать собственные привычки, — так будет готовиться соперник.'
+      : `Начало партии ${name} играет своими ходами из партий (${where}), дальше — бот его силы` +
+        `${rating ? ` (рейтинг ${rating})` : ' (рейтинг неизвестен, берём 1500)'}. ` +
+        'Часов нет: думайте сколько нужно.';
   } else {
     board = <OpeningDrill key={key} book={book} myColor={section.myColor} opponentName={name} />;
     about =

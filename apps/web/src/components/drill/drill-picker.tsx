@@ -1,7 +1,6 @@
 import Link from 'next/link';
-import { drillHref, type DrillMode, type DrillSection } from '@/lib/drill';
+import { drillHref, type DrillMode, type DrillQuery, type DrillSection } from '@/lib/drill';
 import { COLOR_LABEL, ofGamesLabel, TIME_CLASS_LABEL } from '@/lib/format';
-import type { ReportQuery } from '@/lib/load-report';
 import { cn } from '@/lib/utils';
 
 const BAR =
@@ -23,7 +22,7 @@ export function DrillModeTabs({
   section,
   mode,
 }: {
-  query: ReportQuery;
+  query: DrillQuery;
   section: DrillSection;
   mode: DrillMode;
 }) {
@@ -52,7 +51,7 @@ export function DrillPicker({
 }: {
   sections: DrillSection[];
   current: DrillSection;
-  query: ReportQuery;
+  query: DrillQuery;
   mode: DrillMode;
 }) {
   return (
