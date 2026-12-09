@@ -30,4 +30,28 @@ describe('punishChecks', () => {
     const game = makeGame({ moves, evals: [{ cp: 30 }, { cp: 30 }, { cp: 30 }, { cp: 900 }] });
     expect(punishChecks(game, 'white', [3])).toEqual([]);
   });
+
+  it('нет оценки после ответа — разбор оборван, не судим; мат без оценки — наказали', () => {
+    const cut = makeGame({
+      moves: [...moves, 'd3'],
+      evals: [{ cp: 30 }, { cp: 30 }, { cp: 30 }, { cp: 900 }],
+    });
+    expect(punishChecks(cut, 'white', [3])).toEqual([]);
+    // 1.f3 e5 2.g4?? Qh4# — мат: оценки после нет.
+    const mate = makeGame({
+      moves: ['f3', 'e5', 'g4', 'Qh4#'],
+      evals: [{ cp: -50 }, { cp: -40 }, { mate: -1 }],
+    });
+    expect(punishChecks(mate, 'black', [2])).toEqual([
+      { ply: 2, replySan: 'Qh4#', punished: true },
+    ]);
+  });
+
+  it('невозможный ход в записи — дальше не проверяем, без падения', () => {
+    const game = makeGame({
+      moves: [...moves, 'Ke5'],
+      evals: [{ cp: 30 }, { cp: 30 }, { cp: 30 }, { cp: 900 }, { cp: 880 }],
+    });
+    expect(punishChecks(game, 'white', [3])).toEqual([]);
+  });
 });

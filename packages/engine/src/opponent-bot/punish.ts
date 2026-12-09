@@ -1,6 +1,7 @@
 import { Chess } from 'chess.js';
 import type { Color, Game } from '../game';
 import { chanceLoss, JUDGEMENT_THRESHOLDS } from '../mistakes/judgement';
+import { replayGame } from '../replay';
 
 /** Ответ на ошибку соперника: удержали подаренное или упустили. */
 export interface PunishCheck {
@@ -35,21 +36,19 @@ export function punishChecks(
   errorPlies: readonly number[],
 ): PunishCheck[] {
   const evals = game.evals ?? [];
-  const chess = new Chess();
-  const fens: string[] = [];
-  for (const san of game.moves) {
-    fens.push(chess.fen());
-    chess.move(san);
-  }
+  // Ходы по правилам (до первого невозможного) с позициями — общие с разбором партии.
+  const replay = replayGame(game);
   const checks: PunishCheck[] = [];
   for (const ply of errorPlies) {
-    const reply = ply + 1;
-    const replySan = game.moves[reply];
+    const reply = replay[ply + 1];
     const before = evals[ply];
-    const fen = fens[reply];
-    if (!replySan || !before || !fen) continue;
-    const after = evals[reply];
-    // После мата оценки нет: мат — лучшее наказание.
+    if (!reply || !before) continue;
+    const replySan = reply.san;
+    const fen = reply.before;
+    const after = evals[ply + 1];
+    // После мата оценки нет: мат — лучшее наказание. Иначе нет оценки — разбор оборван, не судим.
+    const mate = replySan.endsWith('#');
+    if (!after && !mate) continue;
     const loss = after ? chanceLoss(before, after, myColor) : 0;
     const punished = loss < KEPT;
     const bestUci = after?.best;
