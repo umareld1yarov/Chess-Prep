@@ -35,3 +35,10 @@ export function weekVerdict(games: number, trainedDays: number): string {
   if (trainedDays >= 5) return 'Почти каждый день с тренировкой — отличный ритм, держите его.';
   return 'Играли и тренировались — держите ритм: короткая тренировка каждый день.';
 }
+
+/** Подарки соперника за неделю: «— 78 упущено. После каждого его хода…» или «почти все забираете». */
+export function giftsNote({ total, punished }: { total: number; punished: number }): string {
+  const missed = total - punished;
+  if (missed * 5 <= total) return '— почти все его ошибки вы наказываете.';
+  return `— ${missed} упущено. После каждого его хода спросите себя: что он оставил без защиты?`;
+}

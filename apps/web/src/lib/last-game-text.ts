@@ -1,4 +1,10 @@
-import { formatClock, type ErrorCount, type KeyMoment, type Outcome } from '@chess-prep/engine';
+import {
+  formatClock,
+  type ErrorCount,
+  type Gifts,
+  type KeyMoment,
+  type Outcome,
+} from '@chess-prep/engine';
 import { moveLabel, plural } from './format';
 import { MOTIF_HEADLINE, motifSentence } from './motif-text';
 
@@ -72,4 +78,12 @@ export function spentText(seconds: number): string {
 /** «Сыграно за 2 с, на часах было 7:42» — у своей ошибки, если у партии есть часы. */
 export function momentClockText(clock: NonNullable<KeyMoment['clock']>): string {
   return `Сыграно за ${spentText(clock.spent)}, на часах было ${formatClock(clock.left)}`;
+}
+
+/** «Наказали его ошибки: 1 из 2» — сколько подарков соперника вы забрали; null — подарков не было. */
+export function giftsText(gifts: Gifts | undefined): string | null {
+  if (!gifts || gifts.total === 0) return null;
+  return gifts.punished === gifts.total
+    ? `Наказали все его ошибки: ${gifts.total} из ${gifts.total}`
+    : `Наказали его ошибки: ${gifts.punished} из ${gifts.total}`;
 }

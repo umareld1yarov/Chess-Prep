@@ -2,7 +2,7 @@ import type { LastGameReview, MotifGroup, RecentGame } from '@chess-prep/engine'
 import Link from 'next/link';
 import { Icon } from '@/components/icons';
 import { advantage, formatDate, TIME_CLASS_LABEL } from '@/lib/format';
-import { errorsText, OUTCOME_LABEL, timeControlLabel } from '@/lib/last-game-text';
+import { errorsText, giftsText, OUTCOME_LABEL, timeControlLabel } from '@/lib/last-game-text';
 import type { ReportQuery } from '@/lib/load-report';
 import type { NextGameTip } from '@/lib/next-game';
 import { openingNameRu } from '@/lib/opening-names';
@@ -40,6 +40,7 @@ export function LastGamePanel({
   /** Что взять с собой в следующую партию. */
   tip?: NextGameTip | null;
 }) {
+  const gifts = giftsText(game.gifts);
   const latest = !recent[0] || recent[0].gameId === game.gameId;
   const opponent = `${game.opponent.username}${game.opponent.rating ? ` (${game.opponent.rating})` : ''}`;
   const details = [
@@ -81,6 +82,17 @@ export function LastGamePanel({
           <ul className="flex flex-wrap gap-2 text-sm">
             <Chip>У вас: {errorsText(game.errors.me)}</Chip>
             <Chip>У соперника: {errorsText(game.errors.opponent)}</Chip>
+            {gifts && (
+              <Chip
+                className={
+                  game.gifts && game.gifts.punished < game.gifts.total
+                    ? 'border-amber-300 bg-amber-50 text-amber-800'
+                    : undefined
+                }
+              >
+                {gifts}
+              </Chip>
+            )}
             {game.missedWin && (
               <Chip className="border-amber-300 bg-amber-50 text-amber-800">
                 Был выигрыш: {advantage(game.missedWin.peak, game.color)} на{' '}

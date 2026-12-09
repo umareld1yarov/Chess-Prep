@@ -121,5 +121,6 @@ describe('gameCurve', () => {
     expect(black?.points[1]).toBeCloseTo(1 - (white?.points[1] ?? 0));
     expect(black?.marks[0]).toMatchObject({ ply: 1, side: 'me' });
     expect(gameCurve(makeGame(), 'white')).toBeNull();
+    expect(lastGameReview([game], HERO)?.gifts).toEqual({ total: 2, punished: 1 });
   });
 });

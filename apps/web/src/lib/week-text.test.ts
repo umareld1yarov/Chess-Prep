@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { scoreText, trainedDaysText, lastDaysRange, weekVerdict } from './week-text';
+import { giftsNote, lastDaysRange, scoreText, trainedDaysText, weekVerdict } from './week-text';
 
 describe('week text', () => {
   it('диапазон недели в одном месяце и через границу месяцев', () => {
@@ -13,5 +13,12 @@ describe('week text', () => {
     expect(trainedDaysText(5)).toBe('5 дней из 7');
     expect(weekVerdict(0, 0)).toContain('без партий');
     expect(weekVerdict(10, 0)).toContain('тренировки нет');
+  });
+});
+
+describe('giftsNote', () => {
+  it('сколько подарков упущено или почти все забраны', () => {
+    expect(giftsNote({ total: 182, punished: 104 })).toContain('— 78 упущено.');
+    expect(giftsNote({ total: 10, punished: 8 })).toBe('— почти все его ошибки вы наказываете.');
   });
 });

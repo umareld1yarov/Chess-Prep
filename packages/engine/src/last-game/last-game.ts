@@ -5,6 +5,7 @@ import { isWinning } from '../missed-wins/missed-wins';
 import { winningChances } from '../mistakes/judgement';
 import { outcomeFor, playerColor, type Outcome } from '../player';
 import { moveClock } from '../time/fast-errors';
+import { gameGifts, type Gifts } from '../gifts/gifts';
 import { gameCurve, type GameCurve } from './curve';
 import { keyMoments, type KeyMoment } from './key-moments';
 
@@ -37,6 +38,8 @@ export interface LastGameReview {
   errors: { me: ErrorCount; opponent: ErrorCount };
   /** График партии: шансы по ходам и ошибки сторон; нет — партия не разобрана. */
   curve?: GameCurve;
+  /** Ошибки соперника и сколько из них вы наказали. */
+  gifts?: Gifts;
   /** Был выигрыш на доске, а партия не выиграна: лучший момент. */
   missedWin?: { peak: MoveEval; moveNumber: number };
 }
@@ -103,6 +106,7 @@ export function lastGameReview(
   // Название — по ходам из книги дебютов: у Chess.com в партии лежит ссылка, а не имя.
   const opening = classifyOpening(game.moves)?.name;
   const curve = gameCurve(game, color);
+  const gifts = gameGifts(game, color);
   const missedWin =
     moments && outcome !== 'win' && game.evals
       ? peakWin(game.evals.slice(0, game.moves.length), color)
@@ -126,5 +130,6 @@ export function lastGameReview(
     errors: { me: countErrors(game, color), opponent: countErrors(game, opposite(color)) },
     ...(missedWin && { missedWin }),
     ...(curve && { curve }),
+    ...(gifts && { gifts }),
   };
 }
