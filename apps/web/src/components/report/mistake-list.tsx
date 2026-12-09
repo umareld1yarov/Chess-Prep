@@ -20,7 +20,14 @@ const arrow = (uci: string, color: string) => ({
 });
 
 /** Позиция перед ошибкой на доске анализа: зелёная — лучший ход, красная — сыгранный. */
-export function MistakeBoard({ mistake: m }: { mistake: Mistake }) {
+export function MistakeBoard({
+  mistake: m,
+  orientation = m.color,
+}: {
+  mistake: Mistake;
+  /** Чьими глазами смотреть: по умолчанию — того, кто ошибся. */
+  orientation?: Mistake['color'];
+}) {
   const line = m.evalAfter.line;
   const moves = legalPrefix(
     m.fenBefore,
@@ -34,7 +41,7 @@ export function MistakeBoard({ mistake: m }: { mistake: Mistake }) {
         id={`mistake-${keyOf(m).replace(/[^A-Za-z0-9-]/g, '-')}`}
         startFen={m.fenBefore}
         initial={{ moves, cursor: 0 }}
-        orientation={m.color}
+        orientation={orientation}
         hintArrows={[
           ...(best ? [arrow(best, GREEN)] : []),
           ...(played && played !== best ? [arrow(played, RED)] : []),

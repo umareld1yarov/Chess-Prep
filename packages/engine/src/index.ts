@@ -142,3 +142,5 @@ export {
 export { classifyMistake } from './mistakes/motif';
 export { punishChecks, type PunishCheck } from './opponent-bot/punish';
 export { phaseOf } from './mistakes/phase';
+export { keyMoments, MAX_MOMENTS, type KeyMoment, type MomentKind } from './last-game/key-moments';
+export { lastGameReview, type ErrorCount, type LastGameReview } from './last-game/last-game';

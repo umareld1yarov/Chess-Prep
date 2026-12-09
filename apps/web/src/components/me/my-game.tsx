@@ -6,6 +6,7 @@ import { getAdminDb } from '@/lib/supabase/server';
 import { BrilliantPanel } from './brilliant-panel';
 import { MissedWinsPanel } from './missed-wins-panel';
 import { DetailPage } from './detail-page';
+import { LastGamePanel } from './last-game-panel';
 import { MeHeader } from './me-header';
 import { MistakesPanel } from './mistakes-panel';
 import { OpeningsPanel } from './openings-panel';
@@ -62,6 +63,7 @@ export async function MyGame({
               autoStart
             />
           )}
+          {data.lastGame && <LastGamePanel game={data.lastGame} query={query} />}
           <div className="grid gap-6 xl:grid-cols-[minmax(0,1.5fr)_minmax(0,1fr)]">
             <HabitHero report={mistakes} perspective="self" trainHref={trainHref} />
             <PlanPanel plan={plan} now={now} trainHref={trainHref} detailHref={detailHref} />

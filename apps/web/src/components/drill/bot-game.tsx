@@ -12,6 +12,7 @@ import { BOARD_STYLE } from '@/lib/board-style';
 import { BOT_MULTI_PV, botMove } from '@/lib/bot/bot-move';
 import { bookReply, gamePly, gameResult, type GamePly, type GameResult } from '@/lib/bot/game';
 import { reviewOpening } from '@/lib/bot/opening-review';
+import { fenAfter } from '@/lib/analysis/variation';
 import { START_FEN } from '@/lib/drill-line';
 import { BotPanel, type BotLevel } from './bot-panel';
 import { BotReview } from './bot-review';
@@ -26,9 +27,12 @@ const toBoardMove = (uci: string): BoardMove => {
   return { from: uci.slice(0, 2), to: uci.slice(2, 4), ...(promotion && { promotion }) };
 };
 
+const NO_MOVES: string[] = [];
+
 /**
  * Партия целиком: дебют соперник играет своими ходами из партий, дальше — Stockfish
- * его силы с его частотой ошибок («Как он») или сильнее («Сложнее»).
+ * его силы с его частотой ошибок («Как он») или сильнее («Сложнее»). С `startMoves` —
+ * продолжение настоящей партии с середины: позиция после этих ходов, книги нет.
  */
 export function BotGame({
   book,
@@ -36,12 +40,14 @@ export function BotGame({
   opponentName,
   like,
   harder,
+  startMoves = NO_MOVES,
 }: {
-  book: OpponentBook;
+  book?: OpponentBook;
   myColor: Color;
   opponentName: string;
   like: BotStyle;
   harder: BotStyle;
+  startMoves?: string[];
 }) {
   const [history, setHistory] = useState<GamePly[]>([]);
   const [level, setLevel] = useState<BotLevel>('like');
@@ -50,13 +56,18 @@ export function BotGame({
   const engine = useRef<BrowserEngine | null>(null);
   useEffect(() => () => engine.current?.quit(), []);
 
-  const fen = history.at(-1)?.fen ?? START_FEN;
+  const startFen = useMemo(() => fenAfter(START_FEN, startMoves, startMoves.length), [startMoves]);
+  const firstPly = startMoves.length;
+  const fen = history.at(-1)?.fen ?? startFen;
   // Один объект на позицию: от него зависит запуск разбора после партии.
   const result = useMemo<GameResult | null>(
-    () => (resigned ? { winner: 'opponent', reason: 'resign' } : gameResult(history, myColor)),
-    [history, myColor, resigned],
+    () =>
+      resigned
+        ? { winner: 'opponent', reason: 'resign' }
+        : gameResult(history, myColor, startMoves),
+    [history, myColor, resigned, startMoves],
   );
-  const reviewState = useBotReview(history, myColor, result);
+  const reviewState = useBotReview(history, myColor, result, startMoves);
   const over = result !== null;
   const myTurn = (fen.split(' ')[1] === 'w') === (myColor === 'white');
   const style = level === 'like' ? like : harder;
@@ -66,10 +77,10 @@ export function BotGame({
     let cancelled = false;
     const started = Date.now();
     const think = async (): Promise<GamePly | null> => {
-      const san = bookReply(book, history);
+      const san = book && bookReply(book, history);
       if (san) return gamePly(fen, san, 'opponent', 'book');
       engine.current ??= new BrowserEngine(BOT_MULTI_PV);
-      const move = await botMove(engine.current, fen, history.length, style);
+      const move = await botMove(engine.current, fen, firstPly + history.length, style);
       const ply = move && gamePly(fen, toBoardMove(move.uci), 'opponent', 'engine');
       return ply && { ...ply, intent: move.intent, ...(move.motif && { motif: move.motif }) };
     };
@@ -80,7 +91,7 @@ export function BotGame({
     return () => {
       cancelled = true;
     };
-  }, [book, fen, history, over, myTurn, style]);
+  }, [book, fen, firstPly, history, over, myTurn, style]);
 
   const play = (move: BoardMove) => {
     if (over || !myTurn) return;
@@ -112,11 +123,13 @@ export function BotGame({
           <BotReview
             history={history}
             like={like}
-            opening={reviewOpening(book, history)}
+            {...(book && { opening: reviewOpening(book, history) })}
             state={reviewState}
+            firstPly={firstPly}
           />
         )
       }
+      {...(firstPly > 0 && { firstPly })}
     />
   );
 
@@ -125,7 +138,10 @@ export function BotGame({
       <AnalysisBoard
         id="bot-game-review"
         startFen={START_FEN}
-        initial={{ moves: history.map((p) => p.san), cursor: history.length }}
+        initial={{
+          moves: [...startMoves, ...history.map((p) => p.san)],
+          cursor: firstPly + history.length,
+        }}
         orientation={myColor}
       >
         {panel}

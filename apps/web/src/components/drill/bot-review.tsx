@@ -50,11 +50,15 @@ export function BotReview({
   like,
   opening,
   state,
+  firstPly = 0,
 }: {
   history: GamePly[];
   like: BotStyle;
-  opening: OpeningReview;
+  /** Дебют против его партий; нет — игра началась с середины партии. */
+  opening?: OpeningReview;
   state: ReviewState;
+  /** С какого полухода партии начал бот (переигрываем с момента партии). */
+  firstPly?: number;
 }) {
   const errors = botErrors(history);
   const review = state.status === 'done' ? state : null;
@@ -62,12 +66,14 @@ export function BotReview({
   const punished = review?.punish.filter((p) => p.punished).length ?? 0;
   return (
     <div className="grid gap-4 border-t border-stone-200 pt-4 text-sm">
-      <section className="grid gap-1">
-        <h3 className="font-semibold">Дебют</h3>
-        <p className="text-muted">
-          <OpeningText review={opening} />
-        </p>
-      </section>
+      {opening && (
+        <section className="grid gap-1">
+          <h3 className="font-semibold">Дебют</h3>
+          <p className="text-muted">
+            <OpeningText review={opening} />
+          </p>
+        </section>
+      )}
 
       <section className="grid gap-1.5">
         <h3 className="font-semibold">
@@ -89,7 +95,9 @@ export function BotReview({
               return (
                 <li key={index} className="grid gap-0.5">
                   <span>
-                    <span className="font-semibold">{figurine(moveLabel(index + 1, ply.san))}</span>{' '}
+                    <span className="font-semibold">
+                      {figurine(moveLabel(firstPly + index + 1, ply.san))}
+                    </span>{' '}
                     <span className="text-muted">
                       {ply.intent === 'blunder' ? 'зевок' : 'ошибка'}
                       {named && `: ${MOTIF_HEADLINE[named].toLowerCase()}`}
@@ -97,7 +105,7 @@ export function BotReview({
                     </span>
                   </span>
                   <PunishText
-                    check={review?.punish.find((p) => p.ply === index)}
+                    check={review?.punish.find((p) => p.ply === firstPly + index)}
                     running={running}
                   />
                 </li>

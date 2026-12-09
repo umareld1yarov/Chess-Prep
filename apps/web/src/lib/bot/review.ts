@@ -27,10 +27,11 @@ export function botGameRecord(
   result: GameResult,
   evals: MoveEval[],
   now: number,
+  startMoves: readonly string[] = [],
 ): Game {
   const winner: GameWinner =
     result.winner === 'draw' ? 'draw' : result.winner === 'me' ? myColor : opposite(myColor);
-  const moves = history.map((p) => p.san);
+  const moves = [...startMoves, ...history.map((p) => p.san)];
   return {
     id: `bot-${now}-${moves.length}`,
     platform: 'lichess',
@@ -47,20 +48,25 @@ export function botGameRecord(
   };
 }
 
-/** Ваши ошибки и ответы на его ошибки по оценкам партии. */
+/**
+ * Ваши ошибки и ответы на его ошибки по оценкам партии. `startMoves` — ходы до начала игры
+ * с ботом: оценки `evals` идут с начала партии, но ошибки считаются только с бота.
+ */
 export function reviewFromEvals(
   history: readonly GamePly[],
   myColor: Color,
   result: GameResult,
   evals: MoveEval[],
   now: number,
+  startMoves: readonly string[] = [],
 ): BotGameReview {
-  const game = botGameRecord(history, myColor, result, evals, now);
+  const game = botGameRecord(history, myColor, result, evals, now, startMoves);
+  const first = startMoves.length;
   const myMistakes = (findMistakes(game, myColor)?.mistakes ?? []).filter(
-    (m) => m.kind !== 'inaccuracy',
+    (m) => m.kind !== 'inaccuracy' && m.ply >= first,
   );
   const errorPlies = history.flatMap((p, i) =>
-    p.intent === 'mistake' || p.intent === 'blunder' ? [i] : [],
+    p.intent === 'mistake' || p.intent === 'blunder' ? [first + i] : [],
   );
   return { myMistakes, punish: punishChecks(game, myColor, errorPlies) };
 }

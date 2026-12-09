@@ -1,21 +1,14 @@
 'use client';
 
 import { useState } from 'react';
-import type { Color, MissedWin, MoveEval } from '@chess-prep/engine';
+import type { MissedWin } from '@chess-prep/engine';
 import { moveUrl } from '@/components/report/mistake-row';
 import { MistakeBoard } from '@/components/report/mistake-list';
 import { figurine } from '@/lib/figurine';
-import { formatDate } from '@/lib/format';
+import { advantage, formatDate } from '@/lib/format';
 import { MOTIF_HEADLINE } from '@/lib/motif-text';
 import type { Perspective } from '@/lib/perspective';
 import { MiniBoard } from './mini-board';
-
-/** Перевес с точки зрения игрока: «+4,2» или «мат в 3». */
-export function advantage(e: MoveEval, color: Color): string {
-  if (e.mate !== undefined) return `мат в ${Math.abs(e.mate)}`;
-  const pawns = ((e.cp ?? 0) * (color === 'white' ? 1 : -1)) / 100;
-  return `+${pawns.toFixed(1).replace('.', ',')}`;
-}
 
 const title = (w: MissedWin, p: Perspective) =>
   w.lostOnTime

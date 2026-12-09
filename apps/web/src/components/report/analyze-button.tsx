@@ -70,7 +70,8 @@ export function AnalyzeButton({
         },
         onGame: (done) => {
           setState((s) => (s.kind === 'running' ? { ...s, done } : s));
-          if (done % REFRESH_EVERY === 0) startRefresh(() => router.refresh());
+          // Первая партия в очереди — самая свежая: сразу показываем её разбор.
+          if (done === 1 || done % REFRESH_EVERY === 0) startRefresh(() => router.refresh());
         },
       });
       if (controller.signal.aborted) return;

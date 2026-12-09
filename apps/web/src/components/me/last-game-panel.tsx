@@ -1,0 +1,90 @@
+import type { LastGameReview } from '@chess-prep/engine';
+import { Icon } from '@/components/icons';
+import { advantage, formatDate, TIME_CLASS_LABEL } from '@/lib/format';
+import { errorsText, OUTCOME_LABEL, timeControlLabel } from '@/lib/last-game-text';
+import type { ReportQuery } from '@/lib/load-report';
+import { openingNameRu } from '@/lib/opening-names';
+import { cn } from '@/lib/utils';
+import { LastGameMoments } from './last-game-moments';
+
+const OUTCOME_CLASS = { win: 'text-win', draw: 'text-stone-600', loss: 'text-loss' } as const;
+const COLOR_TEXT = { white: 'белыми', black: 'чёрными' } as const;
+
+/**
+ * Первое в «Моей игре»: самая свежая партия — что в ней решило исход, 2–3 момента
+ * с доской, «Разобрать» и «Переиграть с этого момента». Сыграл → зашёл → понял.
+ */
+export function LastGamePanel({ game, query }: { game: LastGameReview; query: ReportQuery }) {
+  const opponent = `${game.opponent.username}${game.opponent.rating ? ` (${game.opponent.rating})` : ''}`;
+  const details = [
+    `${TIME_CLASS_LABEL[game.timeClass]} ${timeControlLabel(game.timeControl)}`.trim(),
+    COLOR_TEXT[game.color],
+    game.opening && openingNameRu(game.opening),
+    formatDate(game.playedAt),
+  ].filter(Boolean);
+  return (
+    <section className="grid gap-4 rounded-xl border border-stone-200 bg-sheet p-4 sm:p-5">
+      <header className="flex flex-wrap items-start gap-x-4 gap-y-2">
+        <div className="grid gap-1">
+          <p className="inline-flex items-center gap-2 text-sm font-medium text-felt">
+            <Icon name="play" className="h-4 w-4" />
+            Последняя партия
+          </p>
+          <h2 className="text-xl font-semibold tracking-tight sm:text-2xl">
+            <span className={OUTCOME_CLASS[game.outcome]}>{OUTCOME_LABEL[game.outcome]}</span>{' '}
+            против {opponent}
+          </h2>
+          <p className="text-sm text-muted">{details.join(' · ')}</p>
+        </div>
+        <a
+          href={game.url}
+          target="_blank"
+          rel="noreferrer"
+          className="ml-auto text-sm text-muted underline decoration-stone-300 underline-offset-4 hover:text-ink"
+        >
+          Открыть партию
+        </a>
+      </header>
+
+      {game.analyzed ? (
+        <>
+          <ul className="flex flex-wrap gap-2 text-sm">
+            <Chip>У вас: {errorsText(game.errors.me)}</Chip>
+            <Chip>У соперника: {errorsText(game.errors.opponent)}</Chip>
+            {game.missedWin && (
+              <Chip className="border-amber-300 bg-amber-50 text-amber-800">
+                Был выигрыш: {advantage(game.missedWin.peak, game.color)} на{' '}
+                {game.missedWin.moveNumber}-м ходу
+              </Chip>
+            )}
+            {game.onTime && (
+              <Chip>
+                {game.onTime === 'me' ? 'Вы проиграли по времени' : 'Соперник проиграл по времени'}
+              </Chip>
+            )}
+          </ul>
+          {game.moments.length > 0 ? (
+            <LastGameMoments game={game} query={query} />
+          ) : (
+            <p className="text-sm text-muted">
+              Ни вы, ни соперник всерьёз не ошиблись — чистая партия.
+            </p>
+          )}
+        </>
+      ) : (
+        <p className="text-sm text-muted">
+          Stockfish разбирает эту партию на вашем устройстве — ключевые моменты появятся здесь через
+          минуту.
+        </p>
+      )}
+    </section>
+  );
+}
+
+function Chip({ children, className }: { children: React.ReactNode; className?: string }) {
+  return (
+    <li className={cn('rounded-full border border-stone-200 bg-stone-50 px-3 py-1', className)}>
+      {children}
+    </li>
+  );
+}

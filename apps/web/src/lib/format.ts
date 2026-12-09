@@ -1,4 +1,4 @@
-import type { Color, TimeClass } from '@chess-prep/engine';
+import type { Color, MoveEval, TimeClass } from '@chess-prep/engine';
 
 /** Русское склонение: plural(5, ['партия', 'партии', 'партий']) → 'партий'. */
 export function plural(n: number, [one, few, many]: [string, string, string]): string {
@@ -46,4 +46,11 @@ export function moveLabel(ply: number, san: string): string {
 /** Линия ходов: ["e4", "c5", "Nf3"] → "1. e4 c5 2. Nf3". */
 export function formatLine(moves: readonly string[]): string {
   return moves.map((san, i) => (i % 2 === 0 ? `${i / 2 + 1}. ${san}` : san)).join(' ');
+}
+
+/** Перевес с точки зрения игрока: «+4,2» или «мат в 3». */
+export function advantage(e: MoveEval, color: Color): string {
+  if (e.mate !== undefined) return `мат в ${Math.abs(e.mate)}`;
+  const pawns = ((e.cp ?? 0) * (color === 'white' ? 1 : -1)) / 100;
+  return `+${pawns.toFixed(1).replace('.', ',')}`;
 }

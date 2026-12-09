@@ -13,6 +13,7 @@ export {
 } from './rating-goal';
 export { getTrainingCard, getTrainingCards, saveTrainingCard } from './training';
 export { loadCachedGames, type CachedGames, type LoadCachedOptions } from './game-cache/load';
+export { readGames as readCachedGames } from './game-cache/store';
 export { CACHE_FRESH_MS } from './game-cache/fetch-plan';
 export {
   readCachedGame,

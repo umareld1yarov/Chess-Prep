@@ -72,9 +72,12 @@ export function BotPanel(props: {
   onReview: () => void;
   /** Разбор после партии — под кнопками. */
   after?: ReactNode;
+  /** С какого полухода партии начал бот: переигрываем с момента партии, книги нет. */
+  firstPly?: number;
 }) {
   const { history, result, level } = props;
-  const note = bookNote(history);
+  const first = props.firstPly ?? 0;
+  const note = props.firstPly === undefined ? bookNote(history) : null;
   return (
     <div className="grid gap-4 rounded-xl border border-stone-200 bg-sheet p-5">
       <div className="grid gap-2">
@@ -117,7 +120,10 @@ export function BotPanel(props: {
         <p className="flex max-h-40 flex-wrap gap-x-1.5 gap-y-1 overflow-y-auto text-sm">
           {history.map((ply, i) => (
             <span key={i} className={cn(ply.by === 'me' && 'font-semibold')}>
-              {i % 2 === 0 && <span className="text-muted">{i / 2 + 1}. </span>}
+              {(first + i) % 2 === 0 && <span className="text-muted">{(first + i) / 2 + 1}. </span>}
+              {i === 0 && first % 2 === 1 && (
+                <span className="text-muted">{(first + 1) / 2}… </span>
+              )}
               {figurine(ply.san)}
             </span>
           ))}
@@ -127,7 +133,9 @@ export function BotPanel(props: {
       <div className="flex flex-wrap items-center gap-2 border-t border-stone-200 pt-4">
         {result ? (
           <>
-            <Button onClick={props.onRestart}>Новая партия</Button>
+            <Button onClick={props.onRestart}>
+              {props.firstPly === undefined ? 'Новая партия' : 'Ещё раз с этого момента'}
+            </Button>
             <Button className={SECONDARY} onClick={props.onReview}>
               {props.review ? 'К доске партии' : 'Разобрать партию'}
             </Button>

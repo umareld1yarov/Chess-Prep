@@ -1,0 +1,107 @@
+import type { Color, Game, GamePlayer, MoveEval, Platform, TimeClass } from '../game';
+import { findMistakes } from '../mistakes/find-mistakes';
+import { classifyOpening } from '../opening-book/classify';
+import { isWinning } from '../missed-wins/missed-wins';
+import { winningChances } from '../mistakes/judgement';
+import { outcomeFor, playerColor, type Outcome } from '../player';
+import { keyMoments, type KeyMoment } from './key-moments';
+
+/** Сколько ошибок и зевков у стороны (неточности не считаем). */
+export interface ErrorCount {
+  mistakes: number;
+  blunders: number;
+}
+
+/** Разбор самой свежей партии игрока: с чем идти в тренировку сегодня. */
+export interface LastGameReview {
+  gameId: string;
+  platform: Platform;
+  url: string;
+  playedAt: number;
+  timeClass: TimeClass;
+  timeControl: string;
+  opening?: string;
+  color: Color;
+  me: GamePlayer;
+  opponent: GamePlayer;
+  outcome: Outcome;
+  /** Кто проиграл по времени: вы, соперник или никто. */
+  onTime?: 'me' | 'opponent';
+  /** Все ходы партии: переиграть можно с любого момента. */
+  moves: string[];
+  /** false — партию ещё не разобрал движок: моментов нет, их считает браузер. */
+  analyzed: boolean;
+  moments: KeyMoment[];
+  errors: { me: ErrorCount; opponent: ErrorCount };
+  /** Был выигрыш на доске, а партия не выиграна: лучший момент. */
+  missedWin?: { peak: MoveEval; moveNumber: number };
+}
+
+const opposite = (c: Color): Color => (c === 'white' ? 'black' : 'white');
+const sign = (c: Color) => (c === 'white' ? 1 : -1);
+
+function countErrors(game: Game, color: Color): ErrorCount {
+  const found = findMistakes(game, color)?.mistakes ?? [];
+  return {
+    mistakes: found.filter((m) => m.kind === 'mistake').length,
+    blunders: found.filter((m) => m.kind === 'blunder').length,
+  };
+}
+
+/** Лучший момент партии для игрока, если там был выигрыш. */
+function peakWin(evals: readonly MoveEval[], color: Color): LastGameReview['missedWin'] {
+  let best: { ply: number; eval: MoveEval } | undefined;
+  for (const [ply, e] of evals.entries()) {
+    if (!isWinning(e, color)) continue;
+    if (!best || winningChances(e) * sign(color) > winningChances(best.eval) * sign(color)) {
+      best = { ply, eval: e };
+    }
+  }
+  if (!best) return undefined;
+  const peak = best.eval.mate !== undefined ? { mate: best.eval.mate } : { cp: best.eval.cp ?? 0 };
+  return { peak, moveNumber: Math.floor(best.ply / 2) + 1 };
+}
+
+/** Самая свежая партия игрока с ключевыми моментами; null — партий нет. */
+export function lastGameReview(
+  games: readonly Game[],
+  accounts: Parameters<typeof playerColor>[1],
+): LastGameReview | null {
+  let game: Game | undefined;
+  let color: Color | null = null;
+  for (const g of games) {
+    const c = playerColor(g, accounts);
+    if (c && g.moves.length > 0 && (!game || g.playedAt > game.playedAt)) {
+      game = g;
+      color = c;
+    }
+  }
+  if (!game || !color) return null;
+  const moments = keyMoments(game, color);
+  const outcome = outcomeFor(game, color);
+  // Название — по ходам из книги дебютов: у Chess.com в партии лежит ссылка, а не имя.
+  const opening = classifyOpening(game.moves)?.name;
+  const missedWin =
+    moments && outcome !== 'win' && game.evals
+      ? peakWin(game.evals.slice(0, game.moves.length), color)
+      : undefined;
+  return {
+    gameId: game.id,
+    platform: game.platform,
+    url: game.url,
+    playedAt: game.playedAt,
+    timeClass: game.timeClass,
+    timeControl: game.timeControl,
+    ...(opening && { opening }),
+    color,
+    me: game[color],
+    opponent: game[opposite(color)],
+    outcome,
+    ...(game.lostOnTime && { onTime: game.lostOnTime === color ? 'me' : 'opponent' }),
+    moves: game.moves,
+    analyzed: moments !== null,
+    moments: moments ?? [],
+    errors: { me: countErrors(game, color), opponent: countErrors(game, opposite(color)) },
+    ...(missedWin && { missedWin }),
+  };
+}

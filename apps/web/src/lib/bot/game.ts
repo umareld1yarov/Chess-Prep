@@ -45,8 +45,14 @@ export function gamePly(
 }
 
 /** Итог по позиции на доске (с повторением — по всей партии); null — партия идёт. */
-export function gameResult(history: readonly GamePly[], myColor: Color): GameResult | null {
+export function gameResult(
+  history: readonly GamePly[],
+  myColor: Color,
+  /** Ходы до начала игры с ботом (переигрываем партию с середины). */
+  startMoves: readonly string[] = [],
+): GameResult | null {
   const chess = new Chess();
+  for (const san of startMoves) chess.move(san);
   for (const ply of history) chess.move(ply.san);
   if (chess.isCheckmate()) {
     const loser: Color = chess.turn() === 'w' ? 'white' : 'black';
