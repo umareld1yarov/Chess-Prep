@@ -45,6 +45,26 @@ describe('trainingPositions', () => {
     const villain = [{ platform: 'lichess' as const, username: 'villain' }];
     expect(trainingPositions([mated('a')], villain)).toEqual([]);
   });
+
+  it('ход сразу после серьёзной ошибки соперника — упущенный подарок', () => {
+    // 1. e4 e5?? 2. Nf3? (лучше Bc4) Nc6 3. Bb5?? — подарок только перед 2. Nf3.
+    const game = makeGame({
+      id: 'gift',
+      moves: ['e4', 'e5', 'Nf3', 'Nc6', 'Bb5', 'a6', 'Ba4'],
+      evals: [
+        { cp: 30 },
+        { cp: 300 },
+        { cp: 20, best: 'f1c4' },
+        { cp: 20 },
+        { cp: -300, best: 'b5a4' },
+        { cp: 300 },
+        { cp: 300 },
+      ],
+    });
+    const byPly = new Map(trainingPositions([game], HERO).map((p) => [p.id.split(':')[2], p]));
+    expect(byPly.get('2')?.gift).toEqual({ san: 'e5' });
+    expect(byPly.get('4')?.gift).toBeUndefined();
+  });
 });
 
 describe('legalLine', () => {

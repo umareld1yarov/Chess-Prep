@@ -22,6 +22,7 @@ const GROUPS: { title: string | null; tabs: Tab[] }[] = [
     tabs: [
       { focus: 'idea', label: 'Что хочет соперник?' },
       { focus: 'check', label: 'Проверка перед ходом' },
+      { focus: 'gift', label: 'Подарки соперника' },
     ],
   },
   {

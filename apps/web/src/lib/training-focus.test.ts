@@ -32,6 +32,7 @@ describe('темы тренировки', () => {
       convert: 0,
       idea: 0,
       check: 0,
+      gift: 0,
     });
   });
 
@@ -40,6 +41,8 @@ describe('темы тренировки', () => {
     expect(positions.filter((p) => matchesFocus(p, undefined))).toHaveLength(3);
     expect(positions.filter((p) => matchesFocus(p, 'time'))).toHaveLength(1);
     expect(positions.filter((p) => matchesFocus(p, 'sacrifice'))).toHaveLength(1);
+    const gift = { ...positions[0], gift: { san: 'e5' } } as TrainingPosition;
+    expect([gift, ...positions].filter((p) => matchesFocus(p, 'gift'))).toEqual([gift]);
     expect(parseFocus('endgame')).toBe('endgame');
     expect(parseFocus('hack')).toBeUndefined();
     expect(parseOpening("Queen's Pawn Game")).toBe("Queen's Pawn Game");

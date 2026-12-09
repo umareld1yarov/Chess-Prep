@@ -50,6 +50,8 @@ export interface TrainingPosition {
   threat?: Threat;
   /** Угроза соперника, бывшая до хода, — для режима «Что хочет соперник?». */
   idea?: OpponentIdea;
+  /** Соперник только что всерьёз ошибся (его ход), а вы не наказали — «Подарки соперника». */
+  gift?: { san: string };
 }
 
 /** Сколько полуходов продолжения показываем. */
@@ -84,11 +86,18 @@ function gamePositions(game: Game, color: Color): TrainingPosition[] {
   const mistakes = findMistakes(game, color)?.mistakes ?? [];
   const opening = mistakes.length > 0 ? (classifyOpening(game.moves)?.family ?? null) : null;
   const clocks = new Map((clockMoves(game, color) ?? []).map((c) => [c.ply, c]));
+  // Серьёзные ошибки соперника (без шума «лучший = сыгранный»): ваш ход сразу после — подарок.
+  const gifts = new Map(
+    (findMistakes(game, color === 'white' ? 'black' : 'white')?.mistakes ?? [])
+      .filter((o) => o.kind !== 'inaccuracy' && o.bestSan !== o.san)
+      .map((o) => [o.ply, o.san]),
+  );
   for (const m of mistakes) {
     const bestUci = m.evalAfter.best;
     if (m.kind === 'inaccuracy' || !m.bestSan || !bestUci) continue;
     const threat = threatOf(m.fenBefore, m.san, m.motif);
     const idea = ideaOf(game.moves, m.ply, m.fenBefore, m.san, m.motif);
+    const giftSan = gifts.get(m.ply - 1);
     result.push({
       id: `${game.platform}:${game.id}:${m.ply}`,
       fen: m.fenBefore,
@@ -112,6 +121,7 @@ function gamePositions(game: Game, color: Color): TrainingPosition[] {
       sacrifice: missedSacrifice(m) !== null,
       ...(threat && { threat }),
       ...(idea && { idea }),
+      ...(giftSan && { gift: { san: giftSan } }),
     });
   }
   return result;

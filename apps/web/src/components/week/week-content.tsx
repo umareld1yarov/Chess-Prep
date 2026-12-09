@@ -99,6 +99,14 @@ export async function WeekContent({ accounts }: { accounts: PlayerAccount[] }) {
                   Наказали ошибок соперника: {gifts.punished} из {gifts.total}
                 </span>{' '}
                 <span className="text-muted">{giftsNote(gifts)}</span>
+                {gifts.punished < gifts.total && (
+                  <>
+                    {' '}
+                    <Link href={`${trainHref}&focus=gift`} className={LINK}>
+                      Тренировать подарки
+                    </Link>
+                  </>
+                )}
               </li>
             )}
             <li>
