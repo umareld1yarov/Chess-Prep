@@ -27,6 +27,8 @@ export interface KeyMoment {
   fen: string;
   /** Полуход, перед которым стоит позиция `fen`: с него можно переиграть. */
   ply: number;
+  /** Ваша ошибка: сколько думали над ходом и сколько было на часах (если часы есть). */
+  clock?: { spent: number; left: number; fast: boolean };
 }
 
 const opposite = (c: Color): Color => (c === 'white' ? 'black' : 'white');

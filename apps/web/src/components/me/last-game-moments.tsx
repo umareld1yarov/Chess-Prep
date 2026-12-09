@@ -13,7 +13,7 @@ import { MistakeBoard } from '@/components/report/mistake-list';
 import { sanToUci } from '@/lib/analysis/variation';
 import { ARROW_BEST, ARROW_PLAYED } from '@/lib/board-style';
 import { figurineText } from '@/lib/figurine';
-import { momentText } from '@/lib/last-game-text';
+import { momentClockText, momentText } from '@/lib/last-game-text';
 import type { ReportQuery } from '@/lib/load-report';
 import { replayHref } from '@/lib/replay-params';
 import { FOCUS_LABEL } from '@/lib/training-focus';
@@ -78,6 +78,12 @@ export function LastGameMoments({
                   {title}
                 </p>
                 <p className="text-sm leading-relaxed text-stone-700">{figurineText(text)}</p>
+                {moment.clock && (
+                  <p className={cn('text-sm', moment.clock.fast ? 'text-amber-800' : 'text-muted')}>
+                    {momentClockText(moment.clock)}
+                    {moment.clock.fast && ' — слишком быстро для такого момента.'}
+                  </p>
+                )}
                 {habit && isHabit(moment, habit) && (
                   <p className="text-sm text-amber-800">
                     Снова ваша главная привычка — {FOCUS_LABEL[habit]}.{' '}

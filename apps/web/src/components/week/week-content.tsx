@@ -1,5 +1,10 @@
 import Link from 'next/link';
-import { buildWeeklyPlan, weekGames, type PlayerAccount } from '@chess-prep/engine';
+import {
+  analyzeFastErrors,
+  buildWeeklyPlan,
+  weekGames,
+  type PlayerAccount,
+} from '@chess-prep/engine';
 import { EffectPanel } from '@/components/me/effect-panel';
 import { NoData, Panel } from '@/components/me/panel';
 import { PlanPanel } from '@/components/me/plan-panel';
@@ -8,6 +13,7 @@ import { meHref, type DetailView } from '@/components/me/views';
 import { accountsToQuery, loadReport } from '@/lib/load-report';
 import { loadUserTraining } from '@/lib/user-training';
 import { gamesWord } from '@/lib/week-text';
+import { HastePanel } from './haste-panel';
 import { WeekMistakes } from './week-mistakes';
 import { WeekSummaryCard } from './week-summary-card';
 
@@ -28,6 +34,9 @@ export async function WeekContent({ accounts }: { accounts: PlayerAccount[] }) {
   const missed = data.missedWins.missed.filter((m) => m.playedAt >= week.from);
   const plan = buildWeeklyPlan(data.mistakes, data.report, data.tilt, data.time);
   const notAnalyzed = week.games - week.analyzed;
+  const fast = analyzeFastErrors(data.games, accounts).find(
+    (f) => f.timeClass === data.weekly.timeClass,
+  );
 
   return (
     <div className="grid gap-6">
@@ -53,6 +62,8 @@ export async function WeekContent({ accounts }: { accounts: PlayerAccount[] }) {
           </NoData>
         )}
       </Panel>
+
+      {fast && <HastePanel fast={fast} checkHref={`${trainHref}&focus=check`} />}
 
       <div className="grid gap-6 xl:grid-cols-2">
         <ProgressPanel

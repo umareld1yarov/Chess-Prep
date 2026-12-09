@@ -4,6 +4,7 @@ import { classifyOpening } from '../opening-book/classify';
 import { isWinning } from '../missed-wins/missed-wins';
 import { winningChances } from '../mistakes/judgement';
 import { outcomeFor, playerColor, type Outcome } from '../player';
+import { moveClock } from '../time/fast-errors';
 import { keyMoments, type KeyMoment } from './key-moments';
 
 /** Сколько ошибок и зевков у стороны (неточности не считаем). */
@@ -62,6 +63,13 @@ function peakWin(evals: readonly MoveEval[], color: Color): LastGameReview['miss
   return { peak, moveNumber: Math.floor(best.ply / 2) + 1 };
 }
 
+/** У своей ошибки — время на ход по часам партии. */
+function withClock(m: KeyMoment, game: Game, color: Color): KeyMoment {
+  if (m.kind === 'punished') return m;
+  const clock = moveClock(game, color, m.mistake.ply);
+  return clock ? { ...m, clock } : m;
+}
+
 /** Самая свежая партия игрока с ключевыми моментами; null — партий нет. */
 export function lastGameReview(
   games: readonly Game[],
@@ -100,7 +108,7 @@ export function lastGameReview(
     ...(game.lostOnTime && { onTime: game.lostOnTime === color ? 'me' : 'opponent' }),
     moves: game.moves,
     analyzed: moments !== null,
-    moments: moments ?? [],
+    moments: (moments ?? []).map((m) => withClock(m, game, color)),
     errors: { me: countErrors(game, color), opponent: countErrors(game, opposite(color)) },
     ...(missedWin && { missedWin }),
   };

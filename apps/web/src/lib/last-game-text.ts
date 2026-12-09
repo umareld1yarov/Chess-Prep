@@ -1,4 +1,4 @@
-import type { ErrorCount, KeyMoment, Outcome } from '@chess-prep/engine';
+import { formatClock, type ErrorCount, type KeyMoment, type Outcome } from '@chess-prep/engine';
 import { moveLabel, plural } from './format';
 import { MOTIF_HEADLINE, motifSentence } from './motif-text';
 
@@ -61,4 +61,15 @@ export function momentText(moment: KeyMoment): { title: string; text: string } {
     title: `${cap(KIND[m.kind])}${named ? `: ${lower(named)}` : ''}`,
     text: `${move}.${what ? ` ${what}` : ''}${better}`,
   };
+}
+
+/** «2 с» или «1 мин 05 с» — сколько думали над ходом. */
+export function spentText(seconds: number): string {
+  const s = Math.max(0, Math.round(seconds));
+  return s < 60 ? `${s} с` : `${Math.floor(s / 60)} мин ${String(s % 60).padStart(2, '0')} с`;
+}
+
+/** «Сыграно за 2 с, на часах было 7:42» — у своей ошибки, если у партии есть часы. */
+export function momentClockText(clock: NonNullable<KeyMoment['clock']>): string {
+  return `Сыграно за ${spentText(clock.spent)}, на часах было ${formatClock(clock.left)}`;
 }

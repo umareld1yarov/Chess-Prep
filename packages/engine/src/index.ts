@@ -194,3 +194,4 @@ export {
   type WeekMistake,
   type WeekTraining,
 } from './week/week-summary';
+export { analyzeFastErrors, fastSeconds, moveClock, type FastErrors } from './time/fast-errors';
