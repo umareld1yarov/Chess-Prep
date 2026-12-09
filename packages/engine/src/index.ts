@@ -22,7 +22,7 @@ export {
   type OpeningWeakness,
   type WeaknessChoices,
 } from './weaknesses';
-export { analyzeTilt, TILT_MIN_GAMES, type TiltReport } from './tilt';
+export { analyzeTilt, SESSION_GAP_MS, TILT_MIN_GAMES, type TiltReport } from './tilt';
 export {
   analyzeTime,
   OPENING_MOVES,

@@ -1,4 +1,5 @@
 import {
+  analyzeFastErrors,
   buildDailySession,
   buildWeeklyPlan,
   habitGroup,
@@ -10,6 +11,8 @@ import {
 import { AnalyzeButton } from '@/components/report/analyze-button';
 import { HabitHero } from '@/components/report/habit-hero';
 import { accountsToQuery, loadReport } from '@/lib/load-report';
+import { nextGameTip } from '@/lib/next-game';
+import { habitStats } from '@/lib/scout';
 import { getAdminDb } from '@/lib/supabase/server';
 import { positionGame } from '@/lib/training-focus';
 import { loadUserTraining } from '@/lib/user-training';
@@ -75,6 +78,16 @@ export async function MyGame({
   const daily = buildDailySession(positions, user.cards, now, habit);
   const last = game ? lastGameReview(data.games, accounts, game) : data.lastGame;
   const recent = recentGames(data.games, accounts);
+  const tip =
+    last &&
+    nextGameTip({
+      last,
+      habit: habitStats(mistakes),
+      tilt,
+      fast: analyzeFastErrors(data.games, accounts).find((f) => f.timeClass === last.timeClass),
+      now,
+      trainHref,
+    });
   const gameHref = (id: string) =>
     `${meHref(params, id === recent[0]?.gameId ? {} : { game: id })}#last-game`;
   const lastPositions = last ? positions.filter((p) => positionGame(p) === last.gameId).length : 0;
@@ -100,6 +113,7 @@ export async function MyGame({
               game={last}
               recent={recent}
               gameHref={gameHref}
+              tip={tip}
               query={query}
               habit={habit}
               trainHref={trainHref}

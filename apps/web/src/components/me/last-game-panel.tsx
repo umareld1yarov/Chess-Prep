@@ -4,6 +4,7 @@ import { Icon } from '@/components/icons';
 import { advantage, formatDate, TIME_CLASS_LABEL } from '@/lib/format';
 import { errorsText, OUTCOME_LABEL, timeControlLabel } from '@/lib/last-game-text';
 import type { ReportQuery } from '@/lib/load-report';
+import type { NextGameTip } from '@/lib/next-game';
 import { openingNameRu } from '@/lib/opening-names';
 import { cn } from '@/lib/utils';
 import { LastGameMoments } from './last-game-moments';
@@ -24,6 +25,7 @@ export function LastGamePanel({
   positions,
   recent = [],
   gameHref,
+  tip,
 }: {
   game: LastGameReview;
   query: ReportQuery;
@@ -34,6 +36,8 @@ export function LastGamePanel({
   /** Свежие партии для переключателя и адрес выбранной. */
   recent?: RecentGame[];
   gameHref?: (gameId: string) => string;
+  /** Что взять с собой в следующую партию. */
+  tip?: NextGameTip | null;
 }) {
   const latest = !recent[0] || recent[0].gameId === game.gameId;
   const opponent = `${game.opponent.username}${game.opponent.rating ? ` (${game.opponent.rating})` : ''}`;
@@ -111,7 +115,29 @@ export function LastGamePanel({
           минуту.
         </p>
       )}
+      {tip && <TipBox tip={tip} />}
     </section>
+  );
+}
+
+function TipBox({ tip }: { tip: NextGameTip }) {
+  return (
+    <div className="grid gap-1 rounded-lg border border-amber-300 bg-amber-50 p-3 sm:p-4">
+      <p className="text-xs font-medium tracking-wide text-amber-800 uppercase">
+        На следующую партию
+      </p>
+      <p className="font-semibold text-ink">{tip.title}</p>
+      <p className="text-sm leading-relaxed text-stone-700">{tip.text}</p>
+      {tip.action && (
+        <Link
+          href={tip.action.href}
+          className="mt-1 inline-flex w-fit items-center gap-1 text-sm font-medium text-amber-800 underline-offset-4 hover:underline"
+        >
+          {tip.action.label}
+          <Icon name="chevron" className="h-4 w-4" />
+        </Link>
+      )}
+    </div>
   );
 }
 

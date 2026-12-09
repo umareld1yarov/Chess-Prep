@@ -64,7 +64,8 @@ function steerFact(report: RepertoireReport, query: ReportQuery): ScoutFact | nu
   };
 }
 
-function habitFact(mistakes: MistakeReport, query: ReportQuery): ScoutFact | null {
+/** Главная привычка: вид ошибки, тема и сколько раз за сколько разобранных партий. */
+export function habitStats(mistakes: MistakeReport) {
   const section = mistakes.sections.find((s) => !s.insufficientData);
   const main = section && mainMotif(section.motifs);
   if (!section || !main || main.type === 'other') return null;
@@ -73,12 +74,21 @@ function habitFact(mistakes: MistakeReport, query: ReportQuery): ScoutFact | nul
   const count = group
     ? section.motifs.filter((m) => motifGroup(m.type) === group).reduce((n, m) => n + m.count, 0)
     : main.count;
-  const times = `${count} ${plural(count, ['раз', 'раза', 'раз'])}`;
-  const games = section.analyzedGames;
+  return { type: main.type, group, count, games: section.analyzedGames };
+}
+
+/** «7 раз за 40 партий». */
+export const timesText = (count: number, games: number) =>
+  `${count} ${plural(count, ['раз', 'раза', 'раз'])} за ${games} ${plural(games, ['партию', 'партии', 'партий'])}`;
+
+function habitFact(mistakes: MistakeReport, query: ReportQuery): ScoutFact | null {
+  const stats = habitStats(mistakes);
+  if (!stats) return null;
+  const { type, group, count, games } = stats;
   return {
     kind: 'habit',
     title: 'На чём будут ловить',
-    text: `Вы ${MOTIF_HABIT.self[main.type]}: ${times} за ${games} ${plural(games, ['партию', 'партии', 'партий'])}.`,
+    text: `Вы ${MOTIF_HABIT.self[type]}: ${timesText(count, games)}.`,
     fix: 'Готовый соперник будет создавать именно такие моменты. Перед каждым ходом — «шах, взятие, угроза».',
     action: {
       label: 'Тренировать эту привычку',
