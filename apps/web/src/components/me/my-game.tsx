@@ -2,6 +2,7 @@ import {
   analyzeFastErrors,
   buildDailySession,
   buildWeeklyPlan,
+  giftStats,
   habitGroup,
   lastGameReview,
   recentGames,
@@ -85,6 +86,7 @@ export async function MyGame({
       habit: habitStats(mistakes),
       tilt,
       fast: analyzeFastErrors(data.games, accounts).find((f) => f.timeClass === last.timeClass),
+      gifts: giftStats(data.games, accounts),
       now,
       trainHref,
     });

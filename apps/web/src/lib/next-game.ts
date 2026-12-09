@@ -2,10 +2,11 @@ import {
   motifGroup,
   SESSION_GAP_MS,
   type FastErrors,
+  type Gifts,
   type LastGameReview,
   type TiltReport,
 } from '@chess-prep/engine';
-import { percent } from './format';
+import { percent, plural } from './format';
 import { MOTIF_HABIT } from './motif-text';
 import { timesText, type habitStats } from './scout';
 
@@ -17,6 +18,9 @@ export interface NextGameTip {
 }
 
 type Habit = ReturnType<typeof habitStats>;
+
+/** Подарков упускаете много: от 20 его ошибок, и хотя бы 40% не наказаны. */
+const givesAway = (g: Gifts) => g.total >= 20 && (g.total - g.punished) / g.total >= 0.4;
 
 const decimal = (x: number) => x.toFixed(1).replace('.', ',');
 
@@ -45,6 +49,7 @@ export function nextGameTip({
   habit,
   tilt,
   fast,
+  gifts,
   now,
   trainHref,
 }: {
@@ -52,6 +57,8 @@ export function nextGameTip({
   habit: Habit;
   tilt: TiltReport;
   fast?: FastErrors;
+  /** Подарки соперника по всем разобранным партиям. */
+  gifts?: Gifts;
   now: number;
   trainHref: string;
 }): NextGameTip | null {
@@ -77,6 +84,14 @@ export function nextGameTip({
       title: 'Перед каждым ходом: шах, взятие, угроза',
       text: `В этой партии снова: вы ${MOTIF_HABIT.self[habit.type]} — ${timesText(habit.count, habit.games)}.`,
       action: habit.group ? { label: 'Тренировать эту привычку', href: train(habit.group) } : check,
+    };
+  }
+  const missed = last.gifts ? last.gifts.total - last.gifts.punished : 0;
+  if (missed > 0 && gifts && givesAway(gifts)) {
+    return {
+      title: 'После его хода: что он оставил без защиты?',
+      text: `В этой партии вы упустили ${missed} ${plural(missed, ['подарок', 'подарка', 'подарков'])} соперника, а всего наказываете ${gifts.punished} из ${gifts.total} его ошибок.`,
+      action: { label: 'Подарки соперника', href: train('gift') },
     };
   }
   const ratio = hasteRatio(fast);

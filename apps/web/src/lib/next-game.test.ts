@@ -48,4 +48,24 @@ describe('nextGameTip', () => {
     expect(nextGameTip({ ...base, last: last() })?.text).toContain('Главное, что стоит вам очков');
     expect(nextGameTip({ ...base, habit: null, last: last() })).toBeNull();
   });
+
+  it('упустили подарок, и это частая история — про подарки (раньше спешки)', () => {
+    const many = { total: 50, punished: 25 };
+    const tip = nextGameTip({
+      ...base,
+      fast,
+      gifts: many,
+      last: last({ gifts: { total: 3, punished: 1 } }),
+    });
+    expect(tip?.text).toBe(
+      'В этой партии вы упустили 2 подарка соперника, а всего наказываете 25 из 50 его ошибок.',
+    );
+    expect(tip?.action?.href).toBe('/train?chesscom=me&focus=gift');
+    // Обычно наказываете — не повод.
+    const fine = { total: 50, punished: 40 };
+    expect(
+      nextGameTip({ ...base, gifts: fine, last: last({ gifts: { total: 3, punished: 1 } }) })
+        ?.title,
+    ).not.toContain('оставил');
+  });
 });
