@@ -1,6 +1,7 @@
 import Link from 'next/link';
 import { cn } from '@/lib/utils';
 import type { TrainingFocus } from '@/lib/training-focus';
+import { ScrollToActive } from './scroll-to-active';
 
 /** «На сегодня» — тренировка, собранная сама (без ?focus), «Все позиции» — ?focus=all. */
 export type TabFocus = TrainingFocus | 'all' | 'today';
@@ -98,6 +99,7 @@ export function FocusTabs({
           })}
         </div>
       ))}
+      <ScrollToActive />
     </nav>
   );
 }
