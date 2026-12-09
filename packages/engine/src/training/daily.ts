@@ -12,12 +12,13 @@ export const DAILY_SIZE = 12;
 export const RECENT_DAYS = 3;
 
 /** Почему позиция попала в тренировку на сегодня. */
-export type DailyReason = 'review' | 'habit' | 'check' | 'recent' | 'fresh';
+export type DailyReason = 'review' | 'habit' | 'gift' | 'check' | 'recent' | 'fresh';
 
 /** Сколько позиций каждого вида берём (по порядку); остаток добирается новыми. */
 const QUOTA: Record<Exclude<DailyReason, 'fresh'>, number> = {
   review: 5,
   habit: 3,
+  gift: 2,
   check: 2,
   recent: 3,
 };
@@ -49,7 +50,8 @@ const byLoss = (a: TrainingPosition, b: TrainingPosition) => b.loss - a.loss;
 
 /**
  * Тренировка на сегодня — одна кнопка вместо выбора темы: что пора повторить (SM-2),
- * позиции главной привычки недели, «Проверка перед ходом», ошибки из партий последних
+ * позиции главной привычки недели, подарки соперника (если их часто упускаете),
+ * «Проверка перед ходом», ошибки из партий последних
  * дней и, если места осталось, самые дорогие новые ошибки. Позиции, которым ещё рано
  * на повтор, не берём.
  */
@@ -58,7 +60,14 @@ export function buildDailySession(
   cards: ReadonlyMap<string, CardState>,
   now: number,
   habit: MotifGroup | null,
-  size = DAILY_SIZE,
+  {
+    size = DAILY_SIZE,
+    gifts = false,
+  }: {
+    size?: number;
+    /** Подарки соперника упускаете часто (missesGifts) — 2 позиции «наказать его ошибку». */
+    gifts?: boolean;
+  } = {},
 ): DailySession {
   const due = positions
     .filter((p) => {
@@ -92,6 +101,12 @@ export function buildDailySession(
       QUOTA.habit,
     );
   }
+  if (gifts)
+    take(
+      fresh.filter((p) => p.gift !== undefined),
+      'gift',
+      QUOTA.gift,
+    );
   take(checkable, 'check', QUOTA.check);
   take(
     fresh
@@ -107,6 +122,7 @@ export function buildDailySession(
   const counts: Record<DailyReason, number> = {
     review: 0,
     habit: 0,
+    gift: 0,
     check: 0,
     recent: 0,
     fresh: 0,

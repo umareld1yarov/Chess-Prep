@@ -55,6 +55,15 @@ export function giftStats(
   return sum;
 }
 
+/**
+ * Подарки упускаете часто: от 20 ошибок соперника, и хотя бы 40% не наказаны. Тогда это
+ * привычка, которую стоит тренировать (совет на партию, позиции в тренировке на сегодня).
+ */
+export function missesGifts(g: Gifts): boolean {
+  return g.total >= MIN_GIFTS && (g.total - g.punished) / g.total >= MISSED_SHARE;
+}
+
+const MISSED_SHARE = 0.4;
 const DAY_MS = 24 * 60 * 60 * 1000;
 /** Подарков в каждом периоде, чтобы сравнивать. */
 const MIN_GIFTS = 20;

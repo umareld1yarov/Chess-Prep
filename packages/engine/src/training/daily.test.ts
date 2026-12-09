@@ -75,6 +75,18 @@ describe('buildDailySession', () => {
     expect(s.counts).toMatchObject({ review: 1, habit: 1, check: 1, recent: 1, fresh: 1 });
   });
 
+  it('подарки соперника — только если их часто упускаете, две позиции после привычки', () => {
+    const gifts = [0.3, 0.8, 0.5].map((loss) => pos({ loss, gift: { san: 'Nxd5' } }));
+    const plain = pos({ loss: 0.9 });
+    const without = buildDailySession([plain, ...gifts], new Map(), NOW, null);
+    expect(without.counts.gift).toBe(0);
+    const s = buildDailySession([plain, ...gifts], new Map(), NOW, null, { gifts: true });
+    // Самые дорогие подарки первыми, остальное — как обычно.
+    expect(s.items.slice(0, 2).map((p) => p.loss)).toEqual([0.8, 0.5]);
+    expect(s.reasons).toEqual(['gift', 'gift', 'fresh', 'fresh']);
+    expect(s.counts.gift).toBe(2);
+  });
+
   it('не больше DAILY_SIZE позиций, недобор — повторами сверх квоты', () => {
     const many = Array.from({ length: 30 }, () => pos());
     expect(buildDailySession(many, new Map(), NOW, null).items).toHaveLength(DAILY_SIZE);

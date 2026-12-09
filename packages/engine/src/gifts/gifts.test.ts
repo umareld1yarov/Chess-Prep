@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import type { MoveEval } from '../game';
 import { HERO, makeGame } from '../testing';
-import { gameGifts, giftStats, giftTrend } from './gifts';
+import { gameGifts, giftStats, giftTrend, missesGifts } from './gifts';
 
 // hero белыми: 1... e5?? — подарок, 2. Nf3? — упущен; 3... a6?? — подарок, 4. Ba4 — наказан.
 const MOVES = ['e4', 'e5', 'Nf3', 'Nc6', 'Bb5', 'a6', 'Ba4'];
@@ -54,5 +54,13 @@ describe('giftTrend', () => {
     expect(t.trend).toBe('better');
     // Мало подарков — без вывода.
     expect(giftTrend([half(NOW - DAY), half(NOW - 10 * DAY)], HERO, NOW).trend).toBeNull();
+  });
+});
+
+describe('missesGifts', () => {
+  it('часто упускаете — от 20 подарков и 40% не наказано', () => {
+    expect(missesGifts({ total: 19, punished: 0 })).toBe(false);
+    expect(missesGifts({ total: 50, punished: 30 })).toBe(true);
+    expect(missesGifts({ total: 50, punished: 31 })).toBe(false);
   });
 });

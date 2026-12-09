@@ -13,6 +13,8 @@ export function reasonLabel(
       return 'Повтор: пора вспомнить';
     case 'habit':
       return `Главная привычка недели: ${habit ? FOCUS_LABEL[habit] : 'ошибки'}`;
+    case 'gift':
+      return 'Подарок соперника: вы часто их упускаете';
     case 'check':
       return 'Проверка перед ходом';
     case 'recent':
@@ -28,6 +30,7 @@ export function dailyParts(daily: DailySession): string[] {
   const parts = [
     c.review > 0 && `${c.review} ${plural(c.review, ['повтор', 'повтора', 'повторов'])}`,
     c.habit > 0 && daily.habit && `${c.habit} — ${FOCUS_LABEL[daily.habit]}`,
+    c.gift > 0 && `${c.gift} — подарки соперника`,
     c.check > 0 &&
       `${c.check} ${plural(c.check, ['проверка', 'проверки', 'проверок'])} перед ходом`,
     c.recent > 0 && `${c.recent} из последних партий`,

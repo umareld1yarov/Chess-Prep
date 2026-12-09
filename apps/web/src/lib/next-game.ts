@@ -2,6 +2,7 @@ import {
   motifGroup,
   SESSION_GAP_MS,
   type FastErrors,
+  missesGifts,
   type Gifts,
   type LastGameReview,
   type TiltReport,
@@ -18,9 +19,6 @@ export interface NextGameTip {
 }
 
 type Habit = ReturnType<typeof habitStats>;
-
-/** Подарков упускаете много: от 20 его ошибок, и хотя бы 40% не наказаны. */
-const givesAway = (g: Gifts) => g.total >= 20 && (g.total - g.punished) / g.total >= 0.4;
 
 const decimal = (x: number) => x.toFixed(1).replace('.', ',');
 
@@ -87,7 +85,7 @@ export function nextGameTip({
     };
   }
   const missed = last.gifts ? last.gifts.total - last.gifts.punished : 0;
-  if (missed > 0 && gifts && givesAway(gifts)) {
+  if (missed > 0 && gifts && missesGifts(gifts)) {
     return {
       title: 'После его хода: что он оставил без защиты?',
       text: `В этой партии вы упустили ${missed} ${plural(missed, ['подарок', 'подарка', 'подарков'])} соперника, а всего наказываете ${gifts.punished} из ${gifts.total} его ошибок.`,

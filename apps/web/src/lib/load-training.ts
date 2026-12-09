@@ -3,7 +3,9 @@ import {
   analyzeProgress,
   buildDailySession,
   buildSession,
+  giftStats,
   habitGroup,
+  missesGifts,
   recentPositions,
   trainingPositions,
   type Attempt,
@@ -67,7 +69,11 @@ export async function loadTraining(
       : only.week
         ? listSession(recentPositions(all, now))
         : buildSession(positions, user.cards, now),
-    daily: mistakes ? buildDailySession(all, user.cards, now, habitGroup(mistakes)) : null,
+    daily: mistakes
+      ? buildDailySession(all, user.cards, now, habitGroup(mistakes), {
+          gifts: missesGifts(giftStats(games, accounts)),
+        })
+      : null,
     ...(effectSection && { effectSection }),
     counts: countByFocus(all),
     totalGames: games.length,

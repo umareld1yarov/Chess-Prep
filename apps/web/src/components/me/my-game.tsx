@@ -3,6 +3,7 @@ import {
   buildDailySession,
   buildWeeklyPlan,
   giftStats,
+  missesGifts,
   habitGroup,
   lastGameReview,
   recentGames,
@@ -76,7 +77,9 @@ export async function MyGame({
   }
   const habit = habitGroup(mistakes);
   const positions = trainingPositions(data.games, accounts);
-  const daily = buildDailySession(positions, user.cards, now, habit);
+  const daily = buildDailySession(positions, user.cards, now, habit, {
+    gifts: missesGifts(giftStats(data.games, accounts)),
+  });
   const last = game ? lastGameReview(data.games, accounts, game) : data.lastGame;
   const recent = recentGames(data.games, accounts);
   const tip =
