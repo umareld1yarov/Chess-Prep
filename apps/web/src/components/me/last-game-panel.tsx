@@ -1,4 +1,4 @@
-import type { LastGameReview } from '@chess-prep/engine';
+import type { LastGameReview, MotifGroup } from '@chess-prep/engine';
 import { Icon } from '@/components/icons';
 import { advantage, formatDate, TIME_CLASS_LABEL } from '@/lib/format';
 import { errorsText, OUTCOME_LABEL, timeControlLabel } from '@/lib/last-game-text';
@@ -14,7 +14,17 @@ const COLOR_TEXT = { white: 'белыми', black: 'чёрными' } as const;
  * Первое в «Моей игре»: самая свежая партия — что в ней решило исход, 2–3 момента
  * с доской, «Разобрать» и «Переиграть с этого момента». Сыграл → зашёл → понял.
  */
-export function LastGamePanel({ game, query }: { game: LastGameReview; query: ReportQuery }) {
+export function LastGamePanel({
+  game,
+  query,
+  habit,
+  trainHref,
+}: {
+  game: LastGameReview;
+  query: ReportQuery;
+  habit: MotifGroup | null;
+  trainHref: string;
+}) {
   const opponent = `${game.opponent.username}${game.opponent.rating ? ` (${game.opponent.rating})` : ''}`;
   const details = [
     `${TIME_CLASS_LABEL[game.timeClass]} ${timeControlLabel(game.timeControl)}`.trim(),
@@ -64,7 +74,7 @@ export function LastGamePanel({ game, query }: { game: LastGameReview; query: Re
             )}
           </ul>
           {game.moments.length > 0 ? (
-            <LastGameMoments game={game} query={query} />
+            <LastGameMoments game={game} query={query} habit={habit} trainHref={trainHref} />
           ) : (
             <p className="text-sm text-muted">
               Ни вы, ни соперник всерьёз не ошиблись — чистая партия.

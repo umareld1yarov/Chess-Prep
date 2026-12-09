@@ -64,12 +64,8 @@ export async function MyGame({
       />
     );
   }
-  const daily = buildDailySession(
-    trainingPositions(data.games, accounts),
-    user.cards,
-    now,
-    habitGroup(mistakes),
-  );
+  const habit = habitGroup(mistakes);
+  const daily = buildDailySession(trainingPositions(data.games, accounts), user.cards, now, habit);
 
   return (
     <div className="grid gap-6">
@@ -87,7 +83,9 @@ export async function MyGame({
               autoStart
             />
           )}
-          {data.lastGame && <LastGamePanel game={data.lastGame} query={query} />}
+          {data.lastGame && (
+            <LastGamePanel game={data.lastGame} query={query} habit={habit} trainHref={trainHref} />
+          )}
           <div className="grid gap-6 xl:grid-cols-[minmax(0,1fr)_minmax(0,1.25fr)]">
             <TodayPanel daily={daily} attempts={user.attempts} trainHref={trainHref} />
             <PlanPanel plan={plan} now={now} trainHref={trainHref} detailHref={detailHref} />

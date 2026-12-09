@@ -2,7 +2,12 @@
 
 import { useState } from 'react';
 import Link from 'next/link';
-import type { KeyMoment, LastGameReview } from '@chess-prep/engine';
+import {
+  motifGroup,
+  type KeyMoment,
+  type LastGameReview,
+  type MotifGroup,
+} from '@chess-prep/engine';
 import { StaticBoard, type BoardArrow } from '@/components/analysis/static-board';
 import { MistakeBoard } from '@/components/report/mistake-list';
 import { sanToUci } from '@/lib/analysis/variation';
@@ -11,6 +16,7 @@ import { figurineText } from '@/lib/figurine';
 import { momentText } from '@/lib/last-game-text';
 import type { ReportQuery } from '@/lib/load-report';
 import { replayHref } from '@/lib/replay-params';
+import { FOCUS_LABEL } from '@/lib/training-focus';
 import { cn } from '@/lib/utils';
 
 const arrow = (uci: string | null | undefined, color: string): BoardArrow[] =>
@@ -27,10 +33,25 @@ function arrowsOf(moment: KeyMoment): BoardArrow[] {
   return [...arrow(best, ARROW_BEST), ...(played !== best ? arrow(played, ARROW_PLAYED) : [])];
 }
 
+/** Своя ошибка той же темы, что главная привычка недели. */
+const isHabit = (m: KeyMoment, habit: MotifGroup | null) =>
+  habit !== null && m.kind !== 'punished' && motifGroup(m.mistake.motif.type) === habit;
+
 const BUTTON = 'rounded-lg px-3 py-1.5 text-sm transition-colors';
 
 /** 2–3 момента партии карточками; «Разобрать» открывает доску анализа под ними (одну). */
-export function LastGameMoments({ game, query }: { game: LastGameReview; query: ReportQuery }) {
+export function LastGameMoments({
+  game,
+  query,
+  habit = null,
+  trainHref,
+}: {
+  game: LastGameReview;
+  query: ReportQuery;
+  /** Главная привычка недели: такие моменты помечаем и ведём в тренировку темы. */
+  habit?: MotifGroup | null;
+  trainHref?: string;
+}) {
   const [open, setOpen] = useState<number | null>(null);
   const opened = game.moments.find((m) => m.ply === open);
   return (
@@ -57,6 +78,19 @@ export function LastGameMoments({ game, query }: { game: LastGameReview; query: 
                   {title}
                 </p>
                 <p className="text-sm leading-relaxed text-stone-700">{figurineText(text)}</p>
+                {habit && isHabit(moment, habit) && (
+                  <p className="text-sm text-amber-800">
+                    Снова ваша главная привычка — {FOCUS_LABEL[habit]}.{' '}
+                    {trainHref && (
+                      <Link
+                        href={`${trainHref}&focus=${habit}`}
+                        className="underline underline-offset-4 hover:text-ink"
+                      >
+                        Тренировать
+                      </Link>
+                    )}
+                  </p>
+                )}
               </div>
               <div className="flex flex-wrap gap-2">
                 <button
