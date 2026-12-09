@@ -4,7 +4,9 @@ import { HARDER_BY, type BotStyle } from '@chess-prep/engine';
 import { Button } from '@/components/ui/button';
 import { bookPlies, type GamePly, type GameResult } from '@/lib/bot/game';
 import { figurine } from '@/lib/figurine';
+import { MOTIF_LABEL } from '@/lib/motif-text';
 import { cn } from '@/lib/utils';
+import { BotErrors } from './bot-errors';
 
 export type BotLevel = 'like' | 'harder';
 
@@ -23,12 +25,22 @@ const REASON: Record<GameResult['reason'], string> = {
 };
 const SECONDARY = 'border border-stone-200 bg-sheet text-ink hover:bg-stone-50';
 
+/** «Чаще всего: фигуры без защиты, вилки» — два главных вида его ошибок. */
+function habitsText(like: BotStyle): string {
+  const top = Object.entries(like.motifs ?? {})
+    .filter(([type]) => type !== 'other')
+    .sort((a, b) => (b[1] ?? 0) - (a[1] ?? 0))
+    .slice(0, 2)
+    .map(([type]) => MOTIF_LABEL[type as keyof typeof MOTIF_LABEL]);
+  return top.length > 0 ? ` Ошибки — его виды, чаще всего: ${top.join(', ')}.` : '';
+}
+
 function levelHint(level: BotLevel, like: BotStyle): string {
   if (level === 'harder') {
     return `Сила около ${like.rating + HARDER_BY} и без его привычных ошибок: проверка на прочность.`;
   }
   return like.fromGames
-    ? `Сила около ${like.rating}, ошибается так же часто, как в своих разобранных партиях — по фазам.`
+    ? `Сила около ${like.rating}, ошибается так же часто, как в своих разобранных партиях — по фазам.${habitsText(like)}`
     : `Сила около ${like.rating}, ошибки — как обычно на этом рейтинге: его партии ещё не разобраны.`;
 }
 
@@ -36,6 +48,9 @@ function levelHint(level: BotLevel, like: BotStyle): string {
 function bookNote(history: GamePly[]): string | null {
   const fromBook = bookPlies(history);
   const firstEngine = history.findIndex((p) => p.source === 'engine');
+  if (firstEngine >= 0 && fromBook === 0) {
+    return 'Такого начала в его партиях не было: за него сразу играет бот его силы.';
+  }
   if (firstEngine >= 0) {
     return `С ${Math.ceil((firstEngine + 1) / 2)}-го хода за него играет бот его силы, до этого — его ходы из партий.`;
   }
@@ -95,6 +110,7 @@ export function BotPanel(props: {
         <p className="font-semibold">{props.myTurn ? 'Ваш ход' : 'Соперник думает…'}</p>
       )}
       {note && <p className="text-sm text-muted">{note}</p>}
+      {result && <BotErrors history={history} like={props.like} />}
 
       {history.length > 0 && !props.review && (
         <p className="flex max-h-40 flex-wrap gap-x-1.5 gap-y-1 overflow-y-auto text-sm">

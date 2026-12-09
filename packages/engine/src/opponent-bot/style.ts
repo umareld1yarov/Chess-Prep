@@ -1,4 +1,6 @@
 import type { MistakeSection } from '../mistakes/report';
+import type { MotifType } from '../mistakes/motif';
+import { MOTIF_MIN_COUNT } from '../mistakes/motif-stats';
 import { GAME_PHASES, type GamePhase } from '../mistakes/phase';
 
 /** Как часто бот ошибается в фазе: вероятность ошибки и зевка на один его ход. */
@@ -15,6 +17,11 @@ export interface BotStyle {
   spread: number;
   /** Ошибки взяты из его разобранных партий, а не прикинуты по рейтингу. */
   fromGames: boolean;
+  /**
+   * Какие ошибки он делает: доля каждого вида среди названных простыми словами.
+   * Нет — вид ошибки не важен, бот берёт самую «дешёвую».
+   */
+  motifs?: Partial<Record<MotifType, number>>;
 }
 
 /** Опорные точки по рейтингу: ошибок и зевков на ход, разброс. Между ними — линейно. */
@@ -71,7 +78,14 @@ export function opponentStyle(rating: number, section?: MistakeSection): BotStyl
     };
     used = true;
   }
-  return { ...base, errors, fromGames: used };
+  return { ...base, errors, fromGames: used, ...motifShares(section) };
+}
+
+/** Доли видов его ошибок, если названных достаточно для вывода. */
+function motifShares(section: MistakeSection): Pick<BotStyle, 'motifs'> {
+  const named = section.motifs.reduce((sum, m) => sum + m.count, 0);
+  if (named < MOTIF_MIN_COUNT) return {};
+  return { motifs: Object.fromEntries(section.motifs.map((m) => [m.type, m.count / named])) };
 }
 
 /** «Сложнее»: на 200 пунктов сильнее и без его привычных ошибок. */

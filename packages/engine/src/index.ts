@@ -133,5 +133,11 @@ export {
   type BotStyle,
   type PhaseErrors,
 } from './opponent-bot/style';
-export { chooseBotMove, type BotCandidate, type BotIntent } from './opponent-bot/choose';
+export {
+  chooseBotMove,
+  type BotCandidate,
+  type BotIntent,
+  type MotifOf,
+} from './opponent-bot/choose';
+export { classifyMistake } from './mistakes/motif';
 export { phaseOf } from './mistakes/phase';

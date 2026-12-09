@@ -64,7 +64,8 @@ export function BotGame({
       if (san) return gamePly(fen, san, 'opponent', 'book');
       engine.current ??= new BrowserEngine(BOT_MULTI_PV);
       const move = await botMove(engine.current, fen, history.length, style);
-      return move && gamePly(fen, toBoardMove(move.uci), 'opponent', 'engine');
+      const ply = move && gamePly(fen, toBoardMove(move.uci), 'opponent', 'engine');
+      return ply && { ...ply, intent: move.intent, ...(move.motif && { motif: move.motif }) };
     };
     void think().then(async (ply) => {
       await new Promise((r) => setTimeout(r, Math.max(0, MIN_THINK_MS - (Date.now() - started))));

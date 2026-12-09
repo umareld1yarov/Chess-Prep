@@ -1,4 +1,5 @@
 import { describe, expect, it } from 'vitest';
+import type { MotifType } from '../mistakes/motif';
 import type { MistakeSection } from '../mistakes/report';
 import { chooseBotMove } from './choose';
 import { harderStyle, opponentStyle, ratingStyle } from './style';
@@ -37,6 +38,7 @@ describe('opponentStyle', () => {
       { phase: 'middlegame', moves: 400, errors: 24, rate: 0.06 },
       { phase: 'endgame', moves: 20, errors: 4, rate: 0.2 },
     ],
+    motifs: [],
   } as unknown as MistakeSection;
 
   it('берёт его частоту ошибок по фазам, где ходов достаточно', () => {
@@ -82,5 +84,54 @@ describe('chooseBotMove', () => {
     const safe = CANDIDATES.slice(0, 2);
     expect(chooseBotMove(safe, style, 'middlegame', seq(0, 0.1))?.intent).toBe('normal');
     expect(chooseBotMove([], style, 'middlegame', seq(0))).toBeNull();
+  });
+});
+
+describe('ошибки его видов', () => {
+  const style = { ...ratingStyle(1500), motifs: { fork: 0.8, hanging: 0.2 } };
+  const pool = [
+    { uci: 'a2a3', loss: 0 },
+    { uci: 'h2h4', loss: 0.31 },
+    { uci: 'g1h3', loss: 0.45 },
+  ];
+  const motifOf = (c: { uci: string }): MotifType => (c.uci === 'g1h3' ? 'fork' : 'other');
+
+  it('чаще выбирает его вид ошибки, даже если она дороже', () => {
+    const picks = Array.from({ length: 20 }, (_, i) =>
+      chooseBotMove(pool, style, 'middlegame', seq(0, (i + 0.5) / 20), motifOf),
+    );
+    const forks = picks.filter((p) => p?.move.uci === 'g1h3').length;
+    expect(forks).toBeGreaterThan(14);
+    expect(picks[0]?.intent).toBe('blunder');
+    expect(picks.find((p) => p?.move.uci === 'g1h3')?.motif).toBe('fork');
+  });
+
+  it('без его видов — самая дешёвая, вид всё равно назван', () => {
+    const plain = ratingStyle(1500);
+    expect(chooseBotMove(pool, plain, 'middlegame', seq(0), motifOf)).toEqual({
+      move: pool[1],
+      intent: 'blunder',
+      motif: 'other',
+    });
+  });
+});
+
+describe('opponentStyle: виды ошибок', () => {
+  const base = {
+    insufficientData: false,
+    perGame: { inaccuracy: 1, mistake: 1, blunder: 1 },
+    phases: [],
+  };
+  it('доли — среди названных, мало ошибок — без видов', () => {
+    const many = {
+      ...base,
+      motifs: [
+        { type: 'hanging', count: 6 },
+        { type: 'fork', count: 2 },
+      ],
+    } as unknown as MistakeSection;
+    expect(opponentStyle(1500, many).motifs).toEqual({ hanging: 0.75, fork: 0.25 });
+    const few = { ...base, motifs: [{ type: 'fork', count: 2 }] } as unknown as MistakeSection;
+    expect(opponentStyle(1500, few).motifs).toBeUndefined();
   });
 });

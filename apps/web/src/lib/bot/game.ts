@@ -3,7 +3,9 @@ import {
   BOOK_MAX_PLY,
   bookMoves,
   pickBookMove,
+  type BotIntent,
   type Color,
+  type MotifType,
   type OpponentBook,
 } from '@chess-prep/engine';
 import type { BoardMove } from '../analysis/board-input';
@@ -16,6 +18,9 @@ export interface GamePly {
   fen: string;
   by: 'me' | 'opponent';
   source: 'me' | 'book' | 'engine';
+  /** Ход бота от движка: нормальный, ошибка или зевок и какого вида. */
+  intent?: BotIntent;
+  motif?: MotifType;
 }
 
 export type GameResult = {
@@ -64,3 +69,9 @@ export function bookReply(book: OpponentBook, history: readonly GamePly[]): stri
 /** Сколько первых ходов соперник сыграл по своим партиям. */
 export const bookPlies = (history: readonly GamePly[]) =>
   history.filter((p) => p.source === 'book').length;
+
+/** Ошибки и зевки бота в партии — показываем после неё. */
+export const botErrors = (history: readonly GamePly[]) =>
+  history
+    .map((ply, index) => ({ ply, index }))
+    .filter(({ ply }) => ply.intent === 'mistake' || ply.intent === 'blunder');
