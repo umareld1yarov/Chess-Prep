@@ -31,7 +31,7 @@ export function weekVerdict(games: number, trainedDays: number): string {
     return 'Неделя без партий и тренировок — начните с одной партии.';
   if (games === 0) return 'Партий не было, но вы тренировались — хорошая подготовка.';
   if (trainedDays === 0) {
-    return 'Партии были, а тренировки нет: 10 минут в день на свои ошибки — и через пару недель проверим, стали ли они реже.';
+    return 'Партии были, а тренировок не было: 10 минут в день на свои ошибки — и через пару недель проверим, стали ли они реже.';
   }
   if (trainedDays >= 5) return 'Почти каждый день с тренировкой — отличный ритм, держите его.';
   return 'Играли и тренировались — держите ритм: короткая тренировка каждый день.';
@@ -47,11 +47,11 @@ export function giftsNote({ total, punished }: { total: number; punished: number
 const share = (g: { total: number; punished: number }) =>
   `${Math.round((g.punished / g.total) * 100)}%`;
 
-/** «Лучше, чем за 4 недели до: 52% → 70%» — только при выводе; мало данных — пусто. */
+/** «Лучше, чем за 4 недели до этого: было 52%, стало 70%»; мало данных — пусто. */
 export function giftsTrendText(t: GiftTrend): string | null {
   if (t.trend === null) return null;
-  const numbers = `${share(t.earlier)} → ${share(t.recent)}`;
-  if (t.trend === 'better') return `Лучше, чем за 4 недели до: ${numbers}.`;
-  if (t.trend === 'worse') return `Хуже, чем за 4 недели до: ${numbers}.`;
-  return `За 4 недели до — ${numbers}: разница пока может быть случайной.`;
+  const numbers = `было ${share(t.earlier)}, стало ${share(t.recent)}`;
+  if (t.trend === 'better') return `Лучше, чем за 4 недели до этого: ${numbers}.`;
+  if (t.trend === 'worse') return `Хуже, чем за 4 недели до этого: ${numbers}.`;
+  return `За 4 недели до этого ${numbers}: разница пока может быть случайной.`;
 }
