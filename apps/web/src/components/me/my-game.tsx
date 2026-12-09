@@ -20,7 +20,7 @@ import { MistakesPanel } from './mistakes-panel';
 import { OpeningsPanel } from './openings-panel';
 import { PlanPanel } from './plan-panel';
 import { ProgressPanel } from './progress-panel';
-import { ScoutBanner } from './scout-banner';
+import { LinkBanner } from './link-banner';
 import { TiltPanel } from './tilt-panel';
 import { TimePanel } from './time-panel';
 import { TodayPanel } from './today-panel';
@@ -91,7 +91,20 @@ export async function MyGame({
             <PlanPanel plan={plan} now={now} trainHref={trainHref} detailHref={detailHref} />
           </div>
           <HabitHero report={mistakes} perspective="self" trainHref={trainHref} />
-          <ScoutBanner href={`/me/scout?${new URLSearchParams({ ...query })}`} />
+          <div className="grid gap-6 lg:grid-cols-2">
+            <LinkBanner
+              href={`/me/week?${new URLSearchParams({ ...query })}`}
+              icon="calendar"
+              title="Итоги недели"
+              text="Партии и тренировка за 7 дней, самые дорогие ошибки и что дальше."
+            />
+            <LinkBanner
+              href={`/me/scout?${new URLSearchParams({ ...query })}`}
+              icon="versus"
+              title="Как вас будут готовить соперники"
+              text="Куда вас поведут, на чём будут ловить — и партия против самого себя."
+            />
+          </div>
           <div className="grid gap-6 xl:grid-cols-[minmax(0,1fr)_minmax(0,1.25fr)]">
             <ProgressPanel
               progress={progress}

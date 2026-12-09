@@ -184,3 +184,11 @@ export {
   type EffectVerdict,
   type ThemeEffect,
 } from './training/effect';
+export {
+  WEEK_COSTLIEST,
+  weekGames,
+  weekTraining,
+  type WeekGames,
+  type WeekMistake,
+  type WeekTraining,
+} from './week/week-summary';
