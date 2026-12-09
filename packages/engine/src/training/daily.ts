@@ -1,0 +1,123 @@
+import { motifGroup, type MotifGroup } from '../mistakes/motif-group';
+import { mainMotif } from '../mistakes/motif-stats';
+import type { MistakeReport } from '../mistakes/report';
+import type { TrainingPosition } from './positions';
+import type { CardState } from './spaced-repetition';
+
+const DAY_MS = 24 * 60 * 60 * 1000;
+
+/** Позиций в тренировке на сегодня: ~1 минута на позицию — 10–15 минут. */
+export const DAILY_SIZE = 12;
+/** «Партии последних дней»: сыгранные не раньше стольких дней назад. */
+export const RECENT_DAYS = 3;
+
+/** Почему позиция попала в тренировку на сегодня. */
+export type DailyReason = 'review' | 'habit' | 'check' | 'recent' | 'fresh';
+
+/** Сколько позиций каждого вида берём (по порядку); остаток добирается новыми. */
+const QUOTA: Record<Exclude<DailyReason, 'fresh'>, number> = {
+  review: 5,
+  habit: 3,
+  check: 2,
+  recent: 3,
+};
+
+export interface DailySession {
+  items: TrainingPosition[];
+  /** Для каждой позиции — почему она здесь. */
+  reasons: DailyReason[];
+  /** Позиции с шагом «Проверка перед ходом»: сначала ответ соперника, потом свой ход. */
+  steps: ('check' | null)[];
+  counts: Record<DailyReason, number>;
+  /** Тема главной привычки, по которой подобраны позиции; null — привычки нет. */
+  habit: MotifGroup | null;
+  /** Позиций из ошибок всего — чтобы честно сказать, если тренировать нечего. */
+  total: number;
+}
+
+/**
+ * Тема главной привычки: как задача недели — главный вид ошибки в основном контроле
+ * (где больше всего разобранных партий). null — данных мало или для темы нет тренировки.
+ */
+export function habitGroup(report: MistakeReport): MotifGroup | null {
+  const section = report.sections.find((s) => !s.insufficientData);
+  const main = section && mainMotif(section.motifs);
+  return main ? motifGroup(main.type) : null;
+}
+
+const byLoss = (a: TrainingPosition, b: TrainingPosition) => b.loss - a.loss;
+
+/**
+ * Тренировка на сегодня — одна кнопка вместо выбора темы: что пора повторить (SM-2),
+ * позиции главной привычки недели, «Проверка перед ходом», ошибки из партий последних
+ * дней и, если места осталось, самые дорогие новые ошибки. Позиции, которым ещё рано
+ * на повтор, не берём.
+ */
+export function buildDailySession(
+  positions: readonly TrainingPosition[],
+  cards: ReadonlyMap<string, CardState>,
+  now: number,
+  habit: MotifGroup | null,
+  size = DAILY_SIZE,
+): DailySession {
+  const due = positions
+    .filter((p) => {
+      const card = cards.get(p.id);
+      return card !== undefined && card.dueAt <= now;
+    })
+    .sort((a, b) => (cards.get(a.id)?.dueAt ?? 0) - (cards.get(b.id)?.dueAt ?? 0));
+  const fresh = positions.filter((p) => !cards.has(p.id)).sort(byLoss);
+  // Проверку делаем на новой позиции или на той, что пора повторить.
+  const dueIds = new Set(due.map((p) => p.id));
+  const checkable = positions
+    .filter((p) => p.threat !== undefined && (!cards.has(p.id) || dueIds.has(p.id)))
+    .sort(byLoss);
+
+  const picked = new Map<string, { p: TrainingPosition; reason: DailyReason }>();
+  const take = (list: readonly TrainingPosition[], reason: DailyReason, n: number) => {
+    let added = 0;
+    for (const p of list) {
+      if (added >= n || picked.size >= size) break;
+      if (picked.has(p.id)) continue;
+      picked.set(p.id, { p, reason });
+      added += 1;
+    }
+  };
+
+  take(due, 'review', QUOTA.review);
+  if (habit) {
+    take(
+      fresh.filter((p) => motifGroup(p.motif.type) === habit),
+      'habit',
+      QUOTA.habit,
+    );
+  }
+  take(checkable, 'check', QUOTA.check);
+  take(
+    fresh
+      .filter((p) => p.playedAt >= now - RECENT_DAYS * DAY_MS)
+      .sort((a, b) => b.playedAt - a.playedAt),
+    'recent',
+    QUOTA.recent,
+  );
+  take(fresh, 'fresh', size);
+  take(due, 'review', size);
+
+  const chosen = [...picked.values()];
+  const counts: Record<DailyReason, number> = {
+    review: 0,
+    habit: 0,
+    check: 0,
+    recent: 0,
+    fresh: 0,
+  };
+  for (const c of chosen) counts[c.reason] += 1;
+  return {
+    items: chosen.map((c) => c.p),
+    reasons: chosen.map((c) => c.reason),
+    steps: chosen.map((c) => (c.reason === 'check' ? 'check' : null)),
+    counts,
+    habit,
+    total: positions.length,
+  };
+}

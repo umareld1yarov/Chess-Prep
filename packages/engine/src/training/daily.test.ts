@@ -1,0 +1,106 @@
+import { describe, expect, it } from 'vitest';
+import type { MistakeMotif } from '../mistakes/motif';
+import type { TrainingPosition } from './positions';
+import { buildDailySession, DAILY_SIZE } from './daily';
+import type { CardState } from './spaced-repetition';
+import { addDays, daysBetween, streakDays, trainingDays, weakestTheme } from './streak';
+
+const NOW = Date.UTC(2026, 11, 10, 12);
+const DAY = 24 * 60 * 60 * 1000;
+
+let n = 0;
+function pos(over: Partial<TrainingPosition> & { motifType?: MistakeMotif['type'] } = {}) {
+  n += 1;
+  const { motifType = 'other', ...rest } = over;
+  return {
+    id: `lichess:g${n}:10`,
+    fen: '8/8/8/8/8/8/8/8 w - - 0 1',
+    color: 'white',
+    moveNumber: 6,
+    playedSan: 'e4',
+    bestSan: 'd4',
+    bestUci: 'd2d4',
+    line: ['d4'],
+    kind: 'mistake',
+    phase: 'middlegame',
+    loss: 0.3,
+    url: '',
+    playedAt: NOW - 30 * DAY,
+    timeClass: 'rapid',
+    clock: null,
+    timeTrouble: false,
+    opening: null,
+    motif: { type: motifType },
+    winning: false,
+    sacrifice: false,
+    ...rest,
+  } as TrainingPosition;
+}
+
+const card = (dueAt: number, intervalDays = 1): CardState => ({
+  reps: 1,
+  intervalDays,
+  dueAt,
+  lapses: 0,
+});
+
+describe('buildDailySession', () => {
+  it('повторы, привычка, проверка, свежие партии, затем новые — без «ещё рано»', () => {
+    const review = pos();
+    const later = pos();
+    const habit = pos({ motifType: 'hanging', loss: 0.5 });
+    const check = pos({ threat: { san: 'Qxf7', uci: 'd8f7' } as never });
+    const recent = pos({ playedAt: NOW - DAY });
+    const fresh = pos({ loss: 0.9 });
+    const cards = new Map([
+      [review.id, card(NOW - DAY)],
+      [later.id, card(NOW + DAY)],
+    ]);
+    const s = buildDailySession(
+      [review, later, habit, check, recent, fresh],
+      cards,
+      NOW,
+      'hanging',
+    );
+    expect(s.items.map((p) => p.id)).toEqual([review.id, habit.id, check.id, recent.id, fresh.id]);
+    expect(s.reasons).toEqual(['review', 'habit', 'check', 'recent', 'fresh']);
+    expect(s.steps).toEqual([null, null, 'check', null, null]);
+    expect(s.counts).toMatchObject({ review: 1, habit: 1, check: 1, recent: 1, fresh: 1 });
+  });
+
+  it('не больше DAILY_SIZE позиций, недобор — повторами сверх квоты', () => {
+    const many = Array.from({ length: 30 }, () => pos());
+    expect(buildDailySession(many, new Map(), NOW, null).items).toHaveLength(DAILY_SIZE);
+    const dues = Array.from({ length: 8 }, () => pos());
+    const cards = new Map(dues.map((p, i) => [p.id, card(NOW - i * DAY)]));
+    const s = buildDailySession(dues, cards, NOW, null);
+    expect(s.counts.review).toBe(8);
+  });
+});
+
+describe('streak', () => {
+  it('дни подряд до сегодня или до вчера', () => {
+    const today = '2026-12-10';
+    expect(streakDays(['2026-12-08', '2026-12-09', '2026-12-10'], today)).toBe(3);
+    expect(streakDays(['2026-12-08', '2026-12-09'], today)).toBe(2);
+    expect(streakDays(['2026-12-07', '2026-12-09'], today)).toBe(1);
+    expect(streakDays(['2026-12-01'], today)).toBe(0);
+    expect(addDays('2026-12-31', 1)).toBe('2027-01-01');
+    expect(daysBetween('2026-12-01', '2026-12-10')).toBe(9);
+  });
+
+  it('итоги по дням и самая проблемная тема', () => {
+    const attempts = [
+      { day: '2026-12-10', correct: true, themes: ['hanging'] },
+      { day: '2026-12-10', correct: false, themes: ['hanging', 'blunders'] },
+      { day: '2026-12-09', correct: false, themes: ['tactics'] },
+      { day: '2026-12-09', correct: false, themes: ['tactics'] },
+    ];
+    expect(trainingDays(attempts)).toEqual([
+      { day: '2026-12-09', solved: 0, total: 2 },
+      { day: '2026-12-10', solved: 1, total: 2 },
+    ]);
+    expect(weakestTheme(attempts, ['hanging', 'tactics'])).toBe('tactics');
+    expect(weakestTheme(attempts.slice(0, 1), ['hanging'])).toBeNull();
+  });
+});

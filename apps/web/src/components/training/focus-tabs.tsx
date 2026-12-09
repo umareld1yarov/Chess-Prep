@@ -2,13 +2,16 @@ import Link from 'next/link';
 import { cn } from '@/lib/utils';
 import type { TrainingFocus } from '@/lib/training-focus';
 
-type Tab = { focus: TrainingFocus | 'all'; label: string };
+/** «На сегодня» — тренировка, собранная сама (без ?focus), «Все позиции» — ?focus=all. */
+export type TabFocus = TrainingFocus | 'all' | 'today';
+type Tab = { focus: TabFocus; label: string };
 
 /** Темы группами: по виду ошибки, по фазе партии, по тактической теме. */
 const GROUPS: { title: string | null; tabs: Tab[] }[] = [
   {
     title: null,
     tabs: [
+      { focus: 'today', label: 'На сегодня' },
       { focus: 'all', label: 'Все позиции' },
       { focus: 'blunders', label: 'Зевки' },
       { focus: 'time', label: 'Цейтнот' },
@@ -50,8 +53,8 @@ export function FocusTabs({
   counts,
   baseQuery,
 }: {
-  current: TrainingFocus | undefined;
-  counts: Record<TrainingFocus | 'all', number>;
+  current: TabFocus;
+  counts: Record<TabFocus, number>;
   /** Ники из адреса (?chesscom=…), к ним добавляется focus. */
   baseQuery: string;
 }) {
@@ -67,8 +70,10 @@ export function FocusTabs({
           )}
           {g.tabs.map(({ focus, label }) => {
             const params = new URLSearchParams(baseQuery);
-            if (focus !== 'all') params.set('focus', focus);
-            const active = (current ?? 'all') === focus;
+            if (focus !== 'today') params.set('focus', focus);
+            // Тренировка на сегодня — по всем дебютам.
+            else params.delete('opening');
+            const active = current === focus;
             const empty = counts[focus] === 0;
             return (
               <Link

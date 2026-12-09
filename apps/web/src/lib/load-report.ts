@@ -10,6 +10,7 @@ import {
   lastGameReview,
   type LastGameReview,
   type BrilliantReport,
+  type Game,
   type MissedWinsReport,
   type MistakeReport,
   type PlayerAccount,
@@ -94,6 +95,8 @@ export interface LoadedReport {
   mainTimeClass: TimeClass | null;
   /** Прогресс главного контроля по неделям — для графиков. */
   weekly: { timeClass: TimeClass | null; weeks: WeekPoint[] };
+  /** Все скачанные партии (без выбора периода) — для тренировки на сегодня. */
+  games: Game[];
   /** Самая свежая партия с ключевыми моментами — только в своей игре. */
   lastGame: LastGameReview | null;
   errors: AccountError[];
@@ -140,6 +143,7 @@ export async function loadReport(
       timeClass,
       weeks: timeClass ? weeklyProgress(loaded.games, accounts, timeClass, now) : [],
     },
+    games: loaded.games,
     lastGame: perspective === 'self' ? lastGameReview(loaded.games, accounts) : null,
     errors: loaded.errors,
   };

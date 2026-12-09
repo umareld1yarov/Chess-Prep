@@ -6,15 +6,18 @@ export function TrainingStats({
   session,
   analyzedGames,
   totalGames,
+  today,
 }: {
   session: TrainingSession;
+  /** Состав тренировки на сегодня: повторы и новые в ней (вместо обычной сессии). */
+  today?: { due: number; fresh: number };
   analyzedGames: number;
   totalGames: number;
 }) {
   const share = session.total > 0 ? session.learned / session.total : 0;
   const rows = [
-    { label: 'Пора повторить', value: session.due },
-    { label: 'Новых в сессии', value: session.fresh },
+    { label: 'Пора повторить', value: today?.due ?? session.due },
+    { label: 'Новых в сессии', value: today?.fresh ?? session.fresh },
   ];
   return (
     <section className="grid gap-4 rounded-xl border border-stone-200 bg-sheet p-5">

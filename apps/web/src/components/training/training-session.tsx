@@ -2,54 +2,23 @@
 
 import { useState, useTransition } from 'react';
 import { useRouter } from 'next/navigation';
-import type { TrainingPosition } from '@chess-prep/engine';
+import type { DailyReason, MotifGroup, TrainingPosition } from '@chess-prep/engine';
 import { recordAnswer } from '@/app/train/actions';
 import { Button } from '@/components/ui/button';
-import { cn } from '@/lib/utils';
+import { localDay } from '@/lib/day';
+import { reasonLabel } from '@/lib/daily-text';
+import { positionThemes } from '@/lib/training-focus';
+import { addAttempt } from '@/lib/training-history';
+import { DaySummary } from './day-summary';
 import { Puzzle, type PuzzleResult } from './puzzle';
+import { SessionProgress } from './session-progress';
 import { ThreatStep, type StepMode } from './threat-step';
 
-const CELL: Record<PuzzleResult, string> = {
-  correct: 'bg-win',
-  wrong: 'bg-loss',
-  unchecked: 'bg-stone-400',
-};
-
-/**
- * Ход сессии полосой из отрезков: зелёный — решено, красный — нет, серый — ход
- * не успели проверить, акцент — текущая позиция.
- */
-function SessionProgress({
-  total,
-  index,
-  answers,
-}: {
-  total: number;
-  index: number;
-  answers: PuzzleResult[];
-}) {
-  const solved = answers.filter((a) => a === 'correct').length;
-  return (
-    <div className="grid gap-2 text-sm text-muted">
-      <div className="flex gap-1" aria-hidden>
-        {Array.from({ length: total }, (_, i) => {
-          const answer = answers[i];
-          return (
-            <span
-              key={i}
-              className={cn(
-                'h-1.5 flex-1 rounded-full',
-                answer ? CELL[answer] : i === index ? 'bg-felt/50' : 'bg-stone-200',
-              )}
-            />
-          );
-        })}
-      </div>
-      <span>
-        Позиция {Math.min(index + 1, total)} из {total}, решено {solved}
-      </span>
-    </div>
-  );
+/** Тренировка на сегодня: почему каждая позиция здесь и у каких — шаг «Проверка». */
+export interface DailyPlan {
+  reasons: DailyReason[];
+  steps: ('check' | null)[];
+  habit: MotifGroup | null;
 }
 
 /** Сессия из нескольких позиций: решаем по одной, в конце — итог. */
@@ -57,6 +26,7 @@ export function TrainingSessionView({
   items,
   signedIn,
   step,
+  daily,
 }: {
   items: TrainingPosition[];
   signedIn: boolean;
@@ -65,40 +35,61 @@ export function TrainingSessionView({
    * «idea» — найти угрозу соперника, бывшую до хода.
    */
   step?: StepMode;
+  daily?: DailyPlan;
 }) {
   const router = useRouter();
   const [index, setIndex] = useState(0);
   const [answers, setAnswers] = useState<PuzzleResult[]>([]);
-  // Увидел ли угрозу соперника в каждой позиции (режимы с шагом перед задачей).
-  const [threats, setThreats] = useState<boolean[]>([]);
+  // Увидел ли угрозу соперника в каждой позиции (позиции с шагом перед задачей).
+  const [threats, setThreats] = useState<(boolean | null)[]>([]);
   const [, startTransition] = useTransition();
   const current = items[index];
+  const itemStep = daily ? (daily.steps[index] ?? undefined) : step;
   const answered = answers.length > index;
-  const pending = step && threats.length <= index;
-  const threat = pending ? (step === 'idea' ? current?.idea : current?.threat) : undefined;
+  const pending = itemStep && threats.length <= index;
+  const threat = pending ? (itemStep === 'idea' ? current?.idea : current?.threat) : undefined;
 
   const onAnswer = (result: PuzzleResult) => {
     setAnswers((prev) => [...prev, result]);
-    // Непроверенный ход не пишем в повторение: позиция просто останется к решению.
-    if (signedIn && current && result !== 'unchecked') {
+    // Без шага «увидел угрозу» — пустая отметка: отметки идут по номерам позиций.
+    setThreats((prev) => (prev.length <= index ? [...prev, null] : prev));
+    // Непроверенный ход не пишем ни в повторение, ни в историю: позиция останется к решению.
+    if (!current || result === 'unchecked') return;
+    const attempt = {
+      day: localDay(),
+      correct: result === 'correct',
+      themes: positionThemes(current),
+    };
+    addAttempt(attempt);
+    if (signedIn) {
       startTransition(async () => {
-        await recordAnswer({ positionId: current.id, correct: result === 'correct' });
+        await recordAnswer({ positionId: current.id, ...attempt, daily: Boolean(daily) });
       });
     }
   };
 
   if (!current) {
     const solved = answers.filter((a) => a === 'correct').length;
-    const seen = threats.filter(Boolean).length;
+    const seenAll = threats.filter((t) => t !== null);
+    const seen = seenAll.filter(Boolean).length;
     return (
       <div className="grid gap-3 py-4">
-        <p className="text-xl font-semibold">
-          {step && threats.length > 0
-            ? step === 'idea'
-              ? `Угрозы соперника вы заметили в ${seen} из ${threats.length}, защиту нашли в ${solved}.`
-              : `Угрозу соперника вы увидели в ${seen} из ${threats.length}, лучший ход нашли в ${solved}.`
-            : `Готово: решено ${solved} из ${answers.length}.`}
-        </p>
+        {daily ? (
+          <DaySummary habit={daily.habit} />
+        ) : (
+          <p className="text-xl font-semibold">
+            {step && seenAll.length > 0
+              ? step === 'idea'
+                ? `Угрозы соперника вы заметили в ${seen} из ${seenAll.length}, защиту нашли в ${solved}.`
+                : `Угрозу соперника вы увидели в ${seen} из ${seenAll.length}, лучший ход нашли в ${solved}.`
+              : `Готово: решено ${solved} из ${answers.length}.`}
+          </p>
+        )}
+        {daily && seenAll.length > 0 && (
+          <p className="text-sm">
+            Проверка перед ходом: угрозу соперника вы увидели в {seen} из {seenAll.length}.
+          </p>
+        )}
         <p className="text-sm text-muted">
           {signedIn
             ? 'Нерешённые позиции вернутся через несколько минут, решённые — через день, потом реже.'
@@ -119,15 +110,21 @@ export function TrainingSessionView({
     );
   }
 
+  const reason = daily?.reasons[index];
   return (
     <div className="grid gap-4">
       <SessionProgress total={items.length} index={index} answers={answers} />
-      {threat && step ? (
+      {reason && daily && (
+        <p className="w-fit rounded-full bg-stone-100 px-3 py-1 text-xs font-medium text-stone-700">
+          {reasonLabel(reason, daily.habit, current.playedAt)}
+        </p>
+      )}
+      {threat && itemStep ? (
         <ThreatStep
           key={`threat-${current.id}`}
           position={current}
           threat={threat}
-          mode={step}
+          mode={itemStep}
           onDone={(seen) => setThreats((prev) => [...prev, seen])}
         />
       ) : (
@@ -135,7 +132,7 @@ export function TrainingSessionView({
           key={current.id}
           position={current}
           onAnswer={onAnswer}
-          {...(step === 'idea' &&
+          {...(itemStep === 'idea' &&
             current.idea && { prompt: 'Как защититься от угрозы соперника? Найдите лучший ход.' })}
         />
       )}

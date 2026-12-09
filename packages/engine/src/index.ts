@@ -144,3 +144,20 @@ export { punishChecks, type PunishCheck } from './opponent-bot/punish';
 export { phaseOf } from './mistakes/phase';
 export { keyMoments, MAX_MOMENTS, type KeyMoment, type MomentKind } from './last-game/key-moments';
 export { lastGameReview, type ErrorCount, type LastGameReview } from './last-game/last-game';
+export {
+  buildDailySession,
+  DAILY_SIZE,
+  habitGroup,
+  RECENT_DAYS,
+  type DailyReason,
+  type DailySession,
+} from './training/daily';
+export {
+  addDays,
+  daysBetween,
+  streakDays,
+  trainingDays,
+  weakestTheme,
+  type Attempt,
+  type DayStat,
+} from './training/streak';

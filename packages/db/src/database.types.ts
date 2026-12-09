@@ -114,6 +114,39 @@ export type Database = {
         };
         Relationships: [];
       };
+      training_attempts: {
+        Row: {
+          correct: boolean;
+          created_at: string;
+          daily: boolean;
+          day: string;
+          id: number;
+          position_id: string;
+          themes: string[];
+          user_id: string;
+        };
+        Insert: {
+          correct: boolean;
+          created_at?: string;
+          daily?: boolean;
+          day: string;
+          id?: never;
+          position_id: string;
+          themes?: string[];
+          user_id?: string;
+        };
+        Update: {
+          correct?: boolean;
+          created_at?: string;
+          daily?: boolean;
+          day?: string;
+          id?: never;
+          position_id?: string;
+          themes?: string[];
+          user_id?: string;
+        };
+        Relationships: [];
+      };
       rating_goals: {
         Row: {
           created_at: string;

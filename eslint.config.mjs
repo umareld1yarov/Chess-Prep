@@ -45,5 +45,10 @@ export default tseslint.config(
     files: ['**/*.test.ts'],
     rules: { 'max-lines': 'off', '@typescript-eslint/no-non-null-assertion': 'off' },
   },
+  {
+    // Типы схемы генерирует Supabase: длина файла растёт с числом таблиц.
+    files: ['packages/db/src/database.types.ts'],
+    rules: { 'max-lines': 'off' },
+  },
   prettier,
 );

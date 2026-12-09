@@ -1,0 +1,130 @@
+import Link from 'next/link';
+import { DAILY_SIZE, type PlayerAccount } from '@chess-prep/engine';
+import { Icon } from '@/components/icons';
+import { dailyParts, minutesLabel } from '@/lib/daily-text';
+import { loadTraining } from '@/lib/load-training';
+import { openingNameRu } from '@/lib/opening-names';
+import { FOCUS_LABEL, type TrainingFocus } from '@/lib/training-focus';
+import { FocusTabs, type TabFocus } from './focus-tabs';
+import { StreakCard } from './streak-card';
+import { TrainingSessionView } from './training-session';
+import { TrainingStats } from './training-stats';
+
+const LINK = 'text-felt underline-offset-2 hover:underline';
+const CARD = 'rounded-xl border border-stone-200 bg-sheet';
+
+const capitalize = (s: string) => s.charAt(0).toUpperCase() + s.slice(1);
+
+/** Тренировка: темы слева, серия и сводка, справа — сессия (по умолчанию — на сегодня). */
+export async function TrainingContent({
+  accounts,
+  focus,
+  opening,
+  showAll,
+  baseQuery,
+}: {
+  accounts: PlayerAccount[];
+  focus?: TrainingFocus;
+  opening?: string;
+  /** ?focus=all — все позиции вместо тренировки на сегодня. */
+  showAll: boolean;
+  /** Ники из адреса — без темы и дебюта. */
+  baseQuery: string;
+}) {
+  const isDaily = !focus && !opening && !showAll;
+  const { session, daily, counts, totalGames, analyzedGames, signedIn, attempts, errors } =
+    await loadTraining(accounts, focus, opening, isDaily);
+  const tabsQuery = new URLSearchParams(baseQuery);
+  if (opening) tabsQuery.set('opening', opening);
+  const current: TabFocus = focus ?? (isDaily ? 'today' : 'all');
+  const items = daily ? daily.items : session.items;
+  const title = daily
+    ? 'Тренировка на сегодня'
+    : focus
+      ? capitalize(FOCUS_LABEL[focus])
+      : 'Все позиции';
+  return (
+    <div className="grid grid-cols-[minmax(0,1fr)] gap-6 lg:grid-cols-[260px_minmax(0,1fr)] lg:items-start">
+      <aside className="contents lg:sticky lg:top-6 lg:grid lg:gap-6">
+        <div className="min-w-0 lg:rounded-xl lg:border lg:border-stone-200 lg:bg-sheet lg:p-3">
+          <FocusTabs
+            current={current}
+            counts={{ ...counts, today: daily?.items.length ?? Math.min(DAILY_SIZE, counts.all) }}
+            baseQuery={tabsQuery.toString()}
+          />
+        </div>
+        <div className="order-last grid min-w-0 gap-6 lg:order-none">
+          <StreakCard server={attempts} />
+          <TrainingStats
+            session={session}
+            analyzedGames={analyzedGames}
+            totalGames={totalGames}
+            {...(daily && {
+              today: {
+                due: daily.counts.review,
+                fresh: daily.items.length - daily.counts.review,
+              },
+            })}
+          />
+        </div>
+      </aside>
+
+      <section className={`${CARD} grid gap-5 p-5`}>
+        <header className="grid gap-1">
+          <div className="flex flex-wrap items-center gap-x-3 gap-y-1">
+            <Icon name="target" className="h-[18px] w-[18px] text-muted" />
+            <h2 className="text-base font-semibold">{title}</h2>
+            {daily && items.length > 0 && (
+              <span className="text-sm text-muted">{minutesLabel(items.length)}</span>
+            )}
+            {opening && (
+              <p className="ml-auto flex items-center gap-2 text-sm text-muted">
+                Дебют: <span className="text-ink">{openingNameRu(opening)}</span>
+                <Link href={`/train?${baseQuery}&focus=all`} className={LINK}>
+                  Все дебюты
+                </Link>
+              </p>
+            )}
+          </div>
+          {daily && items.length > 0 && (
+            <p className="text-sm text-muted">
+              Собрано из ваших партий: {dailyParts(daily).join(' · ')}.
+            </p>
+          )}
+        </header>
+        {errors.map((e) => (
+          <p key={e.account.platform} className="text-sm text-loss">
+            {e.message}
+          </p>
+        ))}
+        {items.length > 0 ? (
+          <TrainingSessionView
+            key={items.map((p) => p.id).join()}
+            items={items}
+            signedIn={signedIn}
+            step={focus === 'check' || focus === 'idea' ? focus : undefined}
+            {...(daily && {
+              daily: { reasons: daily.reasons, steps: daily.steps, habit: daily.habit },
+            })}
+          />
+        ) : (
+          <p className="text-[15px] text-stone-700">
+            {session.total === 0 && focus
+              ? `Позиций по теме «${FOCUS_LABEL[focus]}» пока нет — выберите другую тему.`
+              : session.total === 0
+                ? 'Пока нечего тренировать: позиции появятся, когда партии будут разобраны движком.'
+                : 'На сегодня всё повторено. Следующие позиции вернутся позже — загляните завтра.'}
+          </p>
+        )}
+        {!signedIn && (
+          <p className="border-t border-stone-200 pt-4 text-sm text-muted">
+            <Link href="/login" className={LINK}>
+              Войдите
+            </Link>
+            , чтобы прогресс сохранялся и позиции возвращались на повторение.
+          </p>
+        )}
+      </section>
+    </div>
+  );
+}

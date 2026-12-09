@@ -102,3 +102,8 @@ export function countByFocus(
   }
   return counts;
 }
+
+/** Все темы, к которым относится позиция: по ним считается точность «было → стало». */
+export function positionThemes(p: TrainingPosition): TrainingFocus[] {
+  return TRAINING_FOCUSES.filter((f) => matchesFocus(p, f));
+}

@@ -1,8 +1,15 @@
-import { buildWeeklyPlan, type PlayerAccount } from '@chess-prep/engine';
+import {
+  buildDailySession,
+  buildWeeklyPlan,
+  habitGroup,
+  trainingPositions,
+  type PlayerAccount,
+} from '@chess-prep/engine';
 import { AnalyzeButton } from '@/components/report/analyze-button';
 import { HabitHero } from '@/components/report/habit-hero';
 import { accountsToQuery, loadReport } from '@/lib/load-report';
 import { getAdminDb } from '@/lib/supabase/server';
+import { loadUserTraining } from '@/lib/user-training';
 import { BrilliantPanel } from './brilliant-panel';
 import { MissedWinsPanel } from './missed-wins-panel';
 import { DetailPage } from './detail-page';
@@ -14,6 +21,7 @@ import { PlanPanel } from './plan-panel';
 import { ProgressPanel } from './progress-panel';
 import { TiltPanel } from './tilt-panel';
 import { TimePanel } from './time-panel';
+import { TodayPanel } from './today-panel';
 import { meHref, type DetailView, type MeParams, type PeriodLimit } from './views';
 
 /** «Моя игра»: дашборд или один подробный раздел (?view=…). */
@@ -26,7 +34,7 @@ export async function MyGame({
   limit?: PeriodLimit;
   view?: DetailView;
 }) {
-  const data = await loadReport(accounts, 'self', limit);
+  const [data, user] = await Promise.all([loadReport(accounts, 'self', limit), loadUserTraining()]);
   const { report, mistakes, progress, tilt, time } = data;
   const query = accountsToQuery(accounts);
   const params: MeParams = { query, ...(limit && { limit }) };
@@ -34,6 +42,12 @@ export async function MyGame({
   const trainHref = `/train?${new URLSearchParams({ ...query }).toString()}`;
   const plan = buildWeeklyPlan(mistakes, report, tilt, time);
   const now = Date.now();
+  const daily = buildDailySession(
+    trainingPositions(data.games, accounts),
+    user.cards,
+    now,
+    habitGroup(mistakes),
+  );
 
   if (view) {
     return (
@@ -64,10 +78,11 @@ export async function MyGame({
             />
           )}
           {data.lastGame && <LastGamePanel game={data.lastGame} query={query} />}
-          <div className="grid gap-6 xl:grid-cols-[minmax(0,1.5fr)_minmax(0,1fr)]">
-            <HabitHero report={mistakes} perspective="self" trainHref={trainHref} />
+          <div className="grid gap-6 xl:grid-cols-[minmax(0,1fr)_minmax(0,1.25fr)]">
+            <TodayPanel daily={daily} attempts={user.attempts} trainHref={trainHref} />
             <PlanPanel plan={plan} now={now} trainHref={trainHref} detailHref={detailHref} />
           </div>
+          <HabitHero report={mistakes} perspective="self" trainHref={trainHref} />
           <div className="grid gap-6 xl:grid-cols-[minmax(0,1fr)_minmax(0,1.25fr)]">
             <ProgressPanel
               progress={progress}
