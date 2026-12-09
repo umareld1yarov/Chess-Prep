@@ -64,6 +64,8 @@ describe('trainingPositions', () => {
     const byPly = new Map(trainingPositions([game], HERO).map((p) => [p.id.split(':')[2], p]));
     expect(byPly.get('2')?.gift).toEqual({ san: 'e5' });
     expect(byPly.get('4')?.gift).toBeUndefined();
+    // Последний ход соперника — для подсветки: перед 2. Nf3 это 1... e5.
+    expect(byPly.get('2')?.lastMove).toBe('e7e5');
   });
 });
 

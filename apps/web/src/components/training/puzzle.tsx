@@ -22,6 +22,11 @@ export type PuzzleStatus = 'solving' | 'checking' | PuzzleResult;
 const GREEN = ARROW_BEST;
 const RED = ARROW_PLAYED;
 const AMBER = 'rgba(217, 119, 6, 0.75)';
+/** Последний ход соперника — мягкая подсветка клеток, как на площадках. */
+const LAST_MOVE = { backgroundColor: 'rgba(214, 170, 50, 0.38)' };
+
+const lastMoveStyles = (uci: string | undefined) =>
+  uci ? { [uci.slice(0, 2)]: LAST_MOVE, [uci.slice(2, 4)]: LAST_MOVE } : {};
 
 const arrow = (uci: string, color: string) => ({
   startSquare: uci.slice(0, 2),
@@ -126,7 +131,10 @@ export function Puzzle({
                 boardOrientation: position.color,
                 onPieceDrop: input.onPieceDrop,
                 onSquareClick: input.onSquareClick,
-                squareStyles: input.squareStyles,
+                squareStyles:
+                  status === 'solving'
+                    ? { ...lastMoveStyles(position.lastMove), ...input.squareStyles }
+                    : input.squareStyles,
                 allowDrawingArrows: false,
                 allowDragging: status === 'solving',
               }}
