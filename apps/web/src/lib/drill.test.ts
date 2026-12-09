@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import type { Game } from '@chess-prep/engine';
-import { drillHref, drillSections, parseDrillParams, pickSection } from './drill';
+import { drillHref, drillSections, opponentRating, parseDrillParams, pickSection } from './drill';
 
 const OPP = [{ platform: 'lichess' as const, username: 'villain' }];
 let n = 0;
@@ -46,13 +46,30 @@ describe('parseDrillParams и drillHref', () => {
     expect(parseDrillParams({ tc: 'rapid', color: 'black' })).toEqual({
       timeClass: 'rapid',
       myColor: 'black',
+      mode: 'drill',
     });
-    expect(parseDrillParams({ tc: 'x', color: ['white'] })).toEqual({ myColor: 'white' });
+    expect(parseDrillParams({ mode: 'game' }).mode).toBe('game');
+    expect(parseDrillParams({ tc: 'x', color: ['white'] })).toEqual({
+      myColor: 'white',
+      mode: 'drill',
+    });
   });
 
   it('собирает адрес', () => {
     expect(drillHref({ lichess: 'villain' }, { timeClass: 'blitz', myColor: 'white' })).toBe(
       '/vs/drill?lichess=villain&tc=blitz&color=white',
     );
+    expect(drillHref({ lichess: 'villain' }, undefined, 'game')).toBe(
+      '/vs/drill?lichess=villain&mode=game',
+    );
+  });
+});
+
+describe('opponentRating', () => {
+  it('последняя партия в этом контроле, любым цветом', () => {
+    const a = { ...game('rapid', false), black: { username: 'villain', rating: 1410 } };
+    const b = { ...game('rapid', true), white: { username: 'villain', rating: 1380 } };
+    expect(opponentRating([game('blitz', true), a, b], OPP, 'rapid')).toBe(1410);
+    expect(opponentRating([], OPP, 'rapid')).toBeUndefined();
   });
 });

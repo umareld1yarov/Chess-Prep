@@ -125,3 +125,13 @@ export {
   type OpponentBook,
 } from './opponent-book/book';
 export { moveShare, pickBookMove, type PickMode } from './opponent-book/pick';
+export {
+  harderStyle,
+  HARDER_BY,
+  opponentStyle,
+  ratingStyle,
+  type BotStyle,
+  type PhaseErrors,
+} from './opponent-bot/style';
+export { chooseBotMove, type BotCandidate, type BotIntent } from './opponent-bot/choose';
+export { phaseOf } from './mistakes/phase';

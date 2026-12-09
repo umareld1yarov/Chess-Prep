@@ -58,6 +58,13 @@ export class BrowserEngine {
     });
   }
 
+  /** Все линии (до `multiPv`) до глубины `depth`; null — поиск прервали. */
+  lines(fen: string, depth: number): Promise<EngineLine[] | null> {
+    return new Promise((resolve) => {
+      this.request({ fen, depth, onUpdate: () => undefined, onDone: resolve, lines: new Map() });
+    });
+  }
+
   /** Выключает движок: Web Worker останавливается, ждущие оценки не завершатся. */
   quit(): void {
     this.worker.terminate();

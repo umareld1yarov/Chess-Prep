@@ -1,0 +1,126 @@
+'use client';
+
+import { HARDER_BY, type BotStyle } from '@chess-prep/engine';
+import { Button } from '@/components/ui/button';
+import { bookPlies, type GamePly, type GameResult } from '@/lib/bot/game';
+import { figurine } from '@/lib/figurine';
+import { cn } from '@/lib/utils';
+
+export type BotLevel = 'like' | 'harder';
+
+const WINNER: Record<GameResult['winner'], string> = {
+  me: 'Вы победили',
+  opponent: 'Победил соперник',
+  draw: 'Ничья',
+};
+const REASON: Record<GameResult['reason'], string> = {
+  mate: 'мат',
+  stalemate: 'пат',
+  repetition: 'троекратное повторение',
+  material: 'не хватает материала для мата',
+  fifty: 'правило 50 ходов',
+  resign: 'вы сдались',
+};
+const SECONDARY = 'border border-stone-200 bg-sheet text-ink hover:bg-stone-50';
+
+function levelHint(level: BotLevel, like: BotStyle): string {
+  if (level === 'harder') {
+    return `Сила около ${like.rating + HARDER_BY} и без его привычных ошибок: проверка на прочность.`;
+  }
+  return like.fromGames
+    ? `Сила около ${like.rating}, ошибается так же часто, как в своих разобранных партиях — по фазам.`
+    : `Сила около ${like.rating}, ошибки — как обычно на этом рейтинге: его партии ещё не разобраны.`;
+}
+
+/** Откуда ходы соперника: сколько он играл по своим партиям и с какого хода думает сам. */
+function bookNote(history: GamePly[]): string | null {
+  const fromBook = bookPlies(history);
+  const firstEngine = history.findIndex((p) => p.source === 'engine');
+  if (firstEngine >= 0) {
+    return `С ${Math.ceil((firstEngine + 1) / 2)}-го хода за него играет бот его силы, до этого — его ходы из партий.`;
+  }
+  return fromBook > 0 ? 'Пока он играет ходы из своих партий.' : null;
+}
+
+/** Справа от доски: сила соперника, что происходит, ходы и кнопки. */
+export function BotPanel(props: {
+  history: GamePly[];
+  result: GameResult | null;
+  myTurn: boolean;
+  level: BotLevel;
+  onLevel: (level: BotLevel) => void;
+  like: BotStyle;
+  opponentName: string;
+  onResign: () => void;
+  onRestart: () => void;
+  review: boolean;
+  onReview: () => void;
+}) {
+  const { history, result, level } = props;
+  const note = bookNote(history);
+  return (
+    <div className="grid gap-4 rounded-xl border border-stone-200 bg-sheet p-5">
+      <div className="grid gap-2">
+        <div
+          className="inline-flex w-fit gap-1 rounded-lg border border-stone-200 p-1"
+          role="radiogroup"
+          aria-label="Сила соперника"
+        >
+          {(['like', 'harder'] as const).map((value) => (
+            <button
+              key={value}
+              role="radio"
+              aria-checked={level === value}
+              onClick={() => props.onLevel(value)}
+              className={cn(
+                'rounded-md px-3 py-1.5 text-sm transition-colors',
+                level === value
+                  ? 'bg-felt-soft font-medium text-felt'
+                  : 'text-muted hover:bg-stone-100 hover:text-ink',
+              )}
+            >
+              {value === 'like' ? `Как ${props.opponentName}` : 'Сложнее'}
+            </button>
+          ))}
+        </div>
+        <p className="text-xs text-muted">{levelHint(level, props.like)}</p>
+      </div>
+
+      {result ? (
+        <div className="grid gap-1">
+          <p className="text-lg font-semibold">{WINNER[result.winner]}</p>
+          <p className="text-sm text-muted">{REASON[result.reason]}</p>
+        </div>
+      ) : (
+        <p className="font-semibold">{props.myTurn ? 'Ваш ход' : 'Соперник думает…'}</p>
+      )}
+      {note && <p className="text-sm text-muted">{note}</p>}
+
+      {history.length > 0 && !props.review && (
+        <p className="flex max-h-40 flex-wrap gap-x-1.5 gap-y-1 overflow-y-auto text-sm">
+          {history.map((ply, i) => (
+            <span key={i} className={cn(ply.by === 'me' && 'font-semibold')}>
+              {i % 2 === 0 && <span className="text-muted">{i / 2 + 1}. </span>}
+              {figurine(ply.san)}
+            </span>
+          ))}
+        </p>
+      )}
+
+      <div className="flex flex-wrap items-center gap-2 border-t border-stone-200 pt-4">
+        {result ? (
+          <>
+            <Button onClick={props.onRestart}>Новая партия</Button>
+            <Button className={SECONDARY} onClick={props.onReview}>
+              {props.review ? 'К доске партии' : 'Разобрать партию'}
+            </Button>
+          </>
+        ) : (
+          <Button className={SECONDARY} onClick={props.onResign} disabled={history.length === 0}>
+            Сдаться
+          </Button>
+        )}
+      </div>
+    </div>
+  );
+}

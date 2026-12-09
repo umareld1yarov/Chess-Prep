@@ -1,0 +1,96 @@
+import {
+  analyzeMistakes,
+  buildOpponentBook,
+  harderStyle,
+  opponentStyle,
+  type PlayerAccount,
+} from '@chess-prep/engine';
+import {
+  DEFAULT_RATING,
+  drillSections,
+  opponentRating,
+  pickSection,
+  type parseDrillParams,
+} from '@/lib/drill';
+import { COLOR_LABEL, gamesLabel, TIME_CLASS_LABEL } from '@/lib/format';
+import { loadGames } from '@/lib/games';
+import type { ReportQuery } from '@/lib/load-report';
+import { BotGame } from './bot-game';
+import { DrillModeTabs, DrillPicker } from './drill-picker';
+import { OpeningDrill } from './opening-drill';
+
+const OPPOSITE = { white: 'black', black: 'white' } as const;
+
+/** Партии соперника → выбор контроля и цвета, режим и сама доска. */
+export async function DrillContent({
+  accounts,
+  query,
+  wanted,
+}: {
+  accounts: PlayerAccount[];
+  query: ReportQuery;
+  wanted: ReturnType<typeof parseDrillParams>;
+}) {
+  const { games, errors } = await loadGames(accounts, AbortSignal.timeout(55_000));
+  const sections = drillSections(games, accounts);
+  const section = pickSection(sections, wanted);
+  const name = accounts.map((a) => a.username).join(' + ');
+  if (!section) {
+    return (
+      <p className="rounded-xl border border-stone-200 bg-sheet p-5 text-sm text-muted">
+        {errors[0]?.message ??
+          'У соперника мало партий: ни в одном контроле нет хотя бы трёх партий одним цветом.'}
+      </p>
+    );
+  }
+  const now = Date.now();
+  const opponentColor = OPPOSITE[section.myColor];
+  const book = buildOpponentBook(games, accounts, {
+    color: opponentColor,
+    timeClass: section.timeClass,
+    now,
+  });
+  const where = `${TIME_CLASS_LABEL[section.timeClass].toLowerCase()}, ${gamesLabel(book.games)}`;
+  const key = `${section.timeClass}-${section.myColor}`;
+
+  let board;
+  let about: string;
+  if (wanted.mode === 'game') {
+    const rating = opponentRating(games, accounts, section.timeClass);
+    const mistakes = analyzeMistakes(games, accounts, now).sections.find(
+      (s) => s.timeClass === section.timeClass,
+    );
+    const like = opponentStyle(rating ?? DEFAULT_RATING, mistakes);
+    board = (
+      <BotGame
+        key={key}
+        book={book}
+        myColor={section.myColor}
+        opponentName={name}
+        like={like}
+        harder={harderStyle(like.rating)}
+      />
+    );
+    about =
+      `Начало партии ${name} играет своими ходами из партий (${where}), дальше — бот его силы` +
+      `${rating ? ` (рейтинг ${rating})` : ' (рейтинг неизвестен, берём 1500)'}. ` +
+      'Часов нет: думайте сколько нужно.';
+  } else {
+    board = <OpeningDrill key={key} book={book} myColor={section.myColor} opponentName={name} />;
+    about =
+      `${name} играет ${COLOR_LABEL[opponentColor].toLowerCase()} так же, как в своих партиях ` +
+      `(${where}): частые ходы — чаще, редкие — реже. Линия заканчивается там, где кончаются ` +
+      'его партии: дальше он будет думать сам.';
+  }
+
+  return (
+    <div className="grid gap-4">
+      <div className="flex flex-wrap items-center gap-3">
+        <DrillModeTabs query={query} section={section} mode={wanted.mode} />
+        <DrillPicker sections={sections} current={section} query={query} mode={wanted.mode} />
+      </div>
+      <p className="max-w-3xl text-sm text-muted">{about}</p>
+      {board}
+    </div>
+  );
+}

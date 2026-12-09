@@ -8,6 +8,9 @@ import {
 } from '@chess-prep/engine';
 import type { QueryParams, ReportQuery } from './load-report';
 
+/** «Прогон дебюта» или «Партия целиком». */
+export type DrillMode = 'drill' | 'game';
+
 /** Меньше партий в контроле и цвете — прогонять нечего. */
 export const DRILL_MIN_GAMES = 3;
 
@@ -58,26 +61,48 @@ export function pickSection(
 
 const first = (v: string | string[] | undefined) => (Array.isArray(v) ? v[0] : v);
 
-/** ?tc=rapid&color=white: контроль и ваш цвет; неизвестные значения пропускаются. */
+/** ?tc=rapid&color=white&mode=game: контроль, ваш цвет и режим; неизвестное пропускается. */
 export function parseDrillParams(params: QueryParams): {
   timeClass?: TimeClass;
   myColor?: Color;
+  mode: DrillMode;
 } {
   const tc = first(params.tc);
   const color = first(params.color);
   const timeClass = TIME_CLASSES.find((t) => t === tc);
   const myColor = COLORS.find((c) => c === color);
-  return { ...(timeClass && { timeClass }), ...(myColor && { myColor }) };
+  const mode: DrillMode = first(params.mode) === 'game' ? 'game' : 'drill';
+  return { ...(timeClass && { timeClass }), ...(myColor && { myColor }), mode };
 }
 
 /** Адрес прогона дебюта против соперника `query`. */
 export function drillHref(
   query: ReportQuery,
   section?: { timeClass: TimeClass; myColor: Color },
+  mode: DrillMode = 'drill',
 ): string {
   const params = new URLSearchParams({
     ...query,
     ...(section && { tc: section.timeClass, color: section.myColor }),
+    ...(mode === 'game' && { mode }),
   });
   return `/vs/drill?${params.toString()}`;
+}
+
+/** Если рейтинг соперника в контроле неизвестен. */
+export const DEFAULT_RATING = 1500;
+
+/** Рейтинг соперника в контроле — из его последней партии в нём (партии — новые первыми). */
+export function opponentRating(
+  games: readonly Game[],
+  opponent: readonly PlayerAccount[],
+  timeClass: TimeClass,
+): number | undefined {
+  for (const game of games) {
+    if (game.timeClass !== timeClass) continue;
+    const color = playerColor(game, opponent);
+    const rating = color && game[color].rating;
+    if (rating) return rating;
+  }
+  return undefined;
 }
