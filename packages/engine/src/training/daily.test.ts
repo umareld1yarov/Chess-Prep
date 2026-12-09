@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import type { MistakeMotif } from '../mistakes/motif';
 import type { TrainingPosition } from './positions';
-import { buildDailySession, DAILY_SIZE } from './daily';
+import { buildDailySession, DAILY_SIZE, recentPositions } from './daily';
 import type { CardState } from './spaced-repetition';
 import {
   addDays,
@@ -126,5 +126,18 @@ describe('todayProgress', () => {
     });
     const more = [...attempts, a('2026-12-10', true)];
     expect(todayProgress(more, '2026-12-10', DAILY_SIZE).done).toBe(true);
+  });
+});
+
+describe('recentPositions', () => {
+  it('ошибки недели: по партиям от свежих, внутри партии — по ходу', () => {
+    const old = pos({ playedAt: NOW - 10 * DAY });
+    const a2 = pos({ playedAt: NOW - DAY, moveNumber: 20 });
+    const a1 = pos({ playedAt: NOW - DAY, moveNumber: 8 });
+    const b = pos({ playedAt: NOW - 2 * DAY });
+    expect(recentPositions([old, b, a2, a1], NOW).map((p) => p.id)).toEqual([a1.id, a2.id, b.id]);
+    // Не больше max — самые дорогие.
+    const cheap = pos({ playedAt: NOW - DAY, loss: 0.1 });
+    expect(recentPositions([cheap, b, a1], NOW, 7, 2).map((p) => p.id)).toEqual([a1.id, b.id]);
   });
 });

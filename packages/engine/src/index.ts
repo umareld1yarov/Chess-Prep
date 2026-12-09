@@ -165,6 +165,8 @@ export {
   DAILY_SIZE,
   habitGroup,
   RECENT_DAYS,
+  recentPositions,
+  WEEK_SIZE,
   type DailyReason,
   type DailySession,
 } from './training/daily';

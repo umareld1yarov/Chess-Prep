@@ -30,6 +30,7 @@ export default async function TrainPage({ searchParams }: { searchParams: Search
   const opening = parseOpening(params.opening);
   const showAll = params.focus === 'all';
   const game = parseGameId(params.game);
+  const week = params.week === '1';
   const allParams = new URLSearchParams();
   for (const key of ['lichess', 'chesscom']) {
     const value = params[key];
@@ -63,7 +64,7 @@ export default async function TrainPage({ searchParams }: { searchParams: Search
       )}
       {parsed.kind === 'ok' && (
         <Suspense
-          key={JSON.stringify([parsed.accounts, focus, opening, showAll, game])}
+          key={JSON.stringify([parsed.accounts, focus, opening, showAll, game, week])}
           fallback={<TrainingSkeleton />}
         >
           <TrainingContent
@@ -72,6 +73,7 @@ export default async function TrainPage({ searchParams }: { searchParams: Search
             opening={opening}
             showAll={showAll}
             {...(game && { game })}
+            week={week}
             baseQuery={allParams.toString()}
           />
         </Suspense>

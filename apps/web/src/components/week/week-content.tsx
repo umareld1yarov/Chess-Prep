@@ -2,6 +2,9 @@ import Link from 'next/link';
 import {
   analyzeFastErrors,
   buildWeeklyPlan,
+  recentPositions,
+  trainingPositions,
+  WEEK_SIZE,
   weekGames,
   type PlayerAccount,
 } from '@chess-prep/engine';
@@ -34,6 +37,7 @@ export async function WeekContent({ accounts }: { accounts: PlayerAccount[] }) {
   const missed = data.missedWins.missed.filter((m) => m.playedAt >= week.from);
   const plan = buildWeeklyPlan(data.mistakes, data.report, data.tilt, data.time);
   const notAnalyzed = week.games - week.analyzed;
+  const toSolve = recentPositions(trainingPositions(data.games, accounts), now).length;
   const fast = analyzeFastErrors(data.games, accounts).find(
     (f) => f.timeClass === data.weekly.timeClass,
   );
@@ -51,7 +55,20 @@ export async function WeekContent({ accounts }: { accounts: PlayerAccount[] }) {
         </p>
       )}
 
-      <Panel icon="alert" iconClass="text-loss" title="Самые дорогие ошибки недели">
+      <Panel
+        icon="alert"
+        iconClass="text-loss"
+        title="Самые дорогие ошибки недели"
+        {...(toSolve > 0 && {
+          more: {
+            href: `${trainHref}&week=1`,
+            label:
+              toSolve < WEEK_SIZE
+                ? `Решить ошибки недели · ${toSolve}`
+                : `Решить ${WEEK_SIZE} самых дорогих`,
+          },
+        })}
+      >
         {week.costliest.length > 0 ? (
           <WeekMistakes items={week.costliest} query={query} />
         ) : (

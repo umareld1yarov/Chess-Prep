@@ -121,3 +121,24 @@ export function buildDailySession(
     total: positions.length,
   };
 }
+
+/** Сколько самых дорогих ошибок недели решать за раз: больше — уже не «за вечер». */
+export const WEEK_SIZE = 20;
+
+/**
+ * Самые дорогие ошибки последних `days` дней одной сессией (не больше `max`): по партиям
+ * от свежих к старым, внутри партии — по ходу партии. Без расписания повторов —
+ * «решить ошибки недели».
+ */
+export function recentPositions(
+  positions: readonly TrainingPosition[],
+  now: number,
+  days = 7,
+  max = WEEK_SIZE,
+): TrainingPosition[] {
+  return positions
+    .filter((p) => p.playedAt >= now - days * DAY_MS)
+    .sort(byLoss)
+    .slice(0, max)
+    .sort((a, b) => b.playedAt - a.playedAt || a.moveNumber - b.moveNumber);
+}

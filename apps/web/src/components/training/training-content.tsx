@@ -23,6 +23,7 @@ export async function TrainingContent({
   opening,
   showAll,
   game,
+  week = false,
   baseQuery,
 }: {
   accounts: PlayerAccount[];
@@ -32,10 +33,12 @@ export async function TrainingContent({
   showAll: boolean;
   /** ?game=… — ошибки одной партии (из «Последней партии»). */
   game?: string;
+  /** ?week=1 — ошибки последних 7 дней (из «Итогов недели»). */
+  week?: boolean;
   /** Ники из адреса — без темы и дебюта. */
   baseQuery: string;
 }) {
-  const isDaily = !focus && !opening && !showAll && !game;
+  const isDaily = !focus && !opening && !showAll && !game && !week;
   const {
     session,
     daily,
@@ -46,7 +49,10 @@ export async function TrainingContent({
     signedIn,
     attempts,
     errors,
-  } = await loadTraining(accounts, focus, opening, isDaily, game);
+  } = await loadTraining(accounts, focus, opening, isDaily, {
+    ...(game && { game }),
+    ...(week && { week }),
+  });
   const tabsQuery = new URLSearchParams(baseQuery);
   if (opening) tabsQuery.set('opening', opening);
   const current: TabFocus = focus ?? (isDaily ? 'today' : 'all');
@@ -55,9 +61,11 @@ export async function TrainingContent({
     ? 'Тренировка на сегодня'
     : game
       ? 'Ошибки этой партии'
-      : focus
-        ? capitalize(FOCUS_LABEL[focus])
-        : 'Все позиции';
+      : week
+        ? 'Самые дорогие ошибки недели'
+        : focus
+          ? capitalize(FOCUS_LABEL[focus])
+          : 'Все позиции';
   return (
     <div className="grid grid-cols-[minmax(0,1fr)] gap-6 lg:grid-cols-[260px_minmax(0,1fr)] lg:items-start">
       <aside className="contents lg:sticky lg:top-6 lg:grid lg:gap-6">
@@ -132,11 +140,13 @@ export async function TrainingContent({
           <p className="text-[15px] text-stone-700">
             {game
               ? 'В этой партии нет позиций для тренировки: ошибок с известным лучшим ходом не было.'
-              : session.total === 0 && focus
-                ? `Позиций по теме «${FOCUS_LABEL[focus]}» пока нет — выберите другую тему.`
-                : session.total === 0
-                  ? 'Пока нечего тренировать: позиции появятся, когда партии будут разобраны движком.'
-                  : 'На сегодня всё повторено. Следующие позиции вернутся позже — загляните завтра.'}
+              : week
+                ? 'За последние 7 дней позиций для тренировки нет: ошибок не было или партии ещё не разобраны.'
+                : session.total === 0 && focus
+                  ? `Позиций по теме «${FOCUS_LABEL[focus]}» пока нет — выберите другую тему.`
+                  : session.total === 0
+                    ? 'Пока нечего тренировать: позиции появятся, когда партии будут разобраны движком.'
+                    : 'На сегодня всё повторено. Следующие позиции вернутся позже — загляните завтра.'}
           </p>
         )}
         {!signedIn && (

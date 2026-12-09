@@ -4,6 +4,7 @@ import {
   buildDailySession,
   buildSession,
   habitGroup,
+  recentPositions,
   trainingPositions,
   type Attempt,
   type DailySession,
@@ -37,14 +38,15 @@ export interface LoadedTraining {
 /**
  * Сессия тренировки: позиции из своих ошибок, что пора повторить, и новые.
  * `daily` — собрать тренировку на сегодня (повторы, привычка, проверка, свежие партии).
- * `game` — все ошибки одной партии по ходу партии, без расписания повторов.
+ * `only.game` — все ошибки одной партии по ходу партии, `only.week` — все ошибки последних
+ * 7 дней по партиям; обе без расписания повторов.
  */
 export async function loadTraining(
   accounts: PlayerAccount[],
   focus?: TrainingFocus,
   opening?: string,
   daily = false,
-  game?: string,
+  only: { game?: string; week?: boolean } = {},
 ): Promise<LoadedTraining> {
   const [{ games, errors }, user] = await Promise.all([
     loadGames(accounts, AbortSignal.timeout(50_000)),
@@ -60,9 +62,11 @@ export async function loadTraining(
   const effectSection =
     progress?.sections.find((s) => s.timeClass === mainTimeClass) ?? progress?.sections[0];
   return {
-    session: game
-      ? gameSession(all.filter((p) => positionGame(p) === game))
-      : buildSession(positions, user.cards, now),
+    session: only.game
+      ? listSession(all.filter((p) => positionGame(p) === only.game).sort(byMove))
+      : only.week
+        ? listSession(recentPositions(all, now))
+        : buildSession(positions, user.cards, now),
     daily: mistakes ? buildDailySession(all, user.cards, now, habitGroup(mistakes)) : null,
     ...(effectSection && { effectSection }),
     counts: countByFocus(all),
@@ -74,8 +78,9 @@ export async function loadTraining(
   };
 }
 
-/** Ошибки одной партии по порядку ходов — решаем сразу, а не по расписанию. */
-function gameSession(positions: TrainingPosition[]): TrainingSession {
-  const items = [...positions].sort((a, b) => a.moveNumber - b.moveNumber);
+const byMove = (a: TrainingPosition, b: TrainingPosition) => a.moveNumber - b.moveNumber;
+
+/** Готовый список позиций (партия, неделя) — решаем сразу, а не по расписанию. */
+function listSession(items: TrainingPosition[]): TrainingSession {
   return { items, due: 0, fresh: items.length, total: items.length, learned: 0, nextDueAt: null };
 }
