@@ -121,6 +121,14 @@ describe('gameCurve', () => {
     expect(black?.points[1]).toBeCloseTo(1 - (white?.points[1] ?? 0));
     expect(black?.marks[0]).toMatchObject({ ply: 1, side: 'me' });
     expect(gameCurve(makeGame(), 'white')).toBeNull();
+    // Мат последним ходом: Lichess пишет пустую оценку (0,00), а линия — у победителя.
+    const mated = makeGame({
+      id: 'mate',
+      moves: ['f3', 'e5', 'g4', 'Qh4#'],
+      evals: [{ cp: -50 }, { cp: -40 }, { mate: -1 }, { cp: 0 }],
+    });
+    expect(gameCurve(mated, 'white')?.points[3]).toBe(0);
+    expect(gameCurve(mated, 'black')?.points[3]).toBe(1);
     expect(lastGameReview([game], HERO)?.gifts).toEqual({ total: 2, punished: 1 });
   });
 });

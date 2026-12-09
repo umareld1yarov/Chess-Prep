@@ -1,6 +1,7 @@
 import type { Color, Game } from '../game';
 import { findMistakes } from '../mistakes/find-mistakes';
 import { winningChances, type MistakeKind } from '../mistakes/judgement';
+import { replayGame } from '../replay';
 
 /** Ошибка на графике партии: чья, какая и на каком полуходе. */
 export interface CurveMark {
@@ -30,6 +31,10 @@ export function gameCurve(game: Game, color: Color): GameCurve | null {
   if (!evals || evals.length < 2 || !mine || !theirs) return null;
   const sign = color === 'white' ? 1 : -1;
   const points = evals.map((e) => (1 + sign * winningChances(e)) / 2);
+  // После мата Lichess пишет пустую оценку (0,00) — линия упала бы к середине: мат — победа.
+  const last = points.length - 1;
+  if (replayGame(game)[last]?.san.endsWith('#'))
+    points[last] = (last % 2 === 0) === (color === 'white') ? 1 : 0;
   const marks: CurveMark[] = [];
   for (const [side, found] of [
     ['me', mine],
