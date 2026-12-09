@@ -1,8 +1,9 @@
-import { Chess, type PieceSymbol, type Square } from 'chess.js';
+import { Chess, type Move, type PieceSymbol, type Square } from 'chess.js';
 import type { Color, Game, MoveEval, PlayerAccount, TimeClass } from '../game';
 import { findMistakes, type Mistake } from '../mistakes/find-mistakes';
 import { chanceLoss, START_EVAL, winningChances } from '../mistakes/judgement';
 import { gameMemo } from '../game-memo';
+import { replayGame } from '../replay';
 import { playerColor } from '../player';
 import { sacrificeOf } from './sacrifice';
 
@@ -70,23 +71,22 @@ function base(game: Game, ply: number, color: Color, fenBefore: string) {
 /** Сыгранные жертвы: почти лучший ход, отдал материал, позиция стала хорошей. */
 function playedBrilliant(game: Game, color: Color): BrilliantMove[] {
   const evals = game.evals ?? [];
-  const chess = new Chess();
+  const replay = replayGame(game);
   const result: BrilliantMove[] = [];
-  const plies = Math.min(game.moves.length, evals.length);
+  const plies = Math.min(replay.length, evals.length);
   for (let ply = 0; ply < plies; ply++) {
     const mover: Color = ply % 2 === 0 ? 'white' : 'black';
-    const fenBefore = chess.fen();
-    const move = game.moves[ply] ?? '';
-    let san: string;
-    try {
-      san = chess.move(move).san;
-    } catch {
-      break;
-    }
     const before = ply === 0 ? START_EVAL : evals[ply - 1];
     const after = evals[ply];
     if (mover !== color || !before || !after) continue;
     if (chanceLoss(before, after, mover) >= NEAR_BEST || !goodFor(after, mover)) continue;
+    const played = replay[ply] as Move;
+    // Жертва — взятие, шах или фигура встала под бой; иначе отдавать нечего (тот же отсев,
+    // что в sacrificeOf, но доска строится только для тихих ходов).
+    const forcing = Boolean(played.captured) || /[+#]/.test(played.san);
+    const opponent = mover === 'white' ? 'b' : 'w';
+    if (!forcing && !new Chess(played.after).isAttacked(played.to, opponent)) continue;
+    const { before: fenBefore, san } = played;
     const sac = sacrificeOf(fenBefore, san);
     if (sac)
       result.push({

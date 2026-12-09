@@ -28,6 +28,12 @@ export function splitOpeningName(name: string): { family: string; variation: str
 
 /** Дебют партии нужен нескольким отчётам; ходы партии не меняются — считаем один раз. */
 const cache = new WeakMap<readonly string[], ClassifiedOpening | null>();
+/**
+ * Партии приходят из базы новыми объектами на каждый запрос — запоминаем и по самим ходам
+ * (дебют зависит только от первых MAX_BOOK_PLY), последние LINE_LIMIT линий.
+ */
+const byLine = new Map<string, ClassifiedOpening | null>();
+const LINE_LIMIT = 5000;
 
 /**
  * Определяет дебют по ходам: самая глубокая позиция партии, найденная в базе.
@@ -37,7 +43,13 @@ const cache = new WeakMap<readonly string[], ClassifiedOpening | null>();
 export function classifyOpening(moves: readonly string[]): ClassifiedOpening | null {
   const hit = cache.get(moves);
   if (hit !== undefined) return hit;
-  const result = classify(moves);
+  const key = moves.slice(0, MAX_BOOK_PLY).join(' ');
+  const known = byLine.get(key);
+  const result = known !== undefined ? known : classify(moves);
+  if (known === undefined) {
+    byLine.set(key, result);
+    if (byLine.size > LINE_LIMIT) byLine.delete(byLine.keys().next().value as string);
+  }
   cache.set(moves, result);
   return result;
 }

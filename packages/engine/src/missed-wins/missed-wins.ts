@@ -1,9 +1,9 @@
 import { Chess } from 'chess.js';
 import type { Color, Game, MoveEval, PlayerAccount, TimeClass } from '../game';
-import { playMove } from '../mistakes/tactics';
 import { findMistakes, type Mistake } from '../mistakes/find-mistakes';
 import { winningChances } from '../mistakes/judgement';
 import { outcomeFor, playerColor } from '../player';
+import { replayGame } from '../replay';
 
 /** Выигранная позиция: +3 и больше (лишняя фигура) или мат в пользу игрока. */
 export const WINNING_CP = 300;
@@ -50,11 +50,10 @@ export interface MissedWinsReport {
   insufficientData: boolean;
 }
 
-/** Позиция после полухода `ply`. */
-function fenAfter(moves: readonly string[], ply: number): string {
-  const chess = new Chess();
-  for (const move of moves.slice(0, ply + 1)) if (!playMove(chess, move)) break;
-  return chess.fen();
+/** Позиция после полухода `ply` (ходы не сходятся с правилами — последняя возможная). */
+function fenAfter(game: Game, ply: number): string {
+  const replay = replayGame(game);
+  return replay[Math.min(ply, replay.length - 1)]?.after ?? new Chess().fen();
 }
 
 const scoreOf = (e: MoveEval): MoveEval =>
@@ -120,7 +119,7 @@ export function analyzeMissedWins(
       lostOnTime: game.lostOnTime === color,
       peak: scoreOf(peak.eval),
       peakMoveNumber: Math.floor(peak.ply / 2) + 1,
-      peakFen: fenAfter(game.moves, peak.ply),
+      peakFen: fenAfter(game, peak.ply),
       turning: turningOf(found.mistakes, firstPly, color),
     });
   }

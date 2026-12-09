@@ -1,6 +1,7 @@
-import { Chess } from 'chess.js';
+import { Chess, type Move } from 'chess.js';
 import type { Color, Game, MoveEval } from '../game';
 import { gameMemo } from '../game-memo';
+import { replayGame } from '../replay';
 import { chanceLoss, judge, START_EVAL, type MistakeKind } from './judgement';
 import { existingThreat } from './ignored-threat';
 import { classifyMistake, type MistakeMotif } from './motif';
@@ -75,22 +76,16 @@ export function findMistakes(game: Game, color: Color): GameMistakes | null {
 function computeMistakes(game: Game, color: Color): GameMistakes | null {
   const evals = game.evals;
   if (!evals || evals.length === 0) return null;
-  const chess = new Chess();
+  const replay = replayGame(game);
   const mistakes: Mistake[] = [];
   const movesByPhase: PhaseMoves = { opening: 0, middlegame: 0, endgame: 0 };
-  const plies = Math.min(game.moves.length, evals.length);
+  // Ходы не сходятся с правилами — дальше анализировать нечего.
+  const plies = Math.min(replay.length, evals.length);
 
   for (let ply = 0; ply < plies; ply++) {
     const mover: Color = ply % 2 === 0 ? 'white' : 'black';
-    // Позиция нужна только перед ходами игрока: fen() заметно стоит на сотнях партий.
-    const fenBefore = mover === color ? chess.fen() : '';
-    let san: string;
-    try {
-      san = chess.move(game.moves[ply] ?? '').san;
-    } catch {
-      break; // Ходы не сходятся с правилами — дальше анализировать нечего.
-    }
     if (mover !== color) continue;
+    const { before: fenBefore, san } = replay[ply] as Move;
     const before = ply === 0 ? START_EVAL : evals[ply - 1];
     const after = evals[ply];
     if (!before || !after) continue;
@@ -101,7 +96,7 @@ function computeMistakes(game: Game, color: Color): GameMistakes | null {
     const kind = judge(loss);
     // Мат — лучший ход по определению. После него оценки нет (Lichess пишет пустую),
     // и без этой проверки «мат в 1 → 0,00» выглядел бы как зевок.
-    if (!kind || chess.isCheckmate()) continue;
+    if (!kind || san.endsWith('#')) continue;
     const bestSan = after.best ? uciToSan(fenBefore, after.best) : undefined;
     // Наказание: лучший ответ соперника, а если движок его не дал — соперник сыграл верно.
     const reply = evals[ply + 1]?.best ?? game.moves[ply + 1];

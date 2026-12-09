@@ -2,6 +2,7 @@ import { Chess } from 'chess.js';
 import type { Color, Game, PlayerAccount, TimeClass } from '../game';
 import { missedSacrifice } from '../brilliant/brilliant';
 import { gameMemo } from '../game-memo';
+import { replayGame } from '../replay';
 import { isWinning } from '../missed-wins/missed-wins';
 import { findMistakes } from '../mistakes/find-mistakes';
 import type { MistakeKind } from '../mistakes/judgement';
@@ -77,20 +78,6 @@ export function legalLine(fen: string, bestSan: string, line: readonly string[] 
   return legal.length > 0 ? legal : [bestSan];
 }
 
-/** Ходы партии в UCI (до первого невозможного) — для подсветки последнего хода. */
-function uciMoves(moves: readonly string[]): string[] {
-  const chess = new Chess();
-  const result: string[] = [];
-  for (const san of moves) {
-    try {
-      result.push(chess.move(san).lan);
-    } catch {
-      break;
-    }
-  }
-  return result;
-}
-
 /** Первые четыре поля FEN: одна и та же позиция из разных партий — одно упражнение. */
 const positionKey = (fen: string) => fen.split(' ').slice(0, 4).join(' ');
 
@@ -103,7 +90,6 @@ function gamePositions(game: Game, color: Color): TrainingPosition[] {
   const opening = mistakes.length > 0 ? (classifyOpening(game.moves)?.family ?? null) : null;
   const clocks = new Map((clockMoves(game, color) ?? []).map((c) => [c.ply, c]));
   // Серьёзные ошибки соперника (без шума «лучший = сыгранный»): ваш ход сразу после — подарок.
-  let lans: string[] | undefined;
   const gifts = new Map(
     (findMistakes(game, color === 'white' ? 'black' : 'white')?.mistakes ?? [])
       .filter((o) => o.kind !== 'inaccuracy' && o.bestSan !== o.san)
@@ -115,7 +101,7 @@ function gamePositions(game: Game, color: Color): TrainingPosition[] {
     const threat = threatOf(m.fenBefore, m.san, m.motif);
     const idea = ideaOf(game.moves, m.ply, m.fenBefore, m.san, m.motif);
     const giftSan = gifts.get(m.ply - 1);
-    const lastMove = m.ply > 0 ? (lans ??= uciMoves(game.moves))[m.ply - 1] : undefined;
+    const lastMove = m.ply > 0 ? replayGame(game)[m.ply - 1]?.lan : undefined;
     result.push({
       id: `${game.platform}:${game.id}:${m.ply}`,
       fen: m.fenBefore,
