@@ -13,9 +13,9 @@ export interface WeekPoint {
   from: number;
   games: number;
   analyzedGames: number;
-  /** Зевков за разобранную партию. */
+  /** Зевков на 100 своих ходов (как в прогрессе). */
   blunders: number | null;
-  /** Ошибок и зевков за разобранную партию. */
+  /** Ошибок и зевков на 100 своих ходов. */
   errors: number | null;
   /** Доля партий с цейтнотом, 0..1. */
   timeTrouble: number | null;
@@ -24,13 +24,13 @@ export interface WeekPoint {
 const DAY_MS = 24 * 60 * 60 * 1000;
 
 function point(from: number, p: PeriodTotals): WeekPoint {
-  const analyzed = p.analyzedGames >= MIN_WEEK_GAMES;
+  const analyzed = p.analyzedGames >= MIN_WEEK_GAMES && p.moves > 0;
   return {
     from,
     games: p.games,
     analyzedGames: p.analyzedGames,
-    blunders: analyzed ? p.blunders / p.analyzedGames : null,
-    errors: analyzed ? p.errors / p.analyzedGames : null,
+    blunders: analyzed ? (100 * p.blunders) / p.moves : null,
+    errors: analyzed ? (100 * p.errors) / p.moves : null,
     timeTrouble: p.clockGames >= MIN_WEEK_GAMES ? p.troubleGames / p.clockGames : null,
   };
 }

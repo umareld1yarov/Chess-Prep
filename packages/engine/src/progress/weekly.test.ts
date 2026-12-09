@@ -31,7 +31,9 @@ describe('weeklyProgress', () => {
     const weeks = weeklyProgress(games, HERO, 'blitz', NOW, 4);
     expect(weeks).toHaveLength(4);
     expect(weeks[3]).toMatchObject({ games: 3, analyzedGames: 3, blunders: 0, errors: 0 });
-    expect(weeks[2]).toMatchObject({ games: 4, blunders: 1 });
+    // 1 зевок на 3 своих хода — 33,3 на 100 ходов.
+    expect(weeks[2]?.games).toBe(4);
+    expect(weeks[2]?.blunders).toBeCloseTo(100 / 3);
     // Одна партия за неделю — точки нет.
     expect(weeks[1]).toMatchObject({ games: 1, blunders: null });
     expect(weeks[0]).toMatchObject({ games: 0, blunders: null, timeTrouble: null });

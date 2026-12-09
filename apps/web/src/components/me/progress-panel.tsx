@@ -7,8 +7,8 @@ import { Sparkline } from './sparkline';
 type Key = 'blunders' | 'errors' | 'timeTrouble';
 
 const METRICS: { key: Key; label: string; unit: string }[] = [
-  { key: 'blunders', label: 'Зевки', unit: 'за партию' },
-  { key: 'errors', label: 'Ошибки', unit: 'за партию' },
+  { key: 'blunders', label: 'Зевки', unit: 'на 100 ходов' },
+  { key: 'errors', label: 'Ошибки', unit: 'на 100 ходов' },
   { key: 'timeTrouble', label: 'Цейтноты', unit: 'партий' },
 ];
 
@@ -53,7 +53,7 @@ export function ProgressPanel({
       title="Прогресс"
       aside={
         timeClass && (
-          <span className="hidden sm:inline">{TIME_CLASS_LABEL[timeClass]}, эта неделя</span>
+          <span className="hidden sm:inline">{TIME_CLASS_LABEL[timeClass]}, последние 7 дней</span>
         )
       }
       more={{ href: moreHref, label: 'Подробно' }}

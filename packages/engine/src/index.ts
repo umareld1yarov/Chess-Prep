@@ -72,6 +72,7 @@ export {
 } from './weekly-plan/plan';
 export {
   analyzeProgress,
+  PROGRESS_BASELINE_DAYS,
   PROGRESS_MIN_ANALYZED,
   PROGRESS_MIN_GAMES,
   PROGRESS_WINDOW_DAYS,

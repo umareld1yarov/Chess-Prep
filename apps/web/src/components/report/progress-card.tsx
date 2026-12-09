@@ -1,11 +1,13 @@
 import {
   MOTIF_GROUPS,
+  PROGRESS_BASELINE_DAYS,
   PROGRESS_MIN_ANALYZED,
   PROGRESS_WINDOW_DAYS,
   type ProgressKey,
   type ProgressMetric,
   type ProgressReport,
   type ProgressSection,
+  type Platform,
   type TimeClass,
   type Trend,
 } from '@chess-prep/engine';
@@ -17,17 +19,19 @@ import { cn } from '@/lib/utils';
 export type PlanKey = `${TimeClass}:${ProgressKey}`;
 
 const LABEL: Record<ProgressKey, string> = {
-  blunders: 'Зевков за партию',
-  errors: 'Ошибок и зевков за партию',
+  rating: 'Рейтинг',
+  blunders: 'Зевков на 100 ходов',
+  errors: 'Ошибок и зевков на 100 ходов',
   opening: 'Ошибок в дебюте на 100 ходов',
   middlegame: 'Ошибок в миттельшпиле на 100 ходов',
   endgame: 'Ошибок в эндшпиле на 100 ходов',
-  hanging: 'Фигур без защиты за партию',
-  tactics: 'Вилок и связок за партию',
-  mate: 'Ошибок с матом за партию',
+  hanging: 'Фигур без защиты на 100 ходов',
+  tactics: 'Вилок и связок на 100 ходов',
+  mate: 'Ошибок с матом на 100 ходов',
   timeTrouble: 'Партий с цейтнотом',
-  score: 'Очки',
 };
+
+const PLATFORM: Record<Platform, string> = { lichess: 'Lichess', chesscom: 'Chess.com' };
 
 const MOTIF_KEYS: ReadonlySet<ProgressKey> = new Set(MOTIF_GROUPS);
 
@@ -39,15 +43,25 @@ const TREND: Record<Trend, { text: string; className: string }> = {
 
 function value(m: ProgressMetric, v: number | null): string {
   if (v === null) return '—';
-  return m.key === 'score' || m.key === 'timeTrouble' ? percent(v) : v.toFixed(1).replace('.', ',');
+  if (m.key === 'rating') return String(Math.round(v));
+  return m.key === 'timeTrouble' ? percent(v) : v.toFixed(1).replace('.', ',');
 }
 
-function Row({ m, inPlan }: { m: ProgressMetric; inPlan: boolean }) {
+function Row({
+  m,
+  inPlan,
+  platform,
+}: {
+  m: ProgressMetric;
+  inPlan: boolean;
+  platform: Platform | null;
+}) {
   const arrow = m.trend === null || m.trend === 'same' ? '' : m.trend === 'better' ? ' ✓' : ' !';
   return (
     <tr className={cn('border-t border-stone-200', inPlan && 'bg-amber-50')}>
       <td className="py-1.5 pr-3">
         {LABEL[m.key]}
+        {m.key === 'rating' && platform && ` на ${PLATFORM[platform]}`}
         {inPlan && <span className="ml-2 text-xs text-amber-800">задача недели</span>}
       </td>
       <td className="px-3 text-right tabular-nums text-muted">{value(m, m.earlier)}</td>
@@ -81,12 +95,12 @@ function Section({ s, planKeys }: { s: ProgressSection; planKeys: ReadonlySet<Pl
           <tr className="text-left text-xs text-muted">
             <th className="pb-1 font-normal" />
             <th className="px-3 pb-1 text-right font-normal">
-              Раньше
+              {PROGRESS_BASELINE_DAYS / 7} недели до
               <br />
               {periodText(s.earlier)}
             </th>
             <th className="px-3 pb-1 text-right font-normal">
-              Эта неделя
+              Последние {PROGRESS_WINDOW_DAYS} дней
               <br />
               {periodText(s.recent)}
             </th>
@@ -99,7 +113,7 @@ function Section({ s, planKeys }: { s: ProgressSection; planKeys: ReadonlySet<Pl
             // Темы ошибок — только та, что в плане недели: иначе таблица разрастается.
             .filter(({ m, inPlan }) => inPlan || !MOTIF_KEYS.has(m.key))
             .map(({ m, inPlan }) => (
-              <Row key={m.key} m={m} inPlan={inPlan} />
+              <Row key={m.key} m={m} inPlan={inPlan} platform={s.ratingPlatform} />
             ))}
         </tbody>
       </table>
@@ -127,8 +141,10 @@ export function ProgressCard({
       <CardHeader>
         <CardTitle>Прогресс: стало ли лучше</CardTitle>
         <CardDescription>
-          Последние {PROGRESS_WINDOW_DAYS} дней (с {formatDate(progress.since)}) против партий до
-          этого. Маленькие изменения — это шум, их помечаем «без изменений».
+          Последние {PROGRESS_WINDOW_DAYS} дней (с {formatDate(progress.since)}) против{' '}
+          {PROGRESS_BASELINE_DAYS / 7} недель до этого. «Лучше» и «хуже» ставим, только когда
+          разница больше случайного разброса для такого числа партий, иначе — «без изменений».
+          Ошибки считаем на 100 своих ходов, чтобы длина партий не влияла.
         </CardDescription>
       </CardHeader>
       <CardContent className="grid gap-6">

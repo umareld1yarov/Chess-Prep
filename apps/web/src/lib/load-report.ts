@@ -111,7 +111,9 @@ export async function loadReport(
   const now = Date.now();
   // В своей игре важны и собственные неудачные ходы, у соперника — только то, куда его можно направить.
   const weaknessChoices = perspective === 'self' ? 'all' : 'opponent';
-  const progress = analyzeProgress(games, accounts, now);
+  // Прогресс сравнивает свои окна по датам (неделя против 4 недель до) — выбор «последние N
+  // партий» на него не влияет, иначе база сравнения сжимается, когда играешь много.
+  const progress = analyzeProgress(loaded.games, accounts, now);
   const mistakes = analyzeMistakes(games, accounts, now);
   const mainTimeClass =
     mistakes.sections.find((s) => !s.insufficientData)?.timeClass ??
@@ -130,7 +132,10 @@ export async function loadReport(
     progress,
     time: analyzeTime(games, accounts),
     mainTimeClass,
-    weekly: { timeClass, weeks: timeClass ? weeklyProgress(games, accounts, timeClass, now) : [] },
+    weekly: {
+      timeClass,
+      weeks: timeClass ? weeklyProgress(loaded.games, accounts, timeClass, now) : [],
+    },
     errors: loaded.errors,
   };
 }

@@ -1,4 +1,4 @@
-import type { Color, Game } from '../game';
+import type { Color, Game, Platform } from '../game';
 import { findMistakes } from '../mistakes/find-mistakes';
 import { MOTIF_GROUPS, motifGroup, type MotifGroup } from '../mistakes/motif-group';
 import { GAME_PHASES, type GamePhase } from '../mistakes/phase';
@@ -12,6 +12,8 @@ export interface PeriodTotals {
   games: number;
   points: number;
   analyzedGames: number;
+  /** Своих ходов в разобранных партиях: ошибки считаем на 100 ходов. */
+  moves: number;
   blunders: number;
   /** Ошибок и зевков (неточности не считаем). */
   errors: number;
@@ -22,6 +24,8 @@ export interface PeriodTotals {
   /** Партий с часами и сколько из них с цейтнотом. */
   clockGames: number;
   troubleGames: number;
+  /** Рейтинг игрока в последней партии периода — по каждой площадке и сколько там партий. */
+  rating: Partial<Record<Platform, { at: number; value: number; games: number }>>;
 }
 
 const byPhase = () => ({ opening: 0, middlegame: 0, endgame: 0 });
@@ -33,6 +37,7 @@ export function emptyPeriod(): PeriodTotals {
     games: 0,
     points: 0,
     analyzedGames: 0,
+    moves: 0,
     blunders: 0,
     errors: 0,
     phaseErrors: byPhase(),
@@ -40,6 +45,7 @@ export function emptyPeriod(): PeriodTotals {
     motifErrors: Object.fromEntries(MOTIF_GROUPS.map((g) => [g, 0])) as Record<MotifGroup, number>,
     clockGames: 0,
     troubleGames: 0,
+    rating: {},
   };
 }
 
@@ -50,6 +56,15 @@ export function addToPeriod(p: PeriodTotals, game: Game, color: Color): void {
   p.games += 1;
   const outcome = outcomeFor(game, color);
   p.points += outcome === 'win' ? 1 : outcome === 'draw' ? 0.5 : 0;
+  const value = game[color].rating;
+  if (value !== undefined) {
+    const prev = p.rating[game.platform];
+    p.rating[game.platform] = {
+      at: Math.max(prev?.at ?? -Infinity, game.playedAt),
+      value: prev && prev.at > game.playedAt ? prev.value : value,
+      games: (prev?.games ?? 0) + 1,
+    };
+  }
   const trouble = hadTimeTrouble(game, color);
   if (trouble !== null) {
     p.clockGames += 1;
@@ -67,5 +82,8 @@ export function addToPeriod(p: PeriodTotals, game: Game, color: Color): void {
     const group = motifGroup(m.motif.type);
     if (group) p.motifErrors[group] += 1;
   }
-  for (const phase of GAME_PHASES) p.phaseMoves[phase] += found.movesByPhase[phase];
+  for (const phase of GAME_PHASES) {
+    p.phaseMoves[phase] += found.movesByPhase[phase];
+    p.moves += found.movesByPhase[phase];
+  }
 }
