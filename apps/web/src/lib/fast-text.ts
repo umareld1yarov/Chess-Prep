@@ -24,8 +24,8 @@ export function fastText(f: FastErrors): {
   const fast = per100(f.fastErrors, f.fastMoves);
   const slow = per100(f.slowErrors, f.slowMoves);
   const numbers =
-    `${decimal(fast)} ошибки на 100 ходов быстрее ${f.threshold} с против ${decimal(slow)}, ` +
-    'когда думаете (цейтнот и дебют не считаем)';
+    `На 100 ходов быстрее ${f.threshold} с — ${decimal(fast)} ошибки, ` +
+    `когда думаете — ${decimal(slow)} (цейтнот и дебют не считаем)`;
   if (f.significant) {
     const ratio = slow > 0 ? `в ${decimal(fast / slow)} раза чаще` : 'заметно чаще';
     return {

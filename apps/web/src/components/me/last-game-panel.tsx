@@ -46,7 +46,7 @@ export function LastGamePanel({
   return (
     <section
       id="last-game"
-      className="grid scroll-mt-4 gap-4 rounded-xl border border-stone-200 bg-sheet p-4 sm:p-5"
+      className="grid scroll-mt-32 gap-4 rounded-xl lg:scroll-mt-4 border border-stone-200 bg-sheet p-4 sm:p-5"
     >
       {gameHref && <RecentGames games={recent} current={game.gameId} href={gameHref} />}
       <header className="flex flex-wrap items-start gap-x-4 gap-y-2">
