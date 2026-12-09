@@ -47,7 +47,7 @@ function Logo() {
 export function SiteNav({ signedIn, theme }: { signedIn: boolean; theme: Theme }) {
   const pathname = usePathname();
   const account = signedIn
-    ? { path: '/account', label: 'Мои аккаунты' }
+    ? { path: '/account', label: 'Профиль' }
     : { path: '/login', label: 'Войти' };
   const items = [...LINKS, { ...account, icon: 'user' as const }];
   const active = (path: string) => pathname === path;
