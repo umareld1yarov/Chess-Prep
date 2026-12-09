@@ -171,10 +171,12 @@ export {
   addDays,
   daysBetween,
   streakDays,
+  todayProgress,
   trainingDays,
   weakestTheme,
   type Attempt,
   type DayStat,
+  type TodayProgress,
 } from './training/streak';
 export {
   EFFECT_MIN_HALF,

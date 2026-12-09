@@ -1,6 +1,6 @@
 import type { Attempt, DailySession } from '@chess-prep/engine';
-import Link from 'next/link';
 import { StreakCard } from '@/components/training/streak-card';
+import { TodayAction } from '@/components/training/today-status';
 import { dailyParts, minutesLabel } from '@/lib/daily-text';
 import { plural } from '@/lib/format';
 import { Panel } from './panel';
@@ -30,12 +30,7 @@ export function TodayPanel({
             <span className="text-muted"> · {minutesLabel(n)}</span>
           </p>
           <p className="text-sm text-muted">{dailyParts(daily).join(' · ')}</p>
-          <Link
-            href={trainHref}
-            className="inline-flex w-fit items-center rounded-lg bg-felt px-4 py-2.5 text-sm font-medium text-white transition-colors hover:bg-felt-dark"
-          >
-            Начать тренировку
-          </Link>
+          <TodayAction size={n} trainHref={trainHref} />
         </div>
       ) : (
         <p className="text-sm text-muted">

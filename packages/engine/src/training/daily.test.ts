@@ -3,7 +3,14 @@ import type { MistakeMotif } from '../mistakes/motif';
 import type { TrainingPosition } from './positions';
 import { buildDailySession, DAILY_SIZE } from './daily';
 import type { CardState } from './spaced-repetition';
-import { addDays, daysBetween, streakDays, trainingDays, weakestTheme } from './streak';
+import {
+  addDays,
+  daysBetween,
+  streakDays,
+  todayProgress,
+  trainingDays,
+  weakestTheme,
+} from './streak';
 
 const NOW = Date.UTC(2026, 11, 10, 12);
 const DAY = 24 * 60 * 60 * 1000;
@@ -102,5 +109,22 @@ describe('streak', () => {
     ]);
     expect(weakestTheme(attempts, ['hanging', 'tactics'])).toBe('tactics');
     expect(weakestTheme(attempts.slice(0, 1), ['hanging'])).toBeNull();
+  });
+});
+
+describe('todayProgress', () => {
+  it('норма дня — попытки сегодня; вчерашние не считаются', () => {
+    const a = (day: string, correct: boolean) => ({ day, correct, themes: [] });
+    const attempts = [
+      ...Array.from({ length: 11 }, (_, i) => a('2026-12-10', i % 3 !== 0)),
+      a('2026-12-09', true),
+    ];
+    expect(todayProgress(attempts, '2026-12-10', DAILY_SIZE)).toEqual({
+      attempts: 11,
+      solved: 7,
+      done: false,
+    });
+    const more = [...attempts, a('2026-12-10', true)];
+    expect(todayProgress(more, '2026-12-10', DAILY_SIZE).done).toBe(true);
   });
 });

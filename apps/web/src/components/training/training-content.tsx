@@ -7,6 +7,7 @@ import { openingNameRu } from '@/lib/opening-names';
 import { FOCUS_LABEL, type TrainingFocus } from '@/lib/training-focus';
 import { FocusTabs, type TabFocus } from './focus-tabs';
 import { StreakCard } from './streak-card';
+import { DailyDoneNote } from './today-status';
 import { TrainingSessionView } from './training-session';
 import { TrainingStats } from './training-stats';
 
@@ -105,6 +106,7 @@ export async function TrainingContent({
               Собрано из ваших партий: {dailyParts(daily).join(' · ')}.
             </p>
           )}
+          {daily && items.length > 0 && <DailyDoneNote size={items.length} />}
         </header>
         {errors.map((e) => (
           <p key={e.account.platform} className="text-sm text-loss">

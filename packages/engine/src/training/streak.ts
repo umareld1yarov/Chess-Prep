@@ -67,3 +67,24 @@ export function weakestTheme(
   }
   return best?.theme ?? null;
 }
+
+/** Тренировка дня: сколько попыток сегодня, сколько решено и выполнена ли норма. */
+export interface TodayProgress {
+  attempts: number;
+  solved: number;
+  done: boolean;
+}
+
+/**
+ * Сегодняшние попытки против нормы `size` (тренировка на сегодня — 12 позиций).
+ * После нормы «на сегодня» сделано: дальше — дополнительные позиции, а не новая норма.
+ */
+export function todayProgress(
+  attempts: readonly Attempt[],
+  today: string,
+  size: number,
+): TodayProgress {
+  const mine = attempts.filter((a) => a.day === today);
+  const solved = mine.filter((a) => a.correct).length;
+  return { attempts: mine.length, solved, done: mine.length >= size };
+}
