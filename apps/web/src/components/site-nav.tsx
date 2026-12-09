@@ -50,7 +50,9 @@ export function SiteNav({ signedIn, theme }: { signedIn: boolean; theme: Theme }
     ? { path: '/account', label: 'Профиль' }
     : { path: '/login', label: 'Войти' };
   const items = [...LINKS, { ...account, icon: 'user' as const }];
-  const active = (path: string) => pathname === path;
+  // Вложенные страницы (/vs/drill) подсвечивают свой раздел; «/» — только сама главная.
+  const active = (path: string) =>
+    pathname === path || (path !== '/' && pathname.startsWith(`${path}/`));
 
   return (
     <>

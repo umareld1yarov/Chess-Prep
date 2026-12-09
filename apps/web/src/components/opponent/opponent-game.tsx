@@ -9,6 +9,7 @@ import { BrilliantPanel } from '@/components/me/brilliant-panel';
 import { MissedWinsPanel } from '@/components/me/missed-wins-panel';
 import { AnalyzeButton } from '@/components/report/analyze-button';
 import { HabitHero } from '@/components/report/habit-hero';
+import { drillHref } from '@/lib/drill';
 import { accountsToQuery, loadReport } from '@/lib/load-report';
 import { getAdminDb } from '@/lib/supabase/server';
 import { RepertoirePanel } from './repertoire-panel';
@@ -61,7 +62,11 @@ export async function OpponentGame({
           )}
           <div className="grid gap-6 xl:grid-cols-[minmax(0,1.5fr)_minmax(0,1fr)]">
             <HabitHero report={mistakes} perspective="opponent" trainHref={trainHref} />
-            <SteerPanel report={report} moreHref={detailHref('openings')} />
+            <SteerPanel
+              report={report}
+              moreHref={detailHref('openings')}
+              drillHref={drillHref(query)}
+            />
           </div>
           <div className="grid gap-6 xl:grid-cols-[minmax(0,1fr)_minmax(0,1.25fr)]">
             <RepertoirePanel report={report} moreHref={detailHref('openings')} />

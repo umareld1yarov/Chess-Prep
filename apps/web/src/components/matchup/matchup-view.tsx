@@ -2,6 +2,8 @@
 
 import { useState, type ReactNode } from 'react';
 import type { MatchupSection } from '@chess-prep/engine';
+import { drillHref } from '@/lib/drill';
+import type { ReportQuery } from '@/lib/load-report';
 import { cn } from '@/lib/utils';
 import { COLOR_LABEL, gamesLabel, TIME_CLASS_LABEL } from '@/lib/format';
 import { ExpectedLineCard } from './expected-line-card';
@@ -13,11 +15,14 @@ export function MatchupView({
   sections,
   myGames,
   opponentGames,
+  opponentQuery,
   aside,
 }: {
   sections: MatchupSection[];
   myGames: number;
   opponentGames: number;
+  /** Ники соперника: для прогона дебюта против него. */
+  opponentQuery?: ReportQuery;
   /** Карточка рядом со встречами (тильт соперника): не зависит от выбранного контроля. */
   aside?: ReactNode;
 }) {
@@ -71,7 +76,10 @@ export function MatchupView({
 
       <div className="grid gap-4 xl:grid-cols-[1.4fr_1fr]">
         <GamePlanCard plan={section.plan} />
-        <ExpectedLineCard line={section.line} />
+        <ExpectedLineCard
+          line={section.line}
+          {...(opponentQuery && { drillHref: drillHref(opponentQuery, section) })}
+        />
       </div>
       <div className={cn('grid gap-4', aside && 'xl:grid-cols-[1.4fr_1fr]')}>
         <MeetingsCard meetings={section.meetings} />

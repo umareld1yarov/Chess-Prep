@@ -117,3 +117,11 @@ export {
   type MissedWin,
   type MissedWinsReport,
 } from './missed-wins/missed-wins';
+export {
+  BOOK_MAX_PLY,
+  bookMoves,
+  buildOpponentBook,
+  type BookMove,
+  type OpponentBook,
+} from './opponent-book/book';
+export { moveShare, pickBookMove, type PickMode } from './opponent-book/pick';

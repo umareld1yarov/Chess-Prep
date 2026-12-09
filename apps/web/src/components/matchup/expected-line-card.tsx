@@ -3,10 +3,11 @@ import { Panel } from '@/components/me/panel';
 import { cn } from '@/lib/utils';
 import { moveLabel, percent } from '@/lib/format';
 import { lineEndText } from '@/lib/matchup-text';
+import { DrillLink } from '@/components/drill/drill-link';
 import { ResultBar } from '../report/result-bar';
 
 /** Ход за ходом: кто ходит, насколько это для него типично и как обоим тут играется. */
-export function ExpectedLineCard({ line }: { line: ExpectedLine }) {
+export function ExpectedLineCard({ line, drillHref }: { line: ExpectedLine; drillHref?: string }) {
   return (
     <Panel icon="trend" title="Ожидаемая линия">
       <p className="-mt-2 text-sm text-muted">
@@ -51,6 +52,7 @@ export function ExpectedLineCard({ line }: { line: ExpectedLine }) {
         {line.moves.length === 0 && 'Общих позиций с первого хода нет. '}
         {lineEndText(line)}
       </p>
+      {drillHref && <DrillLink href={drillHref}>Отрепетировать дебют против него</DrillLink>}
     </Panel>
   );
 }

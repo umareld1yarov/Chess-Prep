@@ -42,6 +42,7 @@ async function Matchup({
           sections={data.sections}
           myGames={data.me.totalGames}
           opponentGames={data.opponent.totalGames}
+          {...(query.opponent && { opponentQuery: query.opponent })}
           aside={
             data.opponent.totalGames > 0 &&
             tiltHref && (

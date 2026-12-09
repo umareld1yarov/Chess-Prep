@@ -1,5 +1,6 @@
 import type { Color, OpeningWeakness, RepertoireReport, TimeClass } from '@chess-prep/engine';
 import { NoData, Panel } from '@/components/me/panel';
+import { DrillLink } from '@/components/drill/drill-link';
 import { EvidenceLinks } from '@/components/report/evidence-links';
 import { formatLine, gamesLabel, percent, TIME_CLASS_LABEL } from '@/lib/format';
 import { openingNameRu } from '@/lib/opening-names';
@@ -23,7 +24,16 @@ function spots(report: RepertoireReport): Spot[] {
 }
 
 /** «Куда вести партию»: дебюты и линии, где соперник набирает заметно меньше обычного. */
-export function SteerPanel({ report, moreHref }: { report: RepertoireReport; moreHref: string }) {
+export function SteerPanel({
+  report,
+  moreHref,
+  drillHref,
+}: {
+  report: RepertoireReport;
+  moreHref: string;
+  /** Прогон дебюта против соперника. */
+  drillHref?: string;
+}) {
   const list = spots(report);
   return (
     <Panel icon="target" title="Куда вести партию" more={{ href: moreHref, label: 'Все линии' }}>
@@ -64,6 +74,7 @@ export function SteerPanel({ report, moreHref }: { report: RepertoireReport; mor
           ))}
         </ol>
       )}
+      {drillHref && <DrillLink href={drillHref}>Сыграть дебют против него</DrillLink>}
     </Panel>
   );
 }

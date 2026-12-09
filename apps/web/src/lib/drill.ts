@@ -1,0 +1,83 @@
+import {
+  playerColor,
+  TIME_CLASSES,
+  type Color,
+  type Game,
+  type PlayerAccount,
+  type TimeClass,
+} from '@chess-prep/engine';
+import type { QueryParams, ReportQuery } from './load-report';
+
+/** Меньше партий в контроле и цвете — прогонять нечего. */
+export const DRILL_MIN_GAMES = 3;
+
+/** Прогон в одном контроле, когда вы играете цветом `myColor` (соперник — другим). */
+export interface DrillSection {
+  timeClass: TimeClass;
+  myColor: Color;
+  /** Партии соперника другим цветом в этом контроле. */
+  games: number;
+}
+
+const COLORS: readonly Color[] = ['white', 'black'];
+const opposite = (c: Color): Color => (c === 'white' ? 'black' : 'white');
+
+/** Где у соперника хватает партий для прогона: контроль × ваш цвет. */
+export function drillSections(
+  games: readonly Game[],
+  opponent: readonly PlayerAccount[],
+): DrillSection[] {
+  const counts = new Map<string, number>();
+  for (const game of games) {
+    const color = playerColor(game, opponent);
+    if (!color) continue;
+    const key = `${game.timeClass}:${opposite(color)}`;
+    counts.set(key, (counts.get(key) ?? 0) + 1);
+  }
+  return TIME_CLASSES.flatMap((timeClass) =>
+    COLORS.map((myColor) => ({
+      timeClass,
+      myColor,
+      games: counts.get(`${timeClass}:${myColor}`) ?? 0,
+    })),
+  ).filter((s) => s.games >= DRILL_MIN_GAMES);
+}
+
+/** Выбранный в адресе прогон, а если его нет — тот, где у соперника больше всего партий. */
+export function pickSection(
+  sections: readonly DrillSection[],
+  wanted: { timeClass?: TimeClass; myColor?: Color },
+): DrillSection | undefined {
+  const exact = sections.find(
+    (s) => s.timeClass === wanted.timeClass && s.myColor === wanted.myColor,
+  );
+  if (exact) return exact;
+  const pool = sections.filter((s) => !wanted.timeClass || s.timeClass === wanted.timeClass);
+  return [...(pool.length > 0 ? pool : sections)].sort((a, b) => b.games - a.games)[0];
+}
+
+const first = (v: string | string[] | undefined) => (Array.isArray(v) ? v[0] : v);
+
+/** ?tc=rapid&color=white: контроль и ваш цвет; неизвестные значения пропускаются. */
+export function parseDrillParams(params: QueryParams): {
+  timeClass?: TimeClass;
+  myColor?: Color;
+} {
+  const tc = first(params.tc);
+  const color = first(params.color);
+  const timeClass = TIME_CLASSES.find((t) => t === tc);
+  const myColor = COLORS.find((c) => c === color);
+  return { ...(timeClass && { timeClass }), ...(myColor && { myColor }) };
+}
+
+/** Адрес прогона дебюта против соперника `query`. */
+export function drillHref(
+  query: ReportQuery,
+  section?: { timeClass: TimeClass; myColor: Color },
+): string {
+  const params = new URLSearchParams({
+    ...query,
+    ...(section && { tc: section.timeClass, color: section.myColor }),
+  });
+  return `/vs/drill?${params.toString()}`;
+}
