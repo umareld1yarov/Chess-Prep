@@ -135,3 +135,20 @@ describe('opponentStyle: виды ошибок', () => {
     expect(opponentStyle(1500, few).motifs).toBeUndefined();
   });
 });
+
+describe('большой перевес', () => {
+  it('шансы не меняются, но фигуры бот не раздаёт', () => {
+    const saturated = [
+      { uci: 'a1a2', loss: 0, pawnLoss: 0 },
+      { uci: 'b1b2', loss: 0.001, pawnLoss: 3 },
+      { uci: 'c1c2', loss: 0.002, pawnLoss: 9 },
+    ];
+    const style = ratingStyle(700);
+    const picks = Array.from(
+      { length: 20 },
+      (_, i) => chooseBotMove(saturated, style, 'middlegame', seq(0.99, (i + 0.5) / 20))?.move.uci,
+    );
+    expect(picks.filter((p) => p === 'a1a2').length).toBeGreaterThan(17);
+    expect(picks).not.toContain('c1c2');
+  });
+});

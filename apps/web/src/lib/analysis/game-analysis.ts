@@ -92,3 +92,13 @@ export async function analyzeInBrowser(
   };
   await Promise.all(Array.from({ length: Math.min(threads, games.length) }, run));
 }
+
+/** Разбор одной партии (после игры с ботом): свой движок, по окончании выключается. */
+export async function analyzeMoves(moves: string[], signal: AbortSignal): Promise<MoveEval[]> {
+  const engine = new BrowserEngine(1);
+  try {
+    return await analyzeGame({ moves }, browserEvaluator(engine, signal), BROWSER_DEPTHS);
+  } finally {
+    engine.quit();
+  }
+}

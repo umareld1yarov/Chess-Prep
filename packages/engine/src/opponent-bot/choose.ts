@@ -7,6 +7,11 @@ import type { BotStyle } from './style';
 export interface BotCandidate {
   uci: string;
   loss: number;
+  /**
+   * Потеря в пешках. В большом перевесе шансы почти не меняются (+8 и +11 — оба «выиграно»),
+   * и без неё бот раздавал бы фигуры, как будто это всё равно.
+   */
+  pawnLoss?: number;
 }
 
 const threshold = (kind: 'mistake' | 'blunder') =>
@@ -21,6 +26,10 @@ export type MotifOf = (candidate: BotCandidate) => MotifType;
 const UNUSUAL_MOTIF = 0.05;
 /** Насколько бот предпочитает ошибку подешевле среди подходящих (в шансах). */
 const CHEAPER = 0.4;
+
+/** Пешка потери материала в нормальном выборе весит как столько шансов. */
+const PAWN_AS_CHANCES = 0.1;
+const effectiveLoss = (c: BotCandidate) => Math.max(c.loss, (c.pawnLoss ?? 0) * PAWN_AS_CHANCES);
 
 /** Что бот решил сделать этим ходом. */
 export type BotIntent = 'normal' | 'mistake' | 'blunder';
@@ -52,7 +61,7 @@ export function chooseBotMove(
 
   const normal = candidates.filter((c) => c.loss < MISTAKE);
   const pool = normal.length > 0 ? normal : candidates;
-  const weights = pool.map((c) => Math.exp(-c.loss / Math.max(style.spread, 1e-3)));
+  const weights = pool.map((c) => Math.exp(-effectiveLoss(c) / Math.max(style.spread, 1e-3)));
   const total = weights.reduce((s, w) => s + w, 0);
   let left = random() * total;
   for (const [i, move] of pool.entries()) {

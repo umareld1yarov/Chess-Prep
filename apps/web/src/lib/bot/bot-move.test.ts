@@ -13,7 +13,8 @@ describe('candidatesFrom', () => {
   it('потеря — для стороны, которая ходит (чёрные: оценка для белых переворачивается)', () => {
     const fen = 'rnbqkbnr/pppppppp/8/8/4P3/8/PPPP1PPP/RNBQKBNR b KQkq - 0 1';
     const result = candidatesFrom(fen, [line('e7e5', { cp: 20 }), line('f7f6', { cp: 120 })]);
-    expect(result[0]).toEqual({ uci: 'e7e5', loss: 0 });
+    expect(result[0]).toEqual({ uci: 'e7e5', loss: 0, pawnLoss: 0 });
+    expect(result[1]?.pawnLoss).toBe(1);
     expect(result[1]?.loss).toBeGreaterThan(0.15);
   });
 

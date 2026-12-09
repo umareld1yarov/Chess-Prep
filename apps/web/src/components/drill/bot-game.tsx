@@ -1,6 +1,6 @@
 'use client';
 
-import { useEffect, useRef, useState, type CSSProperties } from 'react';
+import { useEffect, useMemo, useRef, useState, type CSSProperties } from 'react';
 import { Chessboard } from 'react-chessboard';
 import type { BotStyle, Color, OpponentBook } from '@chess-prep/engine';
 import { AnalysisBoard } from '@/components/analysis/analysis-board';
@@ -11,8 +11,11 @@ import type { BoardMove, PromotionPiece } from '@/lib/analysis/board-input';
 import { BOARD_STYLE } from '@/lib/board-style';
 import { BOT_MULTI_PV, botMove } from '@/lib/bot/bot-move';
 import { bookReply, gamePly, gameResult, type GamePly, type GameResult } from '@/lib/bot/game';
+import { reviewOpening } from '@/lib/bot/opening-review';
 import { START_FEN } from '@/lib/drill-line';
 import { BotPanel, type BotLevel } from './bot-panel';
+import { BotReview } from './bot-review';
+import { useBotReview } from './use-bot-review';
 
 /** Бот не отвечает быстрее: мгновенный ход выглядит неживым. */
 const MIN_THINK_MS = 600;
@@ -48,9 +51,12 @@ export function BotGame({
   useEffect(() => () => engine.current?.quit(), []);
 
   const fen = history.at(-1)?.fen ?? START_FEN;
-  const result: GameResult | null = resigned
-    ? { winner: 'opponent', reason: 'resign' }
-    : gameResult(history, myColor);
+  // Один объект на позицию: от него зависит запуск разбора после партии.
+  const result = useMemo<GameResult | null>(
+    () => (resigned ? { winner: 'opponent', reason: 'resign' } : gameResult(history, myColor)),
+    [history, myColor, resigned],
+  );
+  const reviewState = useBotReview(history, myColor, result);
   const over = result !== null;
   const myTurn = (fen.split(' ')[1] === 'w') === (myColor === 'white');
   const style = level === 'like' ? like : harder;
@@ -101,6 +107,16 @@ export function BotGame({
       onRestart={restart}
       review={review}
       onReview={() => setReview((r) => !r)}
+      after={
+        reviewState && (
+          <BotReview
+            history={history}
+            like={like}
+            opening={reviewOpening(book, history)}
+            state={reviewState}
+          />
+        )
+      }
     />
   );
 

@@ -1,20 +1,10 @@
 import type { BookMove } from '@chess-prep/engine';
 import { figurine } from '@/lib/figurine';
 import { gamesLabel, percent } from '@/lib/format';
+import { bestForMe, isGoodForMe, MIN_GAMES_FOR_VERDICT } from '@/lib/drill-line';
 import { cn } from '@/lib/utils';
 
 const MAX_ROWS = 5;
-/** Меньше партий — по очкам соперника вывода не делаем. */
-const MIN_GAMES_FOR_VERDICT = 3;
-/** «Выгоднее» — только если соперник набирает заметно меньше половины. */
-const GOOD_FOR_ME = 0.4;
-
-/** Ход, после которого соперник набирает меньше всего (среди сыгранных хотя бы 3 раза). */
-function bestForMe(options: readonly BookMove[]): BookMove | undefined {
-  return options
-    .filter((m) => m.games >= MIN_GAMES_FOR_VERDICT)
-    .sort((a, b) => a.score - b.score)[0];
-}
 
 /** Ваш ход: как против соперника играли в этой позиции и сколько он набирал. Щелчок — сыграть. */
 export function DrillOptions({
@@ -57,7 +47,7 @@ export function DrillOptions({
                 >
                   он набрал {percent(m.score)}
                 </span>
-                {m === best && m.score <= GOOD_FOR_ME && (
+                {m === best && isGoodForMe(m) && (
                   <span className="rounded bg-felt-soft px-1.5 py-0.5 text-xs text-felt">
                     выгоднее
                   </span>

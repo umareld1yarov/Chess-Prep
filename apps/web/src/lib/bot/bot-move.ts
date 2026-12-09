@@ -25,13 +25,31 @@ function chancesForMover(fen: string, line: EngineLine): number {
   return fen.split(' ')[1] === 'w' ? white : -white;
 }
 
-/** Линии движка → кандидаты с потерей шансов против лучшего. */
+/** Мат считаем как огромный перевес в пешках, чтобы его упустить было дорого. */
+const MATE_CP = 2000;
+
+/** Оценка в сантипешках для стороны, которая ходит. */
+function cpForMover(fen: string, line: EngineLine): number {
+  const white = line.mate !== undefined ? Math.sign(line.mate || 1) * MATE_CP : (line.cp ?? 0);
+  return fen.split(' ')[1] === 'w' ? white : -white;
+}
+
+/** Линии движка → кандидаты с потерей шансов и пешек против лучшего. */
 export function candidatesFrom(fen: string, lines: readonly EngineLine[]) {
   const scored = lines
     .filter((l) => l.uci[0])
-    .map((l) => ({ uci: l.uci[0] ?? '', chances: chancesForMover(fen, l) }));
+    .map((l) => ({
+      uci: l.uci[0] ?? '',
+      chances: chancesForMover(fen, l),
+      cp: cpForMover(fen, l),
+    }));
   const best = Math.max(...scored.map((c) => c.chances));
-  return scored.map((c) => ({ uci: c.uci, loss: best - c.chances }));
+  const bestCp = Math.max(...scored.map((c) => c.cp));
+  return scored.map((c) => ({
+    uci: c.uci,
+    loss: best - c.chances,
+    pawnLoss: Math.max(0, bestCp - c.cp) / 100,
+  }));
 }
 
 /**

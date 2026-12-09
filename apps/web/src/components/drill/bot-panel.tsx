@@ -1,12 +1,12 @@
 'use client';
 
+import type { ReactNode } from 'react';
 import { HARDER_BY, type BotStyle } from '@chess-prep/engine';
 import { Button } from '@/components/ui/button';
 import { bookPlies, type GamePly, type GameResult } from '@/lib/bot/game';
 import { figurine } from '@/lib/figurine';
 import { MOTIF_LABEL } from '@/lib/motif-text';
 import { cn } from '@/lib/utils';
-import { BotErrors } from './bot-errors';
 
 export type BotLevel = 'like' | 'harder';
 
@@ -70,6 +70,8 @@ export function BotPanel(props: {
   onRestart: () => void;
   review: boolean;
   onReview: () => void;
+  /** Разбор после партии — под кнопками. */
+  after?: ReactNode;
 }) {
   const { history, result, level } = props;
   const note = bookNote(history);
@@ -110,7 +112,6 @@ export function BotPanel(props: {
         <p className="font-semibold">{props.myTurn ? 'Ваш ход' : 'Соперник думает…'}</p>
       )}
       {note && <p className="text-sm text-muted">{note}</p>}
-      {result && <BotErrors history={history} like={props.like} />}
 
       {history.length > 0 && !props.review && (
         <p className="flex max-h-40 flex-wrap gap-x-1.5 gap-y-1 overflow-y-auto text-sm">
@@ -137,6 +138,7 @@ export function BotPanel(props: {
           </Button>
         )}
       </div>
+      {props.after}
     </div>
   );
 }

@@ -89,3 +89,19 @@ export function lineRecord(history: readonly DrillPly[]): BookMove | null {
 /** Ваш ход: да, если сейчас очередь `myColor`. */
 export const isMyTurn = (history: readonly DrillPly[], myColor: Color) =>
   sideToMove(history.at(-1)?.fen ?? START_FEN) === myColor;
+
+/** Меньше партий — по очкам соперника вывода не делаем. */
+export const MIN_GAMES_FOR_VERDICT = 3;
+/** «Выгоднее» — только если соперник набирает заметно меньше половины. */
+const GOOD_FOR_ME = 0.4;
+
+/** Ход, после которого соперник набирает меньше всего (среди сыгранных хотя бы 3 раза). */
+export function bestForMe(options: readonly BookMove[]): BookMove | undefined {
+  return options
+    .filter((m) => m.games >= MIN_GAMES_FOR_VERDICT)
+    .sort((a, b) => a.score - b.score)[0];
+}
+
+/** Против соперника этот ход выгоден: от 3 партий и он набирает не больше 40%. */
+export const isGoodForMe = (m: BookMove) =>
+  m.games >= MIN_GAMES_FOR_VERDICT && m.score <= GOOD_FOR_ME;

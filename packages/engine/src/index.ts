@@ -140,4 +140,5 @@ export {
   type MotifOf,
 } from './opponent-bot/choose';
 export { classifyMistake } from './mistakes/motif';
+export { punishChecks, type PunishCheck } from './opponent-bot/punish';
 export { phaseOf } from './mistakes/phase';
