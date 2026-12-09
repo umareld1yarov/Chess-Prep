@@ -88,8 +88,12 @@ export function timeControlLabel(tc: string): string {
   return `${base}+${parsed.increment}`;
 }
 
+/** Короткая партия на 3 минуты — для рапида и классики, где своих коротких нет. */
+const QUICK = '180+0';
+
 /**
- * Контроли на выбор: ваш обычный (первым и по умолчанию), типичные для класса и «Без часов».
+ * Контроли на выбор: ваш обычный (первым и по умолчанию), типичные для класса, «быстрая»
+ * 3+0 (если в классе нет коротких) и «Без часов».
  */
 export function timeControlOptions(
   timeClass: TimeClass,
@@ -101,9 +105,16 @@ export function timeControlOptions(
   const parsed = usual ? parseTimeControl(usual) : null;
   const valid = parsed ? `${parsed.base}+${parsed.increment}` : null;
   const list = [...(valid ? [valid] : []), ...BY_CLASS[timeClass].filter((tc) => tc !== valid)];
+  const short = list.some((tc) => (parseTimeControl(tc)?.base ?? Infinity) <= 180);
+  if (list.length > 0 && !short) list.push(QUICK);
   const options = list.map((tc) => ({
     value: tc,
-    label: tc === valid ? `${timeControlLabel(tc)} · ${whose}` : timeControlLabel(tc),
+    label:
+      tc === valid
+        ? `${timeControlLabel(tc)} · ${whose}`
+        : tc === QUICK && !short
+          ? `${timeControlLabel(tc)} · быстрая`
+          : timeControlLabel(tc),
   }));
   return {
     options: [...options, { value: null, label: 'Без часов' }],

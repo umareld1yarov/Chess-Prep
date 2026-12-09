@@ -56,5 +56,10 @@ describe('контроль', () => {
     expect(rapid.options.filter((o) => o.value === '600+0')).toHaveLength(1);
     expect(timeControlOptions('blitz', '1/86400').initial).toBe('180+0');
     expect(timeControlOptions('correspondence', null).initial).toBeNull();
+    // В рапиде — ещё «быстрая» 3+0 перед «Без часов», в блице её нет: там свои короткие.
+    expect(rapid.options.at(-2)).toEqual({ value: '180+0', label: '3+0 · быстрая' });
+    expect(timeControlOptions('blitz', null).options.map((o) => o.label)).not.toContain(
+      '3+0 · быстрая',
+    );
   });
 });

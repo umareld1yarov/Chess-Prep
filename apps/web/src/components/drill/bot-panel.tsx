@@ -51,7 +51,7 @@ function levelHint(level: BotLevel, like: BotStyle): string {
 }
 
 /** Откуда ходы соперника: сколько он играл по своим партиям и с какого хода думает сам. */
-function bookNote(history: GamePly[]): string | null {
+function bookNote(history: GamePly[], over: boolean): string | null {
   const fromBook = bookPlies(history);
   const firstEngine = history.findIndex((p) => p.source === 'engine');
   if (firstEngine >= 0 && fromBook === 0) {
@@ -60,7 +60,8 @@ function bookNote(history: GamePly[]): string | null {
   if (firstEngine >= 0) {
     return `С ${Math.ceil((firstEngine + 1) / 2)}-го хода за него играет бот его силы, до этого — его ходы из партий.`;
   }
-  return fromBook > 0 ? 'Пока он играет ходы из своих партий.' : null;
+  // После партии об этом говорит разбор дебюта ниже.
+  return fromBook > 0 && !over ? 'Пока он играет ходы из своих партий.' : null;
 }
 
 /** Справа от доски: сила соперника, что происходит, ходы и кнопки. */
@@ -83,7 +84,7 @@ export function BotPanel(props: {
 }) {
   const { history, result, level } = props;
   const first = props.firstPly ?? 0;
-  const note = props.firstPly === undefined ? bookNote(history) : null;
+  const note = props.firstPly === undefined ? bookNote(history, props.result !== null) : null;
   return (
     <div className="grid gap-4 rounded-xl border border-stone-200 bg-sheet p-5">
       <div className="grid gap-2">
