@@ -114,6 +114,33 @@ export type Database = {
         };
         Relationships: [];
       };
+      rating_goals: {
+        Row: {
+          created_at: string;
+          platform: string;
+          start_rating: number;
+          target: number;
+          time_class: string;
+          user_id: string;
+        };
+        Insert: {
+          created_at?: string;
+          platform: string;
+          start_rating: number;
+          target: number;
+          time_class: string;
+          user_id?: string;
+        };
+        Update: {
+          created_at?: string;
+          platform?: string;
+          start_rating?: number;
+          target?: number;
+          time_class?: string;
+          user_id?: string;
+        };
+        Relationships: [];
+      };
       position_evals: {
         Row: {
           best: string | null;
