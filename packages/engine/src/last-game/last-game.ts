@@ -1,6 +1,7 @@
 import type { Color, Game, GamePlayer, MoveEval, Platform, TimeClass } from '../game';
 import { findMistakes } from '../mistakes/find-mistakes';
 import { classifyOpening } from '../opening-book/classify';
+import { replayGame } from '../replay';
 import { isWinning } from '../missed-wins/missed-wins';
 import { winningChances } from '../mistakes/judgement';
 import { outcomeFor, playerColor, type Outcome } from '../player';
@@ -104,7 +105,7 @@ export function lastGameReview(
   const moments = keyMoments(game, color);
   const outcome = outcomeFor(game, color);
   // Название — по ходам из книги дебютов: у Chess.com в партии лежит ссылка, а не имя.
-  const opening = classifyOpening(game.moves)?.name;
+  const opening = classifyOpening(game.moves, () => replayGame(game))?.name;
   const curve = gameCurve(game, color);
   const gifts = gameGifts(game, color);
   const missedWin =

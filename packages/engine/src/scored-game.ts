@@ -1,6 +1,7 @@
 import type { Color, Game, PlayerAccount } from './game';
 import { outcomeFor, playerColor, type Outcome } from './player';
 import { classifyOpening, type ClassifiedOpening } from './opening-book/classify';
+import { replayGame } from './replay';
 import { recencyWeight } from './recency';
 
 /** Партия игрока с уже вычисленными цветом, результатом и весом свежести. */
@@ -29,7 +30,7 @@ export function scoreGames(
       color,
       outcome: outcomeFor(game, color),
       weight: recencyWeight(game.playedAt, now, halfLifeDays),
-      opening: classifyOpening(game.moves),
+      opening: classifyOpening(game.moves, () => replayGame(game)),
     });
   }
   return result;

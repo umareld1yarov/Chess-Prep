@@ -87,7 +87,10 @@ const memo = gameMemo<TrainingPosition[]>();
 function gamePositions(game: Game, color: Color): TrainingPosition[] {
   const result: TrainingPosition[] = [];
   const mistakes = findMistakes(game, color)?.mistakes ?? [];
-  const opening = mistakes.length > 0 ? (classifyOpening(game.moves)?.family ?? null) : null;
+  const opening =
+    mistakes.length > 0
+      ? (classifyOpening(game.moves, () => replayGame(game))?.family ?? null)
+      : null;
   const clocks = new Map((clockMoves(game, color) ?? []).map((c) => [c.ply, c]));
   // Серьёзные ошибки соперника (без шума «лучший = сыгранный»): ваш ход сразу после — подарок.
   const gifts = new Map(
@@ -99,7 +102,7 @@ function gamePositions(game: Game, color: Color): TrainingPosition[] {
     const bestUci = m.evalAfter.best;
     if (m.kind === 'inaccuracy' || !m.bestSan || !bestUci) continue;
     const threat = threatOf(m.fenBefore, m.san, m.motif);
-    const idea = ideaOf(game.moves, m.ply, m.fenBefore, m.san, m.motif);
+    const idea = ideaOf(game.moves, m.ply, m.fenBefore, m.san, m.motif, replayGame(game));
     const giftSan = gifts.get(m.ply - 1);
     const lastMove = m.ply > 0 ? replayGame(game)[m.ply - 1]?.lan : undefined;
     result.push({

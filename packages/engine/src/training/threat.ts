@@ -1,4 +1,4 @@
-import { Chess } from 'chess.js';
+import { Chess, type Move } from 'chess.js';
 import { existingThreat } from '../mistakes/ignored-threat';
 import type { MistakeMotif, MotifType } from '../mistakes/motif';
 import { playMove } from '../mistakes/tactics';
@@ -55,13 +55,19 @@ export function ideaOf(
   fenBefore: string,
   playedSan: string,
   motif: MistakeMotif,
+  /** Уже переигранная партия: последний ход соперника берётся из неё. */
+  replayed?: readonly Move[],
 ): OpponentIdea | null {
   if (!motif.ignored || ply === 0) return null;
   const threat = existingThreat(fenBefore, playedSan, motif);
   if (!threat) return null;
-  const chess = new Chess();
-  for (const move of moves.slice(0, ply - 1)) if (!playMove(chess, move)) return null;
-  const last = playMove(chess, moves[ply - 1] ?? '');
+  const last = replayed ? replayed[ply - 1] : lastMove(moves, ply);
   if (!last) return null;
   return { ...threat, playedUci: last.lan, lastSan: last.san };
+}
+
+function lastMove(moves: readonly string[], ply: number): Move | null {
+  const chess = new Chess();
+  for (const move of moves.slice(0, ply - 1)) if (!playMove(chess, move)) return null;
+  return playMove(chess, moves[ply - 1] ?? '');
 }

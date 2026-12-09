@@ -40,18 +40,32 @@ const LINE_LIMIT = 5000;
  * Поиск идёт по позиции, поэтому перестановки ходов дают тот же дебют.
  * Результат общий для вызовов с тем же массивом ходов — менять его нельзя.
  */
-export function classifyOpening(moves: readonly string[]): ClassifiedOpening | null {
+export function classifyOpening(
+  moves: readonly string[],
+  /** Уже переигранная партия (позиции после ходов) — без своего переигрывания. */
+  replayed?: () => readonly { after: string }[],
+): ClassifiedOpening | null {
   const hit = cache.get(moves);
   if (hit !== undefined) return hit;
   const key = moves.slice(0, MAX_BOOK_PLY).join(' ');
   const known = byLine.get(key);
-  const result = known !== undefined ? known : classify(moves);
+  const result =
+    known !== undefined ? known : replayed ? classifyPositions(replayed()) : classify(moves);
   if (known === undefined) {
     byLine.set(key, result);
     if (byLine.size > LINE_LIMIT) byLine.delete(byLine.keys().next().value as string);
   }
   cache.set(moves, result);
   return result;
+}
+
+function classifyPositions(positions: readonly { after: string }[]): ClassifiedOpening | null {
+  let found: ClassifiedOpening | null = null;
+  for (const [i, p] of positions.slice(0, MAX_BOOK_PLY).entries()) {
+    const hit = BOOK[positionKey(p.after)];
+    if (hit) found = { eco: hit[0], name: hit[1], ...splitOpeningName(hit[1]), ply: i + 1 };
+  }
+  return found;
 }
 
 function classify(moves: readonly string[]): ClassifiedOpening | null {
