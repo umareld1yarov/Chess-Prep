@@ -102,6 +102,7 @@ export function BotReview({
                       {ply.intent === 'blunder' ? 'зевок' : 'ошибка'}
                       {named && `: ${MOTIF_HEADLINE[named].toLowerCase()}`}
                       {habit && ' — его привычка'}
+                      {ply.inTrouble && ', в цейтноте'}
                     </span>
                   </span>
                   <PunishText

@@ -1,8 +1,11 @@
 import {
   analyzeMistakes,
+  analyzeTime,
   buildOpponentBook,
   harderStyle,
   opponentStyle,
+  timeHabits,
+  usualTimeControl,
   type PlayerAccount,
 } from '@chess-prep/engine';
 import {
@@ -13,6 +16,8 @@ import {
   type DrillQuery,
   type parseDrillParams,
 } from '@/lib/drill';
+import { timeControlOptions } from '@/lib/bot/clock';
+import { myUsualTimeControl } from '@/lib/bot/usual-control';
 import { COLOR_LABEL, gamesLabel, TIME_CLASS_LABEL } from '@/lib/format';
 import { loadGames } from '@/lib/games';
 import { BotGame } from './bot-game';
@@ -62,6 +67,20 @@ export async function DrillContent({
       (s) => s.timeClass === section.timeClass,
     );
     const like = opponentStyle(rating ?? DEFAULT_RATING, mistakes);
+    const habits = timeHabits(
+      analyzeTime(games, accounts).sections.find((s) => s.timeClass === section.timeClass),
+    );
+    // В «против себя» партии — ваши; иначе ваш контроль — из ваших партий в кеше (если вошли).
+    const mine = self
+      ? usualTimeControl(games, section.timeClass)
+      : await myUsualTimeControl(section.timeClass);
+    const clock = mine
+      ? timeControlOptions(section.timeClass, mine)
+      : timeControlOptions(
+          section.timeClass,
+          usualTimeControl(games, section.timeClass),
+          'как он играет',
+        );
     board = (
       <BotGame
         key={key}
@@ -70,6 +89,8 @@ export async function DrillContent({
         opponentName={name}
         like={like}
         harder={harderStyle(like.rating)}
+        habits={habits}
+        clock={clock}
       />
     );
     about = self
@@ -78,7 +99,7 @@ export async function DrillContent({
         'Найдите, как наказать собственные привычки, — так будет готовиться соперник.'
       : `Начало партии ${name} играет своими ходами из партий (${where}), дальше — бот его силы` +
         `${rating ? ` (рейтинг ${rating})` : ' (рейтинг неизвестен, берём 1500)'}. ` +
-        'Часов нет: думайте сколько нужно.';
+        'Часы — по вашему выбору; время бот тратит как он, а в цейтноте ошибается так же чаще.';
   } else {
     board = <OpeningDrill key={key} book={book} myColor={section.myColor} opponentName={name} />;
     about =

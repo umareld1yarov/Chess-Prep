@@ -15,7 +15,7 @@ const WINNER: Record<GameResult['winner'], string> = {
   opponent: 'Победил соперник',
   draw: 'Ничья',
 };
-const REASON: Record<GameResult['reason'], string> = {
+const REASON: Record<Exclude<GameResult['reason'], 'time'>, string> = {
   mate: 'мат',
   stalemate: 'пат',
   repetition: 'троекратное повторение',
@@ -23,6 +23,12 @@ const REASON: Record<GameResult['reason'], string> = {
   fifty: 'правило 50 ходов',
   resign: 'вы сдались',
 };
+const FLAG: Record<GameResult['winner'], string> = {
+  me: 'у соперника кончилось время',
+  opponent: 'у вас кончилось время',
+  draw: 'время кончилось, но у соперника нечем ставить мат',
+};
+const reasonText = (r: GameResult) => (r.reason === 'time' ? FLAG[r.winner] : REASON[r.reason]);
 const SECONDARY = 'border border-stone-200 bg-sheet text-ink hover:bg-stone-50';
 
 /** «Чаще всего: фигуры без защиты, вилки» — два главных вида его ошибок. */
@@ -109,7 +115,7 @@ export function BotPanel(props: {
       {result ? (
         <div className="grid gap-1">
           <p className="text-lg font-semibold">{WINNER[result.winner]}</p>
-          <p className="text-sm text-muted">{REASON[result.reason]}</p>
+          <p className="text-sm text-muted">{reasonText(result)}</p>
         </div>
       ) : (
         <p className="font-semibold">{props.myTurn ? 'Ваш ход' : 'Соперник думает…'}</p>

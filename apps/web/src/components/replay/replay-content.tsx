@@ -10,7 +10,8 @@ import { figurine } from '@/lib/figurine';
 import { formatDate, moveLabel, TIME_CLASS_LABEL } from '@/lib/format';
 import { loadGames } from '@/lib/games';
 import { opponentLike } from '@/lib/replay';
-import { replayPly } from '@/lib/replay-params';
+import { timeControlLabel } from '@/lib/bot/clock';
+import { replayClocks, replayPly } from '@/lib/replay-params';
 
 const WAS = {
   blunder: 'был зевок',
@@ -42,7 +43,8 @@ export async function ReplayContent({
   const ply = replayPly(game, color, wanted);
   const opponent = OPPOSITE[color];
   const name = game[opponent].username;
-  const like = await opponentLike(game, opponent);
+  const { like, habits } = await opponentLike(game, opponent);
+  const clocks = replayClocks(game, ply);
   const played = game.moves[ply];
   const mistake = findMistakes(game, color)?.mistakes.find((m) => m.ply === ply);
   const rating = game[opponent].rating;
@@ -60,7 +62,10 @@ export async function ReplayContent({
           </>
         )}
         . Найдите ход лучше и доиграйте против бота его силы
-        {like.fromGames ? ', который ошибается так же часто, как он' : ''}. Часов нет.
+        {like.fromGames ? ', который ошибается так же часто, как он' : ''}.
+        {clocks
+          ? ' Часы — как были в партии в этот момент.'
+          : ' В партии не было часов — играем без них.'}
       </p>
       <BotGame
         key={`${game.id}-${ply}`}
@@ -68,6 +73,20 @@ export async function ReplayContent({
         opponentName={name}
         like={like}
         harder={harderStyle(like.rating)}
+        habits={habits}
+        {...(clocks && {
+          clock: {
+            options: [
+              {
+                value: game.timeControl,
+                label: `${timeControlLabel(game.timeControl)} · как в партии`,
+              },
+              { value: null, label: 'Без часов' },
+            ],
+            initial: game.timeControl,
+            start: clocks,
+          },
+        })}
         startMoves={game.moves.slice(0, ply)}
       />
     </div>

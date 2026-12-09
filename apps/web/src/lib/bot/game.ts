@@ -21,11 +21,13 @@ export interface GamePly {
   /** Ход бота от движка: нормальный, ошибка или зевок и какого вида. */
   intent?: BotIntent;
   motif?: MotifType;
+  /** Ход бота сделан в цейтноте. */
+  inTrouble?: boolean;
 }
 
 export type GameResult = {
   winner: 'me' | 'opponent' | 'draw';
-  reason: 'mate' | 'stalemate' | 'repetition' | 'material' | 'fifty' | 'resign';
+  reason: 'mate' | 'stalemate' | 'repetition' | 'material' | 'fifty' | 'resign' | 'time';
 };
 
 /** Сделать ход; null — ход невозможен. */

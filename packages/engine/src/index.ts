@@ -33,7 +33,12 @@ export {
   type TimeSection,
   type TroubleErrors,
 } from './time/time-trouble';
-export { formatClock } from './time/clock-moves';
+export {
+  formatClock,
+  parseTimeControl,
+  troubleThreshold,
+  type TimeControl,
+} from './time/clock-moves';
 export type { TimeTask } from './weekly-plan/time-task';
 export {
   analyzeMistakes,
@@ -141,6 +146,16 @@ export {
 } from './opponent-bot/choose';
 export { classifyMistake } from './mistakes/motif';
 export { punishChecks, type PunishCheck } from './opponent-bot/punish';
+export {
+  CALM_HABITS,
+  inTimeTrouble,
+  thinkSeconds,
+  timeHabits,
+  troubledStyle,
+  TYPICAL_HABITS,
+  usualTimeControl,
+  type TimeHabits,
+} from './opponent-bot/clock';
 export { phaseOf } from './mistakes/phase';
 export { keyMoments, MAX_MOMENTS, type KeyMoment, type MomentKind } from './last-game/key-moments';
 export { lastGameReview, type ErrorCount, type LastGameReview } from './last-game/last-game';

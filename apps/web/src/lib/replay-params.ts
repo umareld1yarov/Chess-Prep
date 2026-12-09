@@ -1,4 +1,4 @@
-import type { Color, Game } from '@chess-prep/engine';
+import { parseTimeControl, type Color, type Game } from '@chess-prep/engine';
 import type { QueryParams, ReportQuery } from './load-report';
 
 const first = (v: string | string[] | undefined) => (Array.isArray(v) ? v[0] : v);
@@ -27,4 +27,17 @@ export function replayPly(game: Game, color: Color, ply: number): number {
   const at = Math.min(ply, last);
   const mine = color === 'white' ? 0 : 1;
   return at % 2 === mine ? at : Math.max(mine, at - 1);
+}
+
+/**
+ * Часы перед полуходом `ply` — как было в партии, секунды; null — у партии нет часов.
+ * В `clocks[i]` — остаток сходившего после полухода i.
+ */
+export function replayClocks(game: Game, ply: number): Record<Color, number> | null {
+  const tc = parseTimeControl(game.timeControl);
+  if (!tc || !game.clocks || game.clocks.length === 0) return null;
+  const at = (i: number) => (i >= 0 ? (game.clocks?.[i] ?? tc.base) : tc.base);
+  const mover: Color = ply % 2 === 0 ? 'white' : 'black';
+  const other: Color = mover === 'white' ? 'black' : 'white';
+  return { [mover]: at(ply - 2), [other]: at(ply - 1) } as Record<Color, number>;
 }
