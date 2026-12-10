@@ -1,4 +1,5 @@
 import { MOTIF_GROUPS, type MotifGroup } from '../mistakes/motif-group';
+import type { GiftTrend } from '../gifts/gifts';
 import type { ProgressMetric, ProgressSection, Trend } from '../progress/progress';
 import { proportionZ, Z_SIGNIFICANT } from '../progress/stats';
 import type { Attempt } from './streak';
@@ -85,4 +86,31 @@ export function trainingEffects(
   return MOTIF_GROUPS.map((t) => themeEffect(t, attempts, section)).filter(
     (e) => e.attempts > 0 || (e.games?.earlier !== null && e.games?.earlier !== undefined),
   );
+}
+
+/** «Подарки соперника»: точность в тренировке темы и доля наказанных его ошибок в партиях. */
+export interface GiftEffect {
+  earlier: Accuracy | null;
+  recent: Accuracy | null;
+  trainingTrend: Trend | null;
+  /** В партиях: доля наказанных ошибок соперника, 4 недели до → последние 7 дней. */
+  games: GiftTrend;
+  attempts: number;
+  verdict: EffectVerdict;
+}
+
+/** Тот же вывод, что по темам ошибок, но в партиях «лучше» — наказываете чаще. */
+export function giftEffect(attempts: readonly Attempt[], games: GiftTrend): GiftEffect {
+  const mine = attempts.filter((a) => a.themes.includes('gift'));
+  const half = Math.floor(mine.length / 2);
+  const enough = half >= EFFECT_MIN_HALF;
+  const earlier = enough ? count(mine.slice(0, half)) : null;
+  const recent = enough ? count(mine.slice(mine.length - half)) : null;
+  const trainingTrend = earlier && recent ? accuracyTrend(earlier, recent) : null;
+  let verdict: EffectVerdict = 'unclear';
+  if (games.trend === 'better')
+    verdict = mine.length >= EFFECT_MIN_TRAINED ? 'works' : 'games-better';
+  else if (games.trend === 'worse') verdict = 'worse';
+  else if (trainingTrend === 'better') verdict = 'training-only';
+  return { earlier, recent, trainingTrend, games, attempts: mine.length, verdict };
 }

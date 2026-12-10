@@ -179,6 +179,7 @@ export async function WeekContent({ accounts }: { accounts: PlayerAccount[] }) {
         section={data.progress.sections.find((s) => s.timeClass === data.weekly.timeClass)}
         attempts={user.attempts}
         trainHref={trainHref}
+        gifts={giftsWeek}
       />
       <PlanPanel plan={plan} now={now} trainHref={trainHref} detailHref={detailHref} />
     </div>

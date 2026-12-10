@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import type { ProgressMetric, ProgressSection } from '../progress/progress';
-import { themeEffect, trainingEffects } from './effect';
+import { giftEffect, themeEffect, trainingEffects } from './effect';
 import type { Attempt } from './streak';
 
 const tries = (pattern: string, theme = 'hanging'): Attempt[] =>
@@ -52,5 +52,21 @@ describe('themeEffect', () => {
   it('темы без попыток и без данных из партий не показываем', () => {
     const effects = trainingEffects(tries('11', 'mate'), section({}));
     expect(effects.map((e) => e.theme)).toEqual(['hanging', 'mate']);
+  });
+});
+
+describe('giftEffect', () => {
+  const trend = (t: 'better' | 'worse' | 'same' | null) => ({
+    earlier: { total: 40, punished: 20 },
+    recent: { total: 40, punished: 32 },
+    trend: t,
+  });
+
+  it('в партиях наказываете чаще: тренировали — «работает», нет — «в партиях лучше»', () => {
+    expect(giftEffect(tries('1111100000', 'gift'), trend('better')).verdict).toBe('works');
+    expect(giftEffect(tries('11', 'gift'), trend('better')).verdict).toBe('games-better');
+    expect(giftEffect(tries('1111111111', 'hanging'), trend('better')).attempts).toBe(0);
+    expect(giftEffect([], trend('worse')).verdict).toBe('worse');
+    expect(giftEffect([], trend(null)).verdict).toBe('unclear');
   });
 });

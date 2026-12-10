@@ -171,10 +171,12 @@ export {
   type TodayProgress,
 } from './training/streak';
 export {
+  giftEffect,
   themeEffect,
   trainingEffects,
   type Accuracy,
   type EffectVerdict,
+  type GiftEffect,
   type ThemeEffect,
 } from './training/effect';
 export {

@@ -4,6 +4,7 @@ import {
   buildWeeklyPlan,
   giftStats,
   giftTask,
+  giftTrend,
   missesGifts,
   habitGroup,
   lastGameReview,
@@ -61,6 +62,7 @@ export async function MyGame({
       section={data.progress.sections.find((s) => s.timeClass === data.weekly.timeClass)}
       attempts={user.attempts}
       trainHref={trainHref}
+      gifts={giftTrend(data.games, accounts, now)}
     />
   );
 
