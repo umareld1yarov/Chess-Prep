@@ -110,7 +110,7 @@ export function FocusTabs({
           'flex shrink-0 items-center gap-3 rounded-lg border px-3 py-1.5 text-sm whitespace-nowrap transition-colors lg:grid lg:gap-0.5 lg:px-4 lg:py-3',
           today
             ? 'border-felt bg-felt text-white'
-            : 'border-felt/40 bg-felt-soft text-ink hover:border-felt',
+            : 'border-stone-200 bg-sheet text-ink hover:border-felt',
         )}
       >
         <span className="font-semibold lg:text-[15px]">На сегодня</span>
