@@ -8,6 +8,8 @@ import {
   type MotifGroup,
   type ProgressSection,
 } from '@chess-prep/engine';
+import Link from 'next/link';
+import { useSearchParams } from 'next/navigation';
 import { gamesLine, trainingLine, VERDICT_CLASS, VERDICT_LABEL } from '@/lib/effect-text';
 import { cn } from '@/lib/utils';
 import { localDay } from '@/lib/day';
@@ -45,6 +47,9 @@ export function DaySummary({
     today,
   );
   const weak = weakestTheme(todays, SUMMARY_THEMES) as TrainingFocus | null;
+  // Ссылка в тему с теми же никами в адресе: гость без сохранённых ников иначе потеряет их.
+  const params = new URLSearchParams(useSearchParams().toString());
+  if (weak) params.set('focus', weak);
   if (!stat) return null;
   const effect = habit ? themeEffect(habit, attempts, section) : null;
   return (
@@ -57,7 +62,19 @@ export function DaySummary({
         {streak > 1
           ? `Серия: ${daysLabel(streak)} подряд. Завтра — новая тренировка, не прерывайте серию.`
           : 'Первый день серии. Загляните завтра — тренировка соберётся заново из повторов и свежих партий.'}
-        {weak && weak !== habit && ` Труднее всего сегодня давались: ${FOCUS_LABEL[weak]}.`}
+        {weak && weak !== habit && (
+          <>
+            {' '}
+            Труднее всего сегодня давались:{' '}
+            <Link
+              href={`/train?${params.toString()}`}
+              className="underline underline-offset-4 hover:text-ink"
+            >
+              {FOCUS_LABEL[weak]}
+            </Link>
+            .
+          </>
+        )}
       </p>
       {effect && habit && (
         <div className="grid gap-1 border-t border-felt/20 pt-2 text-sm">
