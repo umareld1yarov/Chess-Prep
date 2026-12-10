@@ -86,5 +86,6 @@ export function todayProgress(
 ): TodayProgress {
   const mine = attempts.filter((a) => a.day === today);
   const solved = mine.filter((a) => a.correct).length;
-  return { attempts: mine.length, solved, done: mine.length >= size };
+  // Позиций нет — и нормы нет: «сегодня сделано» без единой попытки было бы неправдой.
+  return { attempts: mine.length, solved, done: size > 0 && mine.length >= size };
 }
