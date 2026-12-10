@@ -25,7 +25,7 @@ export function reasonLabel(
 }
 
 /** Из чего собрана тренировка: «4 повтора, 3 — фигуры без защиты, 2 проверки…». */
-export function dailyParts(daily: DailySession): string[] {
+export function dailyParts(daily: Pick<DailySession, 'counts' | 'habit'>): string[] {
   const c = daily.counts;
   const parts = [
     c.review > 0 && `${c.review} ${plural(c.review, ['повтор', 'повтора', 'повторов'])}`,
