@@ -67,7 +67,7 @@ export function effectSummary(
     };
   }
   if (all.every((e) => e.attempts === 0)) {
-    return { value: null, note: 'Темы ещё не тренировали — решите их позиции', tone: 'neutral' };
+    return { value: null, note: 'Пока не тренировали', tone: 'neutral' };
   }
   return {
     value: null,

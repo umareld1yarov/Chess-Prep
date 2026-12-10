@@ -45,6 +45,7 @@ function Task({
   const text = {
     ...raw,
     title: figurineText(raw.title),
+    stat: figurineText(raw.stat),
     why: figurineText(raw.why),
     todo: figurineText(raw.todo),
   };
@@ -66,9 +67,14 @@ function Task({
       </span>
       <div className="grid gap-0.5">
         <h3 className="text-[15px] font-medium">{text.title}</h3>
-        <p className="line-clamp-2 text-sm text-muted" title={`${text.why} ${text.todo}`}>
-          {text.why}
-        </p>
+        <p className="text-sm font-medium text-stone-700 tabular-nums">{text.stat}</p>
+        <details className="text-sm text-muted">
+          <summary className="w-fit cursor-pointer text-xs select-none hover:text-stone-700">
+            Почему и что делать
+          </summary>
+          <p className="mt-1">{text.why}</p>
+          <p className="mt-1">{text.todo}</p>
+        </details>
       </div>
       {href && (
         <Link

@@ -29,7 +29,12 @@ export function TodayPanel({
             </span>
             <span className="text-muted"> · {minutesLabel(n)}</span>
           </p>
-          <p className="text-sm text-muted">{dailyParts(daily).join(' · ')}</p>
+          <details className="text-sm text-muted">
+            <summary className="w-fit cursor-pointer text-xs select-none hover:text-stone-700">
+              Что внутри
+            </summary>
+            <p className="mt-1">{dailyParts(daily).join(' · ')}</p>
+          </details>
           <TodayAction size={n} trainHref={trainHref} />
         </div>
       ) : (

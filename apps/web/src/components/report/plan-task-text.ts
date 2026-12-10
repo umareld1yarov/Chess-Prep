@@ -16,6 +16,8 @@ import { troubleRatio } from './time-text';
 /** Текст задачи плана: что делаем, почему (с цифрами) и куда идти. */
 export interface TaskText {
   title: string;
+  /** Одна цифра вместо фразы: «4 из 18 поражений по времени». */
+  stat: string;
   why: string;
   todo: string;
   /** Тренировка с фокусом; undefined — задача не про позиции. */
@@ -53,6 +55,7 @@ function timeTaskText(t: TimeTask): TaskText {
     case 'flagging':
       return {
         title: 'Не проигрывать по времени',
+        stat: `${t.lostOnTime} из ${t.losses} поражений — по времени`,
         why: `${t.lostOnTime} из ${t.losses} поражений — по времени (${where}).`,
         todo: `${rule} Мало времени — играйте простые надёжные ходы, лучший не ищите.`,
         ...train,
@@ -61,6 +64,9 @@ function timeTaskText(t: TimeTask): TaskText {
       const e = t.errors;
       return {
         title: 'Меньше ошибок в цейтноте',
+        stat: e
+          ? `в цейтноте ошибок ${troubleRatio(e)} больше`
+          : `цейтнот в ${t.troubleGames} из ${ofGamesLabel(t.games)}`,
         why: e
           ? `В цейтноте вы ошибаетесь ${troubleRatio(e)} чаще (ошибок и зевков на 100 ходов: ` +
             `${per100(e.troubleErrors, e.troubleMoves)} против ${per100(e.calmErrors, e.calmMoves)}). ` +
@@ -74,6 +80,7 @@ function timeTaskText(t: TimeTask): TaskText {
     case 'slow-opening':
       return {
         title: 'Быстрее в дебюте',
+        stat: `${percent(t.opening?.you ?? 0)} времени на 10 ходов, у соперников ${percent(t.opening?.opponents ?? 0)}`,
         why:
           `На первые 10 ходов уходит ${percent(t.opening?.you ?? 0)} времени, у соперников — ` +
           `${percent(t.opening?.opponents ?? 0)} (${where}).`,
@@ -89,6 +96,7 @@ export function taskText(t: PlanTask): TaskText {
     case 'phase':
       return {
         title: `${PHASE_TITLE[t.phase]}: меньше ошибок`,
+        stat: `ошибок в ${decimal(t.ratio)} раза больше обычного`,
         why:
           `В ${PHASE_IN[t.phase]} вы ошибаетесь в ${decimal(t.ratio)} раза чаще, чем в среднем: ` +
           `${t.errors} ошибок и зевков на ${t.moves} ходов ` +
@@ -100,6 +108,7 @@ export function taskText(t: PlanTask): TaskText {
     case 'blunders':
       return {
         title: 'Меньше зевков',
+        stat: `${decimal(t.perGame)} зевка за партию`,
         why:
           `В среднем ${decimal(t.perGame)} зевка за партию ` +
           `(${TIME_CLASS_LABEL[t.timeClass].toLowerCase()}, ${gamesLabel(t.games)}).`,
@@ -116,6 +125,7 @@ export function taskText(t: PlanTask): TaskText {
         title: t.name
           ? `«${openingNameRu(t.name)}» ${COLOR_BY[t.color]}`
           : `Дебют ${COLOR_BY[t.color]}: ${line ?? 'без названия'}`,
+        stat: `${percent(t.score)} очков, обычно ${percent(t.baseline)}`,
         why:
           `${gamesLabel(t.games)}, вы набираете ${percent(t.score)} при обычных ` +
           `${percent(t.baseline)} (${TIME_CLASS_LABEL[t.timeClass].toLowerCase()}).`,
@@ -129,6 +139,7 @@ export function taskText(t: PlanTask): TaskText {
     case 'tilt':
       return {
         title: 'Тильт после поражений',
+        stat: `после поражения ${percent(t.afterLoss)} очков, обычно ${percent(t.baseline)}`,
         why:
           `После поражения вы набираете ${percent(t.afterLoss)} вместо обычных ` +
           `${percent(t.baseline)} (${gamesLabel(t.games)} после поражения).`,
@@ -145,6 +156,7 @@ export function taskText(t: PlanTask): TaskText {
     case 'daily':
       return {
         title: 'Каждый день — тренировка на сегодня',
+        stat: '12 позиций · около 12 минут',
         why:
           '12 позиций из своих ошибок, около 12 минут: повторы, главная привычка и свежие ' +
           'партии. Через неделю «Тренировка работает?» покажет, стала ли ошибка реже в партиях.',

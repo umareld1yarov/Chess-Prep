@@ -43,7 +43,7 @@ function progressTile(data: LoadedReport): Tile {
   const rating = section?.metrics.find((m) => m.key === 'rating');
   if (rating && rating.earlier !== null && rating.recent !== null) {
     const diff = Math.round(rating.recent - rating.earlier);
-    const note = `рейтинг за неделю, сейчас ${Math.round(rating.recent)}`;
+    const note = `за неделю, сейчас ${Math.round(rating.recent)}`;
     return { key: 'progress', value: signed(diff), note, tone: trendTone(rating) };
   }
   const blunders = section?.metrics.find((m) => m.key === 'blunders');
@@ -94,8 +94,8 @@ function tiltTile(data: LoadedReport): Tile {
     return { key: 'tilt', value: null, note: 'Мало партий сразу после поражения', tone: 'neutral' };
   }
   const note = t.tilts
-    ? `очков сразу после поражения, обычно ${percent(t.baseline)}`
-    : `очков после поражения, обычно ${percent(t.baseline)}: тильта нет`;
+    ? `после поражения, обычно ${percent(t.baseline)}`
+    : `после поражения — тильта нет`;
   return { key: 'tilt', value: percent(t.afterLoss.score), note, tone: t.tilts ? 'bad' : 'good' };
 }
 
@@ -107,11 +107,11 @@ function openingsTile(data: LoadedReport): Tile {
   const scored = rows.map((r) => ({ ...r, score: r.points / r.games }));
   const worst = scored.reduce((a, b) => (b.score < a.score ? b : a));
   if (worst.score - baseline <= -0.05) {
-    const note = `очков в «${openingNameRu(worst.name)}», обычно ${percent(baseline)}`;
+    const note = `«${openingNameRu(worst.name)}», обычно ${percent(baseline)}`;
     return { key: 'openings', value: percent(worst.score), note, tone: 'bad' };
   }
   const best = scored.reduce((a, b) => (b.score > a.score ? b : a));
-  const note = `очков в «${openingNameRu(best.name)}» — ваш лучший дебют`;
+  const note = `«${openingNameRu(best.name)}» — лучший дебют`;
   return { key: 'openings', value: percent(best.score), note, tone: 'good' };
 }
 
@@ -121,7 +121,7 @@ function winsTile(data: LoadedReport): Tile {
     return { key: 'wins', value: null, note: 'Мало партий с выигрышной позицией', tone: 'neutral' };
   }
   const n = r.missed.length;
-  const note = `из ${r.winningGames} выигрышных позиций не довели до победы`;
+  const note = `из ${r.winningGames} выигранных позиций упущено`;
   const tone = n === 0 ? 'good' : n / r.winningGames >= 0.3 ? 'bad' : 'neutral';
   return { key: 'wins', value: String(n), note, tone };
 }
@@ -140,7 +140,7 @@ function brilliantTile(data: LoadedReport): Tile {
 
 function weekTile(data: LoadedReport, now: number): Tile {
   const n = data.games.filter((g) => g.playedAt >= now - 7 * DAY_MS && g.playedAt <= now).length;
-  const note = `${plural(n, ['партия', 'партии', 'партий'])} за 7 дней: итоги и что дальше`;
+  const note = `${plural(n, ['партия', 'партии', 'партий'])} за 7 дней`;
   return { key: 'week', value: String(n), note, tone: 'neutral' };
 }
 

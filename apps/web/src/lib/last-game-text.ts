@@ -87,3 +87,44 @@ export function giftsText(gifts: Gifts | undefined): string | null {
     ? `Наказали все его ошибки: ${gifts.total} из ${gifts.total}`
     : `Наказали его ошибки: ${gifts.punished} из ${gifts.total}`;
 }
+
+/** Ход момента для плашки: кто сыграл, какой ход и какого цвета он на доске. */
+export interface MomentMove {
+  who: 'Соперник' | 'Вы' | 'Лучше';
+  move: string;
+  tone: 'good' | 'bad' | 'neutral';
+}
+
+/**
+ * Ходы момента плашками вместо фразы: «Вы 56. ♖b5» (красная стрелка), «Лучше 56. ♖b7»
+ * (зелёная). У наказанной ошибки — его ход и ваш ответ.
+ */
+export function momentMoves(moment: KeyMoment): MomentMove[] {
+  const m = moment.mistake;
+  const move = moveLabel(m.ply + 1, m.san);
+  const best = m.bestSan
+    ? [{ who: 'Лучше', move: moveLabel(m.ply + 1, m.bestSan), tone: 'good' } as const]
+    : [];
+  if (moment.kind === 'punished') {
+    return [
+      { who: 'Соперник', move, tone: 'neutral' },
+      ...(moment.replySan
+        ? [{ who: 'Вы', move: moveLabel(m.ply + 2, moment.replySan), tone: 'good' } as const]
+        : []),
+    ];
+  }
+  const his = moment.kind === 'missed-punish' ? moment.opponentError : undefined;
+  return [
+    ...(his
+      ? [{ who: 'Соперник', move: moveLabel(his.ply + 1, his.san), tone: 'neutral' } as const]
+      : []),
+    { who: 'Вы', move, tone: 'bad' },
+    ...best,
+  ];
+}
+
+/** Что случилось одной фразой («Слон на b4 поставлен под бой — ♕xb4»); нет — null. */
+export function momentNote(moment: KeyMoment): string | null {
+  if (moment.kind === 'punished') return null;
+  return motifSentence(moment.mistake.motif, moment.mistake.san);
+}

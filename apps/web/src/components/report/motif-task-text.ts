@@ -37,6 +37,7 @@ const IDEA_MIN = 3;
 /** Задача по главной привычке: тема ошибок, цифры и тренировка («что хочет соперник», если угрозу не видели). */
 export function motifTaskText(t: MotifTask): TaskText {
   const m = MOTIF_TASK[t.group];
+  const stat = `${t.count} из ${t.errors} ваших ошибок`;
   const why =
     `${t.count} из ${t.errors} ваших ошибок и зевков — ${m.what} ` +
     `(${TIME_CLASS_LABEL[t.timeClass].toLowerCase()}, ${gamesLabel(t.games)}).`;
@@ -44,6 +45,7 @@ export function motifTaskText(t: MotifTask): TaskText {
   if (t.ignored >= IDEA_MIN && t.ignored * 2 >= t.count) {
     return {
       title: m.title,
+      stat,
       why: `${why} В ${t.ignored} из них угроза соперника была на доске ещё до вашего хода.`,
       todo:
         'Пройдите 10 позиций «Что хочет соперник?»: найдите его угрозу, потом защиту. ' +
@@ -54,6 +56,7 @@ export function motifTaskText(t: MotifTask): TaskText {
   }
   return {
     title: m.title,
+    stat,
     why,
     todo: `${m.todo ?? 'Решите 15 позиций на эту тему из своих партий.'} Перед каждым ходом в партии спрашивайте: ${m.check}`,
     focus: m.focus ?? t.group,

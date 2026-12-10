@@ -31,12 +31,12 @@ export function HabitExample({ report }: { report: MistakeReport }) {
       <MiniBoard fen={m.fenBefore} orientation={m.color} />
       <span className="grid gap-0.5">
         <span className="text-stone-700">
-          {formatDate(m.playedAt)}, ход {m.moveNumber}. {what && figurineText(what)}
+          Ход {m.moveNumber}. {what && figurineText(what)}
         </span>
         {m.bestSan && (
           <span className="text-muted">
-            Правильно — <span className="font-medium text-win">{figurine(m.bestSan)}</span>. Открыть
-            партию
+            Лучше — <span className="font-medium text-win">{figurine(m.bestSan)}</span> ·{' '}
+            {formatDate(m.playedAt)} · открыть партию
           </span>
         )}
       </span>

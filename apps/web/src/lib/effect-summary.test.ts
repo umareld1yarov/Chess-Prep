@@ -44,6 +44,6 @@ describe('effectSummary', () => {
   it('темы есть, но ничего не решали и разницы нет — без цифры', () => {
     const s = section({ hanging: 'same', tactics: 'same' });
     expect(effectSummary([], s)).toMatchObject({ value: null });
-    expect(effectSummary([], s).note).toContain('ещё не тренировали');
+    expect(effectSummary([], s).note).toBe('Пока не тренировали');
   });
 });

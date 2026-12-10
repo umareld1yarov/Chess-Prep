@@ -53,7 +53,8 @@ export function LastGamePanel({
   const details = [
     `${TIME_CLASS_LABEL[game.timeClass]} ${timeControlLabel(game.timeControl)}`.trim(),
     COLOR_TEXT[game.color],
-    game.opening && openingNameRu(game.opening),
+    // Только семейство: «Сицилианская защита», без длинного варианта.
+    game.opening && openingNameRu(game.opening.split(':')[0] ?? game.opening),
     formatDate(game.playedAt),
   ].filter(Boolean);
   return (
@@ -161,7 +162,6 @@ function TipBox({ tip }: { tip: NextGameTip }) {
         На следующую партию
       </p>
       <p className="font-semibold text-ink">{tip.title}</p>
-      <p className="text-sm leading-relaxed text-stone-700">{tip.text}</p>
       {tip.action && (
         <Link
           href={tip.action.href}
@@ -171,6 +171,12 @@ function TipBox({ tip }: { tip: NextGameTip }) {
           <Icon name="chevron" className="h-4 w-4" />
         </Link>
       )}
+      <details className="text-sm text-stone-700">
+        <summary className="w-fit cursor-pointer text-xs text-amber-800/80 select-none">
+          Почему?
+        </summary>
+        <p className="mt-1 leading-relaxed">{tip.text}</p>
+      </details>
     </div>
   );
 }

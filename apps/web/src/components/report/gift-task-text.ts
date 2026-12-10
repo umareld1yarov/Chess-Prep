@@ -7,6 +7,7 @@ export function giftTaskText(t: GiftTask): TaskText {
   const missed = t.total - t.punished;
   return {
     title: 'Наказывайте ошибки соперника',
+    stat: `упущено ${missed} из ${t.total} его ошибок`,
     why:
       `Из ${t.total} ошибок и зевков соперников вы упустили ${missed} (${percent(missed / t.total)}) — ` +
       `очки, которые они уже отдали (${gamesLabel(t.games)}).`,
