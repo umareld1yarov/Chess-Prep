@@ -143,6 +143,7 @@ export function BotGame({
             {...(book && { opening: reviewOpening(book, history) })}
             state={reviewState}
             firstPly={firstPly}
+            self={self}
           />
         )
       }

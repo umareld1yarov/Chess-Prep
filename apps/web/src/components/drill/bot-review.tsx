@@ -14,19 +14,42 @@ export type ReviewState =
 
 const KIND = { mistake: 'ошибка', blunder: 'зевок', inaccuracy: 'неточность' } as const;
 
-function OpeningText({ review }: { review: OpeningReview }) {
-  if (review.kind === 'whole') return <>Весь дебют прошёл по его партиям.</>;
+/** Местоимения разбора: про соперника или «против себя» (бот играл вами). */
+const WHO = {
+  his: {
+    games: 'его партиям',
+    left: 'его партий',
+    thinks: 'он думал',
+    vs: 'него',
+    scored: 'он набирал',
+  },
+  yours: {
+    games: 'вашим партиям',
+    left: 'своих партий',
+    thinks: 'бот думал',
+    vs: 'вас',
+    scored: 'вы набирали',
+  },
+};
+
+function OpeningText({ review, self }: { review: OpeningReview; self: boolean }) {
+  const w = self ? WHO.yours : WHO.his;
+  if (review.kind === 'whole') return <>Весь дебют прошёл по {w.games}.</>;
   const move = Math.ceil((review.ply + 1) / 2);
   if (review.kind === 'he-left') {
-    return <>До {move}-го хода всё шло по его партиям, дальше в этой позиции он думал сам.</>;
+    return (
+      <>
+        До {move}-го хода всё шло по {w.games}, дальше в этой позиции {w.thinks} сам.
+      </>
+    );
   }
   return (
     <>
-      Вы ушли из его партий ходом {figurine(moveLabel(review.ply + 1, review.san))}.{' '}
+      Вы ушли из {w.left} ходом {figurine(moveLabel(review.ply + 1, review.san))}.{' '}
       {review.better
-        ? `Против него выгоднее ${figurine(review.better.san)}: он набирал ${percent(review.better.score)} в ${gamesLabel(review.better.games)}.`
+        ? `Против ${w.vs} выгоднее ${figurine(review.better.san)}: ${w.scored} ${percent(review.better.score)} в ${gamesLabel(review.better.games)}.`
         : review.usual &&
-          `Чаще всего здесь против него играли ${figurine(review.usual.san)} (${gamesLabel(review.usual.games)}, он набирал ${percent(review.usual.score)}).`}
+          `Чаще всего здесь против ${w.vs} играли ${figurine(review.usual.san)} (${gamesLabel(review.usual.games)}, ${w.scored} ${percent(review.usual.score)}).`}
     </>
   );
 }
@@ -51,6 +74,7 @@ export function BotReview({
   opening,
   state,
   firstPly = 0,
+  self = false,
 }: {
   history: GamePly[];
   like: BotStyle;
@@ -59,6 +83,8 @@ export function BotReview({
   state: ReviewState;
   /** С какого полухода партии начал бот (переигрываем с момента партии). */
   firstPly?: number;
+  /** «Сыграть против себя»: ошибки бота — ваши привычки. */
+  self?: boolean;
 }) {
   const errors = botErrors(history);
   const review = state.status === 'done' ? state : null;
@@ -70,14 +96,14 @@ export function BotReview({
         <section className="grid gap-1">
           <h3 className="font-semibold">Дебют</h3>
           <p className="text-muted">
-            <OpeningText review={opening} />
+            <OpeningText review={opening} self={self} />
           </p>
         </section>
       )}
 
       <section className="grid gap-1.5">
         <h3 className="font-semibold">
-          Его ошибки
+          {self ? 'Ошибки бота' : 'Его ошибки'}
           {review && review.punish.length > 0 && (
             <span className="font-normal text-muted">
               {' '}
@@ -86,7 +112,7 @@ export function BotReview({
           )}
         </h3>
         {errors.length === 0 ? (
-          <p className="text-muted">Всерьёз он в этой партии не ошибся.</p>
+          <p className="text-muted">Всерьёз {self ? 'бот' : 'он'} в этой партии не ошибся.</p>
         ) : (
           <ul className="grid gap-2">
             {errors.map(({ ply, index }) => {
@@ -101,7 +127,7 @@ export function BotReview({
                     <span className="text-muted">
                       {ply.intent === 'blunder' ? 'зевок' : 'ошибка'}
                       {named && `: ${MOTIF_HEADLINE[named].toLowerCase()}`}
-                      {habit && ' — его привычка'}
+                      {habit && (self ? ' — ваша привычка' : ' — его привычка')}
                       {ply.inTrouble && ', в цейтноте'}
                     </span>
                   </span>
