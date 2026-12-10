@@ -5,6 +5,7 @@ import type { RepertoireReport } from '../repertoire';
 import { MAX_EXAMPLES, type GameRef } from '../stats';
 import type { TiltReport } from '../tilt';
 import type { TimeReport } from '../time/time-trouble';
+import type { GiftTask } from './gift-task';
 import { motifTask, type MotifTask } from './motif-task';
 import { timeTask, type TimeTask } from './time-task';
 
@@ -58,6 +59,7 @@ export type PlanTask =
     }
   | TimeTask
   | MotifTask
+  | GiftTask
   /** Повторение своих позиций — каждый день, в любой неделе. */
   | { kind: 'daily' };
 
@@ -144,7 +146,7 @@ function openingTasks(report: RepertoireReport): PlanTask[] {
 
 /**
  * План на неделю из готовых отчётов «Моей игры»: 3–4 задачи по самым заметным слабостям
- * (фаза и привычка в ошибках → время → дебют → тильт) и ежедневное повторение своих позиций. У каждой задачи — данные
+ * (фаза и привычка в ошибках → время → подарки соперника → дебют → тильт) и ежедневное повторение своих позиций. У каждой задачи — данные
  * и партии-доказательства; где данных мало, задачи нет.
  */
 export function buildWeeklyPlan(
@@ -152,12 +154,16 @@ export function buildWeeklyPlan(
   repertoire: RepertoireReport,
   tilt: TiltReport,
   time: TimeReport = { totalGames: 0, gamesWithClocks: 0, sections: [] },
+  /** Подарки соперника (giftTask) — после часов, раньше дебюта. */
+  gift: GiftTask | null = null,
 ): WeeklyPlan {
   const tasks: PlanTask[] = [];
   tasks.push(...mistakeTasks(mistakes));
   // На уровне 1000–1800 цейтнот стоит очков чаще, чем дебютная теория, — поэтому раньше дебюта.
   const clock = timeTask(time);
   if (clock) tasks.push(clock);
+  // Упущенная ошибка соперника — очки, которые он уже отдал: важнее дебютной линии.
+  if (gift) tasks.push(gift);
   tasks.push(...openingTasks(repertoire));
   if (tilt.tilts) {
     tasks.push({

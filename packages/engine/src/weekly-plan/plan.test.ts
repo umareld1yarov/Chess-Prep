@@ -129,6 +129,18 @@ describe('buildWeeklyPlan', () => {
     });
   });
 
+  it('подарки соперника — после часов, раньше дебюта', () => {
+    const gift = { kind: 'gift' as const, total: 40, punished: 20, games: 20, examples: [] };
+    const plan = buildWeeklyPlan(
+      mistakes([section()]),
+      repertoire([weakness(20, 0.3, 'A')]),
+      tilt(true),
+      time([timeSection(['flagging'])]),
+      gift,
+    );
+    expect(plan.tasks.map((t) => t.kind)).toEqual(['phase', 'time', 'gift', 'daily']);
+  });
+
   it('без проблем со временем задачи про часы нет', () => {
     const plan = buildWeeklyPlan(
       mistakes([section()]),

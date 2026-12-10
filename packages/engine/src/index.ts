@@ -45,6 +45,7 @@ export { findMistakes, type Mistake } from './mistakes/find-mistakes';
 export { MOTIF_TYPES, type MistakeMotif, type MotifType } from './mistakes/motif';
 export { motifGroup, MOTIF_GROUPS, type MotifGroup } from './mistakes/motif-group';
 export type { MotifTask } from './weekly-plan/motif-task';
+export { giftTask, type GiftTask } from './weekly-plan/gift-task';
 export { mainMotif, MOTIF_MIN_COUNT, type MotifStat } from './mistakes/motif-stats';
 export { winningChances, type MistakeKind } from './mistakes/judgement';
 export { GAME_PHASES, type GamePhase } from './mistakes/phase';

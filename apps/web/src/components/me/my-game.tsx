@@ -3,6 +3,7 @@ import {
   buildDailySession,
   buildWeeklyPlan,
   giftStats,
+  giftTask,
   missesGifts,
   habitGroup,
   lastGameReview,
@@ -53,7 +54,7 @@ export async function MyGame({
   const params: MeParams = { query, ...(limit && { limit }) };
   const detailHref = (v: DetailView) => meHref(params, { view: v });
   const trainHref = `/train?${new URLSearchParams({ ...query }).toString()}`;
-  const plan = buildWeeklyPlan(mistakes, report, tilt, time);
+  const plan = buildWeeklyPlan(mistakes, report, tilt, time, giftTask(data.games, accounts));
   const now = Date.now();
   const effect = (
     <EffectPanel

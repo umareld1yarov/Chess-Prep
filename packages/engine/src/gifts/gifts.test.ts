@@ -1,6 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import type { MoveEval } from '../game';
 import { HERO, makeGame } from '../testing';
+import { giftTask } from '../weekly-plan/gift-task';
 import { gameGifts, giftStats, giftTrend, missesGifts } from './gifts';
 
 // hero белыми: 1... e5?? — подарок, 2. Nf3? — упущен; 3... a6?? — подарок, 4. Ba4 — наказан.
@@ -44,6 +45,16 @@ describe('giftTrend', () => {
   const kept = EVALS.map((e, i) => (i === 2 ? { cp: 280, best: 'f1c4' } : e));
   const both = (playedAt: number) =>
     makeGame({ id: `b${playedAt}`, playedAt, moves: MOVES, evals: kept });
+
+  it('задача недели: упускаете — есть, со свежими партиями-примерами; наказываете — нет', () => {
+    const halves = Array.from({ length: 15 }, (_, i) => half(NOW - i * DAY));
+    const task = giftTask(halves, HERO);
+    expect(task).toMatchObject({ kind: 'gift', total: 30, punished: 15, games: 15 });
+    expect(task?.examples[0]?.playedAt).toBe(NOW);
+    expect(task?.examples.length).toBeLessThanOrEqual(5);
+    const fine = Array.from({ length: 15 }, (_, i) => both(NOW - i * DAY));
+    expect(giftTask(fine, HERO)).toBeNull();
+  });
 
   it('неделя против 4 недель до: лучше, только если не случайно', () => {
     const earlier = Array.from({ length: 15 }, (_, i) => half(NOW - 10 * DAY - i));

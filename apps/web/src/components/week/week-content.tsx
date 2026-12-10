@@ -2,6 +2,7 @@ import Link from 'next/link';
 import {
   analyzeFastErrors,
   buildWeeklyPlan,
+  giftTask,
   giftTrend,
   recentPositions,
   trainingPositions,
@@ -59,7 +60,13 @@ export async function WeekContent({ accounts }: { accounts: PlayerAccount[] }) {
   const trainHref = `/train?${new URLSearchParams({ ...query }).toString()}`;
   const brilliant = data.brilliant.played.filter((b) => b.playedAt >= week.from);
   const missed = data.missedWins.missed.filter((m) => m.playedAt >= week.from);
-  const plan = buildWeeklyPlan(data.mistakes, data.report, data.tilt, data.time);
+  const plan = buildWeeklyPlan(
+    data.mistakes,
+    data.report,
+    data.tilt,
+    data.time,
+    giftTask(data.games, accounts),
+  );
   const notAnalyzed = week.games - week.analyzed;
   const giftsWeek = giftTrend(data.games, accounts, now);
   const gifts = giftsWeek.recent;

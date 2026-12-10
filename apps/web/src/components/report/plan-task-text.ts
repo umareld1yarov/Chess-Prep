@@ -9,6 +9,7 @@ import {
 } from '@/lib/format';
 import type { TrainingFocus } from '@/lib/training-focus';
 import { openingNameRu } from '@/lib/opening-names';
+import { giftTaskText } from './gift-task-text';
 import { troubleRatio } from './time-text';
 
 /** Текст задачи плана: что делаем, почему (с цифрами) и куда идти. */
@@ -195,6 +196,8 @@ export function taskText(t: PlanTask): TaskText {
       return timeTaskText(t);
     case 'motif':
       return motifTaskText(t);
+    case 'gift':
+      return giftTaskText(t);
     case 'daily':
       return {
         title: 'Каждый день — тренировка на сегодня',
