@@ -35,5 +35,8 @@ describe('navHref', () => {
     expect(navHref('/vs', '/', villain, false)).toBe('/vs?chesscom=villain');
     expect(navHref('/vs', '/', villain, true)).toBe('/vs?chesscom=villain');
     expect(navHref('/train', '/', villain, false)).toBe('/train');
+    const matchup = q('me_chesscom=hero&chesscom=villain');
+    expect(navHref('/', '/vs', matchup, false)).toBe('/?chesscom=villain');
+    expect(navHref('/', '/vs/drill', matchup, false)).toBe('/');
   });
 });

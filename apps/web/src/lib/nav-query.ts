@@ -28,7 +28,7 @@ function nicksQuery(nicks: Record<string, string>, prefix = ''): string {
 
 /**
  * Адрес пункта меню с никами гостя: в «Я против соперника» — как ваши (me_…). Со страницы
- * «Соперник» туда же уходит его ник — как соперника.
+ * «Соперник» туда же уходит его ник — как соперника, и обратно.
  */
 export function navHref(
   path: string,
@@ -36,9 +36,12 @@ export function navHref(
   params: URLSearchParams,
   signedIn: boolean,
 ): string {
-  if (pathname === '/' && path === '/vs') {
+  // Между «Соперником» и «Я против соперника» переходит ник соперника (без приставки).
+  const fromOpponent = pathname === '/' && path === '/vs';
+  const toOpponent = pathname === '/vs' && path === '/';
+  if (fromOpponent || toOpponent) {
     const opponent = ownNicks('/me', params);
-    return opponent ? `/vs?${nicksQuery(opponent)}` : path;
+    return opponent ? `${path}?${nicksQuery(opponent)}` : path;
   }
   const nicks = signedIn ? null : ownNicks(pathname, params);
   if (!nicks || path === '/' || path === '/login' || path === '/account') return path;
