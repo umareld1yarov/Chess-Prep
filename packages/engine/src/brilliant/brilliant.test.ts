@@ -60,6 +60,15 @@ describe('analyzeBrilliant', () => {
     expect(report.missed).toMatchObject([{ san: 'Nxe5', playedSan: 'h3', piece: 'q' }]);
   });
 
+  it('та же жертва, упущенная два хода подряд, — один раз', () => {
+    const game = makeGame({
+      moves: [...LEGAL, 'h3', 'a6', 'a3'],
+      evals: [...QUIET, { mate: 3 }, { cp: 0, best: 'f3e5' }, { mate: 3 }, { cp: 0, best: 'f3e5' }],
+    });
+    const report = analyzeBrilliant([game], HERO);
+    expect(report.missed).toMatchObject([{ san: 'Nxe5', playedSan: 'h3' }]);
+  });
+
   it('жертва с потерей шансов — не блестящий ход', () => {
     const game = makeGame({
       moves: [...LEGAL, 'Nxe5'],

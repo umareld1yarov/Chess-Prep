@@ -118,9 +118,14 @@ const memo = gameMemo<GameBrilliant>();
 
 function gameBrilliant(game: Game, color: Color, mistakes: readonly Mistake[]): GameBrilliant {
   const missed: BrilliantMove[] = [];
+  // Та же жертва, упущенная и следующим ходом, — одна идея: показываем первый раз.
+  const lastPly = new Map<string, number>();
   for (const m of mistakes) {
     const sac = missedSacrifice(m);
     if (!sac || !m.bestSan) continue;
+    const repeat = lastPly.get(m.bestSan) === m.ply - 2;
+    lastPly.set(m.bestSan, m.ply);
+    if (repeat) continue;
     missed.push({
       ...base(game, m.ply, m.color, m.fenBefore),
       san: m.bestSan,
