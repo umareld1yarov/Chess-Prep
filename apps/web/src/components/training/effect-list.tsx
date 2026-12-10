@@ -1,13 +1,7 @@
 'use client';
 
-import {
-  giftEffect,
-  trainingEffects,
-  type Attempt,
-  type EffectVerdict,
-  type GiftTrend,
-  type ProgressSection,
-} from '@chess-prep/engine';
+import type { Attempt, EffectVerdict, GiftTrend, ProgressSection } from '@chess-prep/engine';
+import { effectEntries } from '@/lib/effect-summary';
 import {
   gamesLine,
   giftGamesLine,
@@ -42,16 +36,15 @@ export function EffectList({
   useEffect(() => initHistory(server), [server]);
   const { attempts, ready } = useHistory();
   if (!ready) return <div className="h-24" aria-busy="true" />;
-  const rows: Row[] = trainingEffects(attempts, section).map((e) => ({
+  const { themes, gift } = effectEntries(attempts, section, gifts);
+  const rows: Row[] = themes.map((e) => ({
     key: e.theme,
     title: cap(FOCUS_LABEL[e.theme]),
     verdict: e.verdict,
     training: trainingLine(e),
     games: gamesLine(e),
   }));
-  const gift = gifts && giftEffect(attempts, gifts);
-  // Подарки — когда есть что сравнить в партиях или их уже тренировали.
-  if (gift && (gift.attempts > 0 || gift.games.trend !== null)) {
+  if (gift) {
     rows.push({
       key: 'gift',
       title: 'Подарки соперника',

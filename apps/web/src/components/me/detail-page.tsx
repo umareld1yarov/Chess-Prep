@@ -74,6 +74,7 @@ export function DetailPage({
           report={data.missedWins}
           perspective={perspective}
           rows={Infinity}
+          titleHidden
           {...(self && { trainHref: `${trainHref}&focus=convert` })}
         />
       )}
@@ -82,6 +83,7 @@ export function DetailPage({
           brilliant={data.brilliant}
           perspective={perspective}
           max={Infinity}
+          titleHidden
           {...(self && { trainHref: `${trainHref}&focus=sacrifice` })}
         />
       )}

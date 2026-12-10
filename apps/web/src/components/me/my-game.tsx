@@ -22,6 +22,7 @@ import { positionGame } from '@/lib/training-focus';
 import { loadUserTraining } from '@/lib/user-training';
 import { DetailPage } from './detail-page';
 import { EffectPanel } from './effect-panel';
+import { EffectTile } from './effect-tile';
 import { HabitExample, habitExampleGroup } from './habit-example';
 import { LastGamePanel } from './last-game-panel';
 import { MeHeader } from './me-header';
@@ -51,12 +52,15 @@ export async function MyGame({
   const trainHref = `/train?${new URLSearchParams({ ...query }).toString()}`;
   const plan = buildWeeklyPlan(mistakes, report, tilt, time, giftTask(data.games, accounts));
   const now = Date.now();
+  const effectSection = data.progress.sections.find((s) => s.timeClass === data.weekly.timeClass);
+  const gifts = giftTrend(data.games, accounts, now);
   const effect = (
     <EffectPanel
-      section={data.progress.sections.find((s) => s.timeClass === data.weekly.timeClass)}
+      section={effectSection}
       attempts={user.attempts}
       trainHref={trainHref}
-      gifts={giftTrend(data.games, accounts, now)}
+      gifts={gifts}
+      titleHidden={view === 'effect'}
     />
   );
 
@@ -150,7 +154,13 @@ export async function MyGame({
               />
             </div>
           </div>
-          <StatTiles tiles={meTiles(data, now)} href={tileHref} />
+          <StatTiles
+            tiles={meTiles(data, now)}
+            href={tileHref}
+            bodies={{
+              effect: <EffectTile section={effectSection} server={user.attempts} gifts={gifts} />,
+            }}
+          />
         </>
       )}
     </div>

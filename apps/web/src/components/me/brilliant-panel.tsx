@@ -25,11 +25,14 @@ const TEXT: Record<Perspective, { played: string; missed: string; none: string }
  * можно было сыграть вместо ошибки. Своё — повод для гордости и тема тренировки.
  */
 export function BrilliantPanel({
+  titleHidden = false,
   brilliant,
   trainHref,
   perspective = 'self',
   max = MAX_ROWS,
 }: {
+  /** На подробной странице заголовок уже есть. */
+  titleHidden?: boolean;
   brilliant: BrilliantReport;
   /** Сколько ходов показать: на дашборде 3, в подробном разделе — все. */
   max?: number;
@@ -41,7 +44,7 @@ export function BrilliantPanel({
   const { played, missed } = brilliant;
   const rows = [...played.slice(0, Math.max(2, max - missed.length)), ...missed].slice(0, max);
   return (
-    <Panel icon="spark" iconClass="text-brass" title="Блестящие ходы">
+    <Panel titleHidden={titleHidden} icon="spark" iconClass="text-brass" title="Блестящие ходы">
       <div className="grid grid-cols-2 gap-3">
         <div className="rounded-lg bg-stone-50 px-3 py-2">
           <div className="text-xs text-muted">{text.played}</div>

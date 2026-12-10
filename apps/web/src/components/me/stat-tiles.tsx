@@ -1,7 +1,8 @@
 import Link from 'next/link';
+import type { ReactNode } from 'react';
 import { Icon, type IconName } from '@/components/icons';
-import type { Tile, TileKey, TileTone } from '@/lib/me-tiles';
-import { cn } from '@/lib/utils';
+import type { Tile, TileKey } from '@/lib/me-tiles';
+import { TileBody } from './tile-body';
 
 const TILE: Record<TileKey, { title: string; icon: IconName }> = {
   progress: { title: 'Прогресс', icon: 'bars' },
@@ -16,17 +17,20 @@ const TILE: Record<TileKey, { title: string; icon: IconName }> = {
   scout: { title: 'Глазами соперника', icon: 'versus' },
 };
 
-const TONE: Record<TileTone, string> = {
-  good: 'text-win',
-  bad: 'text-loss',
-  neutral: 'text-ink',
-};
-
 /**
  * «Ваша игра в цифрах»: по плитке на раздел — одна цифра и что она значит. Подробности —
  * по нажатию, чтобы «Моя игра» помещалась в два экрана.
  */
-export function StatTiles({ tiles, href }: { tiles: Tile[]; href: (key: TileKey) => string }) {
+export function StatTiles({
+  tiles,
+  href,
+  bodies = {},
+}: {
+  tiles: Tile[];
+  href: (key: TileKey) => string;
+  /** Плитки, которые считаются в браузере (история гостя): вместо цифры с сервера. */
+  bodies?: Partial<Record<TileKey, ReactNode>>;
+}) {
   return (
     <section className="grid gap-3" aria-labelledby="stat-tiles">
       <h2 id="stat-tiles" className="text-base font-semibold">
@@ -45,19 +49,7 @@ export function StatTiles({ tiles, href }: { tiles: Tile[]; href: (key: TileKey)
                   <Icon name={icon} className="h-4 w-4 shrink-0" />
                   <span>{title}</span>
                 </span>
-                {t.value !== null && (
-                  <span className={cn('text-2xl font-semibold tabular-nums', TONE[t.tone])}>
-                    {t.value}
-                  </span>
-                )}
-                <span
-                  className={cn(
-                    'text-sm leading-snug',
-                    t.value === null ? 'text-stone-700' : 'text-muted',
-                  )}
-                >
-                  {t.note}
-                </span>
+                {bodies[t.key] ?? <TileBody value={t.value} note={t.note} tone={t.tone} />}
               </Link>
             </li>
           );

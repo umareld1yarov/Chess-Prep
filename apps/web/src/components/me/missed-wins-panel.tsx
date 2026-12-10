@@ -41,11 +41,14 @@ const TEXT: Record<
 
 /** Упущенные победы: был выигрыш на доске, а итог — ничья или поражение. */
 export function MissedWinsPanel({
+  titleHidden = false,
   report: r,
   trainHref,
   perspective = 'self',
   rows = MAX_ROWS,
 }: {
+  /** На подробной странице заголовок уже есть. */
+  titleHidden?: boolean;
   report: MissedWinsReport;
   /** Сколько партий показать: на дашборде 3, в подробном разделе — все. */
   rows?: number;
@@ -56,7 +59,7 @@ export function MissedWinsPanel({
   const text = TEXT[perspective];
   const share = r.winningGames > 0 ? r.missed.length / r.winningGames : 0;
   return (
-    <Panel icon="trophy" iconClass="text-brass" title="Упущенные победы">
+    <Panel titleHidden={titleHidden} icon="trophy" iconClass="text-brass" title="Упущенные победы">
       {r.insufficientData ? (
         <NoData>{text.few}</NoData>
       ) : (

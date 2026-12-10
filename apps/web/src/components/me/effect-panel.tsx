@@ -5,11 +5,14 @@ import { Panel } from './panel';
 
 /** Доказательство пользы: по темам ошибок — точность в тренировке и та же ошибка в партиях. */
 export function EffectPanel({
+  titleHidden = false,
   section,
   attempts,
   trainHref,
   gifts,
 }: {
+  /** На подробной странице заголовок уже есть. */
+  titleHidden?: boolean;
   section: ProgressSection | undefined;
   attempts: Attempt[] | null;
   trainHref: string;
@@ -17,6 +20,7 @@ export function EffectPanel({
 }) {
   return (
     <Panel
+      titleHidden={titleHidden}
       icon="trend"
       title="Тренировка работает?"
       aside={section && <span>{TIME_CLASS_LABEL[section.timeClass].toLowerCase()}</span>}
