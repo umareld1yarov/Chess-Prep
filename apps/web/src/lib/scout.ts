@@ -1,7 +1,9 @@
 import {
   mainMotif,
+  missesGifts,
   motifGroup,
   type Color,
+  type Gifts,
   type MistakeReport,
   type RepertoireReport,
   type TiltReport,
@@ -18,7 +20,7 @@ import { spots } from './steer';
 
 /** Что увидит соперник, готовясь по вашим партиям, и как закрыть эту дыру. */
 export interface ScoutFact {
-  kind: 'steer' | 'habit' | 'time' | 'tilt';
+  kind: 'steer' | 'habit' | 'gift' | 'time' | 'tilt';
   title: string;
   text: string;
   fix: string;
@@ -122,6 +124,21 @@ function timeFact(time: TimeReport, mainTimeClass: TimeClass | null, query: Repo
   } satisfies ScoutFact;
 }
 
+/** Ошибки соперника часто остаются без наказания — против вас можно рисковать. */
+function giftFact(gifts: Gifts | undefined, query: ReportQuery): ScoutFact | null {
+  if (!gifts || !missesGifts(gifts)) return null;
+  const missed = gifts.total - gifts.punished;
+  return {
+    kind: 'gift',
+    title: 'Будут рисковать',
+    text:
+      `Ошибки соперников вы наказываете в ${percent(gifts.punished / gifts.total)} случаев: ` +
+      `упущено ${missed} из ${gifts.total}.`,
+    fix: 'Против вас выгодно обострять: даже если соперник ошибётся, вы можете не заметить. После каждого его хода спрашивайте: что он оставил без защиты?',
+    action: { label: 'Подарки соперника', href: trainHref(query, { focus: 'gift' }) },
+  };
+}
+
 function tiltFact(tilt: TiltReport): ScoutFact | null {
   if (tilt.insufficientData || !tilt.tilts) return null;
   return {
@@ -134,7 +151,7 @@ function tiltFact(tilt: TiltReport): ScoutFact | null {
   };
 }
 
-/** Главное, что соперник найдёт в ваших партиях: до четырёх фактов, каждый — с действием. */
+/** Главное, что соперник найдёт в ваших партиях: до пяти фактов, каждый — с действием. */
 export function scoutFacts(
   data: {
     report: RepertoireReport;
@@ -142,12 +159,15 @@ export function scoutFacts(
     time: TimeReport;
     tilt: TiltReport;
     mainTimeClass: TimeClass | null;
+    /** Подарки соперников за все разобранные партии (giftStats). */
+    gifts?: Gifts;
   },
   query: ReportQuery,
 ): ScoutFact[] {
   return [
     steerFact(data.report, query),
     habitFact(data.mistakes, query),
+    giftFact(data.gifts, query),
     timeFact(data.time, data.mainTimeClass, query),
     tiltFact(data.tilt),
   ].filter((f): f is ScoutFact => f !== null);

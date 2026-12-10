@@ -1,4 +1,4 @@
-import type { PlayerAccount } from '@chess-prep/engine';
+import { giftStats, type PlayerAccount } from '@chess-prep/engine';
 import Link from 'next/link';
 import { meHref } from '@/components/me/views';
 import { TiltPanel } from '@/components/me/tilt-panel';
@@ -18,7 +18,7 @@ export async function ScoutContent({ accounts }: { accounts: PlayerAccount[] }) 
   // Взгляд соперника: слабые линии — только те, куда партию может направить он.
   const data = await loadReport(accounts, 'opponent');
   const query = accountsToQuery(accounts);
-  const facts = scoutFacts(data, query);
+  const facts = scoutFacts({ ...data, gifts: giftStats(data.games, accounts) }, query);
   const self = { ...query, self: '1' as const };
   const detail = (view: 'openings' | 'time' | 'tilt') => meHref({ query }, { view });
   if (data.report.totalGames === 0) {

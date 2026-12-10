@@ -47,4 +47,17 @@ describe('scoutFacts', () => {
     expect(facts[0]?.action?.href).toBe('/train?chesscom=me&focus=time');
     expect(facts[1]?.text).toContain('38% вместо обычных 52%');
   });
+
+  it('подарки соперников часто упускаете — «Будут рисковать»; наказываете — факта нет', () => {
+    const [fact] = scoutFacts(
+      { ...empty, gifts: { total: 406, punished: 216 } },
+      { chesscom: 'me' },
+    );
+    expect(fact).toMatchObject({ kind: 'gift', title: 'Будут рисковать' });
+    expect(fact?.text).toBe('Ошибки соперников вы наказываете в 53% случаев: упущено 190 из 406.');
+    expect(fact?.action?.href).toBe('/train?chesscom=me&focus=gift');
+    expect(
+      scoutFacts({ ...empty, gifts: { total: 406, punished: 300 } }, { chesscom: 'me' }),
+    ).toEqual([]);
+  });
 });
