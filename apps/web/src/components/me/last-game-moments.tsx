@@ -97,6 +97,18 @@ export function LastGameMoments({
                     )}
                   </p>
                 )}
+                {moment.kind === 'missed-punish' && trainHref && !isHabit(moment, habit) && (
+                  <p className="text-sm text-muted">
+                    Такие позиции — в теме{' '}
+                    <Link
+                      href={`${trainHref}&focus=gift`}
+                      className="underline underline-offset-4 hover:text-ink"
+                    >
+                      «Подарки соперника»
+                    </Link>
+                    .
+                  </p>
+                )}
               </div>
               <div className="flex flex-wrap gap-2">
                 <button
