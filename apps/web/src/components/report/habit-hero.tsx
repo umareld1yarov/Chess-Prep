@@ -1,11 +1,12 @@
 import { mainMotif, motifGroup, type MistakeReport } from '@chess-prep/engine';
 import Link from 'next/link';
+import { MoveChips } from '@/components/analysis/move-chip';
 import { StaticBoard } from '@/components/analysis/static-board';
 import { Icon } from '@/components/icons';
 import { sanToUci } from '@/lib/analysis/variation';
 import { ARROW_BEST, ARROW_PLAYED } from '@/lib/board-style';
-import { figurine, figurineText } from '@/lib/figurine';
-import { formatDate, plural, TIME_CLASS_LABEL } from '@/lib/format';
+import { figurineText } from '@/lib/figurine';
+import { formatDate, moveLabel, plural, TIME_CLASS_LABEL } from '@/lib/format';
 import { MOTIF_HABIT, MOTIF_LABEL, motifSentence } from '@/lib/motif-text';
 import type { Perspective } from '@/lib/perspective';
 import { moveUrl } from './mistake-row';
@@ -14,6 +15,8 @@ const LABEL: Record<Perspective, string> = {
   self: 'Главная ошибка',
   opponent: 'Главная слабость соперника',
 };
+
+const WHO: Record<Perspective, 'Вы' | 'Он'> = { self: 'Вы', opponent: 'Он' };
 
 const arrow = (uci: string | null | undefined, color: string) =>
   uci ? [{ startSquare: uci.slice(0, 2), endSquare: uci.slice(2, 4), color }] : [];
@@ -49,7 +52,7 @@ export function HabitHero({
   // Из чего сложилось число — чтобы оно сходилось с «Все ошибки», где виды считаются отдельно.
   const parts =
     inGroup.length > 1
-      ? `Из них: ${[...inGroup]
+      ? `${[...inGroup]
           .sort((a, b) => b.count - a.count)
           .map((s) => `${MOTIF_LABEL[s.type]} — ${s.count}`)
           .join(', ')}.`
@@ -79,22 +82,24 @@ export function HabitHero({
           <h2 className="text-2xl leading-tight font-semibold tracking-tight text-balance sm:text-[1.75rem]">
             {capitalize(MOTIF_HABIT[perspective][main.type])}
           </h2>
-          <p className="text-lg text-stone-600">
+          <p className="text-lg text-stone-600" title={parts || undefined}>
             {times} за {games}
           </p>
-          {parts && <p className="text-sm text-muted">{parts}</p>}
         </div>
-        <p className="max-w-prose text-[15px] leading-relaxed text-muted">
-          {formatDate(m.playedAt)}, {TIME_CLASS_LABEL[m.timeClass].toLowerCase()}, ход{' '}
-          {m.moveNumber}. {what && figurineText(what)}
-          {m.bestSan && (
-            <>
-              {' '}
-              Правильно — <span className="font-medium text-win">{figurine(m.bestSan)}</span>{' '}
-              (зелёная стрелка).
-            </>
-          )}
-        </p>
+        <div className="grid gap-2">
+          <p className="text-sm text-muted">
+            {formatDate(m.playedAt)} · {TIME_CLASS_LABEL[m.timeClass].toLowerCase()}
+          </p>
+          <MoveChips
+            moves={[
+              { who: WHO[perspective], move: moveLabel(m.ply + 1, m.san), tone: 'bad' },
+              ...(m.bestSan
+                ? [{ who: 'Лучше', move: moveLabel(m.ply + 1, m.bestSan), tone: 'good' } as const]
+                : []),
+            ]}
+          />
+          {what && <p className="text-[15px] text-stone-700">{figurineText(what)}</p>}
+        </div>
         <div className="mt-1 flex flex-wrap items-center gap-x-5 gap-y-3">
           {perspective === 'self' && (
             <Link

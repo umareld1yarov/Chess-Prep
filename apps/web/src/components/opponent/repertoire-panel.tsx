@@ -49,11 +49,12 @@ function Column({ report, color }: { report: RepertoireReport; color: Color }) {
             >
               <span className="grid">
                 <span className="text-sm">{openingNameRu(r.name)}</span>
-                <span className="text-xs text-muted">
-                  {gamesLabel(r.games)} ({percent(r.games / games)})
-                </span>
+                <span className="text-xs text-muted">{gamesLabel(r.games)}</span>
               </span>
-              <span className="text-sm font-semibold">{percent(r.points / r.games)}</span>
+              <span className="text-sm font-semibold">
+                {percent(r.points / r.games)}
+                <span className="text-xs font-normal text-muted"> очков</span>
+              </span>
             </li>
           ))}
         </ul>
@@ -76,7 +77,6 @@ export function RepertoirePanel({
         <NoData>Партий нет — репертуар строить не из чего.</NoData>
       ) : (
         <div className="grid gap-5">
-          <p className="text-sm text-muted">Частые дебюты и его результат в них (очки)</p>
           <div className="grid gap-6 sm:grid-cols-2">
             <Column report={report} color="white" />
             <Column report={report} color="black" />

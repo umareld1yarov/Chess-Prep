@@ -90,7 +90,7 @@ export function giftsText(gifts: Gifts | undefined): string | null {
 
 /** Ход момента для плашки: кто сыграл, какой ход и какого цвета он на доске. */
 export interface MomentMove {
-  who: 'Соперник' | 'Вы' | 'Лучше';
+  who: 'Соперник' | 'Вы' | 'Он' | 'Лучше';
   move: string;
   tone: 'good' | 'bad' | 'neutral';
 }

@@ -16,13 +16,12 @@ const WHEN: Record<Perspective, Record<Color, string>> = {
 const TEXT: Record<Perspective, { title: string; empty: string; drill: string }> = {
   opponent: {
     title: 'Куда вести партию',
-    empty:
-      'Явных слабых линий не видно: в частых дебютах соперник набирает на своём обычном уровне.',
+    empty: 'Слабых линий не видно: в частых дебютах он набирает как обычно.',
     drill: 'Сыграть дебют против него',
   },
   self: {
     title: 'Куда вас поведут',
-    empty: 'Явных слабых линий не видно: в частых дебютах вы набираете на своём обычном уровне.',
+    empty: 'Слабых линий не видно: в частых дебютах вы набираете как обычно.',
     drill: 'Прогнать свои дебюты против себя',
   },
 };
@@ -66,9 +65,10 @@ export function SteerPanel({
                     : figurine(formatLine(w.moves))}
                 </h3>
                 <p className="text-sm text-muted">
-                  {w.kind === 'line' && w.name && `${openingNameRu(w.name)}. `}
-                  {WHEN[perspective][color]}, {TIME_CLASS_LABEL[timeClass].toLowerCase()},{' '}
-                  {gamesLabel(w.stats.games)}
+                  {w.kind === 'line' && w.name
+                    ? `${openingNameRu(w.name)} · ${WHEN[perspective][color].toLowerCase()}`
+                    : WHEN[perspective][color]}{' '}
+                  · {TIME_CLASS_LABEL[timeClass].toLowerCase()} · {gamesLabel(w.stats.games)}
                 </p>
               </div>
               <p className="text-right">

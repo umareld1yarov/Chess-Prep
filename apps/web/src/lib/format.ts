@@ -29,11 +29,13 @@ export const TIME_CLASS_LABEL: Record<TimeClass, string> = {
 
 export const COLOR_LABEL: Record<Color, string> = { white: 'Белыми', black: 'Чёрными' };
 
-export function formatDate(ms: number): string {
+/** «4 дек.»; год — только если не текущий («4 дек. 2025 г.»): меньше текста в списках. */
+export function formatDate(ms: number, now: number = Date.now()): string {
+  const sameYear = new Date(ms).getFullYear() === new Date(now).getFullYear();
   return new Intl.DateTimeFormat('ru-RU', {
     day: 'numeric',
     month: 'short',
-    year: 'numeric',
+    ...(sameYear ? {} : { year: 'numeric' }),
   }).format(ms);
 }
 

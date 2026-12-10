@@ -1,5 +1,6 @@
 import { percent } from '@/lib/format';
 import { PUNISH_MIN, punishAdvice } from '@/lib/punish-text';
+import { HowCounted } from '@/components/me/how-counted';
 import { NoData, Panel } from '@/components/me/panel';
 
 type Stats = { total: number; punished: number; games: number };
@@ -42,10 +43,10 @@ export function PunishPanel({
           )}
         </>
       )}
-      <p className="text-xs text-muted">
+      <HowCounted>
         Ошибки и зевки его соперников: {gifts.punished} из {gifts.total} он наказал следующим ходом.
         Из {gifts.games} разобранных партий.
-      </p>
+      </HowCounted>
     </Panel>
   );
 }

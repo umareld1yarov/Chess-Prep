@@ -3,6 +3,7 @@ import type { MissedWinsReport } from '@chess-prep/engine';
 import { inGamesLabel, percent } from '@/lib/format';
 import type { Perspective } from '@/lib/perspective';
 import { MissedWinsList } from './missed-wins-list';
+import { HowCounted } from './how-counted';
 import { NoData, Panel } from './panel';
 
 /** Сколько упущенных побед показываем в карточке. */
@@ -79,7 +80,6 @@ export function MissedWinsPanel({
               <div className="text-2xl font-semibold text-loss">{r.missed.length}</div>
             </div>
           </div>
-          <p className="text-sm text-stone-700">{text.summary(r)}</p>
           {r.missed.length === 0 ? (
             <NoData>{text.allWon}</NoData>
           ) : (
@@ -88,10 +88,11 @@ export function MissedWinsPanel({
           {share >= TIP_SHARE && <p className="text-sm text-amber-800">{text.tip}</p>}
         </>
       )}
-      <p className="text-xs text-muted">
+      <HowCounted>
+        {!r.insufficientData && `${text.summary(r)} `}
         Выигрышная позиция — перевес +3 и больше (лишняя фигура) или мат. Из {r.analyzedGames}{' '}
         разобранных партий.
-      </p>
+      </HowCounted>
       {r.missed.length > 0 && (trainHref || convertHref) && (
         <div className="flex flex-wrap gap-2">
           {convertHref && (

@@ -1,5 +1,13 @@
 import { describe, expect, it } from 'vitest';
-import { formatLine, gamesLabel, inGamesLabel, moveLabel, ofGamesLabel, percent } from './format';
+import {
+  formatDate,
+  formatLine,
+  gamesLabel,
+  inGamesLabel,
+  moveLabel,
+  ofGamesLabel,
+  percent,
+} from './format';
 
 describe('format', () => {
   it('склоняет «партия»', () => {
@@ -18,6 +26,12 @@ describe('format', () => {
     expect(moveLabel(1, 'e4')).toBe('1. e4');
     expect(moveLabel(2, 'c5')).toBe('1… c5');
     expect(moveLabel(5, 'Bb5')).toBe('3. Bb5');
+  });
+
+  it('пишет дату без текущего года', () => {
+    const now = new Date(2026, 11, 11).getTime();
+    expect(formatDate(new Date(2026, 11, 4).getTime(), now)).toBe('4 дек.');
+    expect(formatDate(new Date(2025, 11, 4).getTime(), now)).toBe('4 дек. 2025 г.');
   });
 
   it('округляет проценты', () => {

@@ -5,17 +5,12 @@ import {
   type LastGameReview,
   type MotifGroup,
 } from '@chess-prep/engine';
+import { MoveChips } from '@/components/analysis/move-chip';
 import { StaticBoard, type BoardArrow } from '@/components/analysis/static-board';
 import { sanToUci } from '@/lib/analysis/variation';
 import { ARROW_BEST, ARROW_PLAYED } from '@/lib/board-style';
 import { figurineText } from '@/lib/figurine';
-import {
-  momentClockText,
-  momentMoves,
-  momentNote,
-  momentText,
-  type MomentMove,
-} from '@/lib/last-game-text';
+import { momentClockText, momentMoves, momentNote, momentText } from '@/lib/last-game-text';
 import type { ReportQuery } from '@/lib/load-report';
 import { replayHref } from '@/lib/replay-params';
 import { FOCUS_LABEL } from '@/lib/training-focus';
@@ -38,23 +33,6 @@ function arrowsOf(moment: KeyMoment): BoardArrow[] {
 /** Своя ошибка той же темы, что главная привычка недели. */
 const isHabit = (m: KeyMoment, habit: MotifGroup | null) =>
   habit !== null && m.kind !== 'punished' && motifGroup(m.mistake.motif.type) === habit;
-
-const DOT: Record<MomentMove['tone'], string> = {
-  good: ARROW_BEST,
-  bad: ARROW_PLAYED,
-  neutral: 'rgba(120, 113, 108, 0.8)',
-};
-
-/** Ход плашкой: точка того же цвета, что стрелка на доске. */
-function MoveChip({ m }: { m: MomentMove }) {
-  return (
-    <li className="inline-flex items-center gap-1.5 rounded-md border border-stone-200 bg-stone-50 px-2 py-1 text-sm">
-      <span className="h-2.5 w-2.5 shrink-0 rounded-full" style={{ background: DOT[m.tone] }} />
-      <span className="text-muted">{m.who}</span>
-      <span className="font-semibold">{figurineText(m.move)}</span>
-    </li>
-  );
-}
 
 const BUTTON = 'rounded-lg px-3 py-1.5 text-sm transition-colors';
 const LINK = 'underline underline-offset-4 hover:text-ink';
@@ -93,11 +71,7 @@ export function Moment({
       <div className="grid content-start gap-3">
         <div className="grid gap-1">
           <p className={cn('font-semibold', good ? 'text-win' : 'text-loss')}>{title}</p>
-          <ul className="flex flex-wrap gap-1.5">
-            {momentMoves(moment).map((m) => (
-              <MoveChip key={m.who} m={m} />
-            ))}
-          </ul>
+          <MoveChips moves={momentMoves(moment)} />
           {note && <p className="text-sm text-stone-700">{figurineText(note)}</p>}
           {moment.clock && (
             <p className={cn('text-sm', moment.clock.fast ? 'text-amber-800' : 'text-muted')}>

@@ -2,6 +2,7 @@ import Link from 'next/link';
 import type { BrilliantReport } from '@chess-prep/engine';
 import type { Perspective } from '@/lib/perspective';
 import { BrilliantList } from './brilliant-list';
+import { HowCounted } from './how-counted';
 import { NoData, Panel } from './panel';
 
 /** Сколько ходов показываем в карточке. */
@@ -60,10 +61,10 @@ export function BrilliantPanel({
       ) : (
         <BrilliantList moves={rows} perspective={perspective} />
       )}
-      <p className="text-xs text-muted">
+      <HowCounted>
         Жертва — отдать фигуру ради атаки или выигрыша. Из {brilliant.analyzedGames} разобранных
         партий.
-      </p>
+      </HowCounted>
       {trainHref && missed.length > 0 && (
         <Link
           href={trainHref}
