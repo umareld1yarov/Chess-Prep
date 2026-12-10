@@ -1,15 +1,13 @@
-import Link from 'next/link';
 import { myRepertoire, openingHabits, type PlayerAccount } from '@chess-prep/engine';
 import { figurine } from '@/lib/figurine';
 import { percent, plural } from '@/lib/format';
 import { loadReport } from '@/lib/load-report';
 import { colorBaseline, repertoireAdvice, SLOT_TITLE } from '@/lib/my-openings-advice';
-import { openingNameRu } from '@/lib/opening-names';
-import { HabitsCard } from './habits-card';
+import { OpeningsFocus } from './openings-focus';
 import { RepertoireRows } from './repertoire-rows';
 
-/** Первых ходов белыми с подсписками; остальные — одной строкой. */
-const FIRST_MOVES = 3;
+/** Белыми подробно — только самый частый первый ход; остальные — одной строкой. */
+const FIRST_MOVES = 1;
 
 export type Href = (path: string, extra?: Record<string, string>) => string;
 
@@ -25,26 +23,17 @@ export async function MyRepertoire({ accounts, href }: { accounts: PlayerAccount
   return (
     <section className="grid gap-4">
       <h2 className="text-lg font-semibold">Ваши дебюты</h2>
-      {advice && (
-        <div className="grid gap-3 rounded-xl border border-felt/40 bg-felt-soft p-4">
-          <p className="text-[15px] leading-relaxed text-stone-800">{advice.text}</p>
-          <Link
-            href={page(advice.slot === 'white' ? 'white' : 'black')(advice.opening.family)}
-            className="w-fit rounded-lg bg-felt px-4 py-2 text-sm font-medium text-white hover:bg-felt-dark"
-          >
-            Открыть «{openingNameRu(advice.opening.family)}»
-          </Link>
-        </div>
-      )}
-      <HabitsCard
+      <OpeningsFocus
         habits={openingHabits(all, accounts)}
+        advice={advice}
         page={(color, family) => page(color)(family)}
         trainHref={href('/train', { habits: '1' })}
       />
       <div className="grid items-start gap-3 md:grid-cols-2 xl:grid-cols-3">
         {slots.map((s) => {
           const base = colorBaseline(slots, s.color);
-          const extra = s.firstMoves.slice(FIRST_MOVES).reduce((n, f) => n + f.games, 0);
+          const others = s.firstMoves.slice(FIRST_MOVES, FIRST_MOVES + 2);
+          const extra = s.firstMoves.slice(FIRST_MOVES + 2).reduce((n, f) => n + f.games, 0);
           return (
             <div
               key={s.slot}
@@ -77,9 +66,7 @@ export async function MyRepertoire({ accounts, href }: { accounts: PlayerAccount
                         </span>
                       </p>
                       {f.openings.length > 1 && (
-                        <p className="text-xs text-muted">
-                          Что получается дальше — часто выбирает соперник:
-                        </p>
+                        <p className="text-xs text-muted">Дальше — чаще выбор соперника:</p>
                       )}
                       <RepertoireRows
                         openings={f.openings}
@@ -89,8 +76,12 @@ export async function MyRepertoire({ accounts, href }: { accounts: PlayerAccount
                       />
                     </div>
                   ))}
-                  {extra > 0 && (
-                    <p className="text-xs text-muted">Другие первые ходы — ещё {games(extra)}.</p>
+                  {others.length > 0 && (
+                    <p className="border-t border-stone-100 pt-2 text-xs text-muted">
+                      Другие первые ходы:{' '}
+                      {others.map((f) => `1.${figurine(f.move)} — ${games(f.games)}`).join(', ')}
+                      {extra > 0 && `, ещё ${games(extra)}`}.
+                    </p>
                   )}
                 </>
               )}
@@ -99,8 +90,8 @@ export async function MyRepertoire({ accounts, href }: { accounts: PlayerAccount
         })}
       </div>
       <p className="text-xs text-muted">
-        Все контроли вместе. Процент — от 5 партий, красным — на 5% и больше ниже вашего обычного
-        результата этим цветом.
+        Все контроли вместе. Показаны дебюты от 5 партий, красным — на 5% и больше ниже вашего
+        обычного результата этим цветом.
       </p>
     </section>
   );

@@ -1,6 +1,7 @@
 import { Chess } from 'chess.js';
 import type { Color, Game, MoveEval } from '../game';
 import { chanceLoss, judge, START_EVAL, type MistakeKind } from '../mistakes/judgement';
+import { classifyOpening } from '../opening-book/classify';
 import { replayGame } from '../replay';
 import type { OpeningGame } from './games';
 import type { LinePly, WeakMove } from './typical-line';
@@ -51,12 +52,25 @@ function judgeMove(game: Game, ply: number, color: Color): Judged | null {
  * Отмечает в обычной линии свои ходы, которые в разобранных партиях в среднем теряют заметно
  * больше лучшего: «ваш обычный 3…h6 — в 5 из 6 партий слабее, движок предлагал ♘f6».
  */
+/**
+ * Полуход, которым линия попадает в свой дебют: 2…d6 — это и есть защита Филидора. Ходы до него
+ * включительно — выбор дебюта, а не привычка внутри него.
+ */
+function choiceEnd(line: readonly LinePly[]): number {
+  const sans = line.map((p) => p.san);
+  const family = classifyOpening(sans)?.family;
+  if (!family) return 1;
+  const at = sans.findIndex((_, i) => classifyOpening(sans.slice(0, i + 1))?.family === family);
+  return Math.max(1, at);
+}
+
 export function markWeakMoves(line: readonly LinePly[], games: readonly OpeningGame[]): LinePly[] {
   let following = games;
+  const choice = choiceEnd(line);
   return line.map((p, ply) => {
     following = following.filter((g) => g.game.moves[ply] === p.san);
-    // Первый свой ход — это выбор дебюта (1.b3, 1…c5), а не привычка внутри него.
-    if (!p.mine || ply < 2) return p;
+    // Первый свой ход (1.b3, 1…c5) и ход, задающий дебют (2…d6 в Филидоре), — выбор, не привычка.
+    if (!p.mine || ply <= choice) return p;
     const judged = following.flatMap((g) => judgeMove(g.game, ply, g.color) ?? []);
     if (judged.length < WEAK_MIN_GAMES) return p;
     const mean = judged.reduce((s, j) => s + j.loss, 0) / judged.length;

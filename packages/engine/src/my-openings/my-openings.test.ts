@@ -86,3 +86,16 @@ describe('typicalLine', () => {
     ]);
   });
 });
+
+describe('ход, задающий дебют', () => {
+  it('2…d6 в защите Филидора — выбор дебюта, а не привычка', () => {
+    const philidor = ['e4', 'e5', 'Nf3', 'd6', 'd4', 'Nd7'];
+    const evals: MoveEval[] = [30, 30, 30, 120, 120, 120].map((cp) => ({ cp }));
+    const list = [1, 2, 3].map((playedAt) =>
+      makeGame({ playedAt, moves: philidor, evals, ...black, winner: 'white' }),
+    );
+    const d = myOpeningDetail(list, HERO, 'Philidor Defense', 'black');
+    expect(d.line[3]?.san).toBe('d6');
+    expect(d.line[3]?.weak).toBeUndefined();
+  });
+});
