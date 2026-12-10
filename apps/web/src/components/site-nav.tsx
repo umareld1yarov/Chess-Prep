@@ -11,6 +11,7 @@ import { ThemeToggle } from './theme-toggle';
 const LINKS: { path: string; label: string; icon: IconName }[] = [
   { path: PERSPECTIVE_TEXT.self.path, label: PERSPECTIVE_TEXT.self.navLabel, icon: 'home' },
   { path: '/train', label: 'Тренировка', icon: 'target' },
+  { path: '/openings', label: 'Дебюты', icon: 'book' },
   { path: '/vs', label: 'Я против соперника', icon: 'versus' },
   {
     path: PERSPECTIVE_TEXT.opponent.path,

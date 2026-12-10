@@ -43,13 +43,15 @@ function habitsText(like: BotStyle, self: boolean): string {
 }
 
 /** «Против себя» (`self`): бот играет вами — «как вы», «ваши ошибки». */
-function levelHint(level: BotLevel, like: BotStyle, self: boolean): string {
+function levelHint(level: BotLevel, like: BotStyle, self: boolean, generic: boolean): string {
   if (level === 'harder') {
     return `Сила около ${like.rating + HARDER_BY} и без ${self ? 'ваших' : 'его'} привычных ошибок: проверка на прочность.`;
   }
   return like.fromGames
     ? `Сила около ${like.rating}, ошибается так же часто, как ${self ? 'вы в своих' : 'в своих'} разобранных партиях — по фазам.${habitsText(like, self)}`
-    : `Сила около ${like.rating}, ошибки — как обычно на этом рейтинге: ${self ? 'ваши' : 'его'} партии ещё не разобраны.`;
+    : generic
+      ? `Сила около ${like.rating} — примерно ваша, ошибки — как обычно на этом рейтинге.`
+      : `Сила около ${like.rating}, ошибки — как обычно на этом рейтинге: ${self ? 'ваши' : 'его'} партии ещё не разобраны.`;
 }
 
 /** Откуда ходы соперника: сколько он играл по своим партиям и с какого хода думает сам. */
@@ -83,6 +85,8 @@ export function BotPanel(props: {
   opponentName: string;
   /** «Сыграть против себя»: бот — это вы. */
   self?: boolean;
+  /** Бот просто вашей силы, не чей-то двойник (дебюты). */
+  generic?: boolean;
   onResign: () => void;
   onRestart: () => void;
   review: boolean;
@@ -121,7 +125,9 @@ export function BotPanel(props: {
             </button>
           ))}
         </div>
-        <p className="text-xs text-muted">{levelHint(level, props.like, self)}</p>
+        <p className="text-xs text-muted">
+          {levelHint(level, props.like, self, props.generic ?? false)}
+        </p>
       </div>
 
       {result ? (

@@ -46,6 +46,7 @@ export function BotGame({
   myColor,
   opponentName,
   self = false,
+  generic = false,
   like,
   harder,
   habits = TYPICAL_HABITS,
@@ -58,6 +59,8 @@ export function BotGame({
   opponentName: string;
   /** «Сыграть против себя»: тексты про бота — «как вы». */
   self?: boolean;
+  /** Бот просто вашей силы, не чей-то двойник (дебюты). */
+  generic?: boolean;
   like: BotStyle;
   harder: BotStyle;
   habits?: TimeHabits;
@@ -140,6 +143,7 @@ export function BotGame({
       like={like}
       opponentName={opponentName}
       self={self}
+      generic={generic}
       onResign={() => setResigned(true)}
       onRestart={restart}
       review={review}
