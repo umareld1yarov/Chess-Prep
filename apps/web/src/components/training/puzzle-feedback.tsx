@@ -1,5 +1,5 @@
 import { formatClock, type AnswerEval, type TrainingPosition } from '@chess-prep/engine';
-import { PHASE_LABEL } from '@/components/report/mistake-row';
+import { moveUrl, PHASE_LABEL } from '@/components/report/mistake-row';
 import type { CheckedAnswer } from '@/lib/analysis/check-answer';
 import { formatScore } from '@/lib/analysis/uci-info';
 import { formatDate, TIME_CLASS_LABEL } from '@/lib/format';
@@ -36,14 +36,16 @@ export function PuzzleFeedback({
   prompt?: string;
 }) {
   const guest = useGuest();
+  // Ссылка сразу на этот ход в партии: не нужно запоминать номер и искать его.
+  const ply = (p.moveNumber - 1) * 2 + (p.color === 'black' ? 1 : 0);
   const source = (
     <a
-      href={p.url}
+      href={moveUrl({ url: p.url, ply })}
       target="_blank"
       rel="noreferrer"
-      className="underline decoration-stone-300 underline-offset-2 hover:text-ink"
+      className="font-medium text-felt underline decoration-felt/40 underline-offset-2 hover:decoration-felt"
     >
-      партии {formatDate(p.playedAt)}
+      партии {formatDate(p.playedAt)}, ход {p.moveNumber} ↗
     </a>
   );
   const inGame = p.habit ? (

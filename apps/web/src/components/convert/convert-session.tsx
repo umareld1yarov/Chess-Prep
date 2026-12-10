@@ -6,6 +6,7 @@ import type { BotStyle, Color, TimeHabits } from '@chess-prep/engine';
 import { BotGame } from '@/components/drill/bot-game';
 import { Button } from '@/components/ui/button';
 import type { GameResult } from '@/lib/bot/game';
+import { moveUrl } from '@/lib/move-url';
 import { cn } from '@/lib/utils';
 
 /** Одна позиция «Доведи до победы»: ходы партии до неё и бот силы того соперника. */
@@ -100,12 +101,12 @@ export function ConvertSession({ items, back }: { items: ConvertItem[]; back: st
       <p className="max-w-3xl text-[15px] leading-relaxed">
         {current.intro}{' '}
         <a
-          href={current.url}
+          href={moveUrl({ url: current.url, ply: current.startMoves.length })}
           target="_blank"
           rel="noreferrer"
-          className="text-felt hover:underline"
+          className="font-medium text-felt underline decoration-felt/40 underline-offset-2 hover:decoration-felt"
         >
-          Партия
+          Партия, ход {Math.floor(current.startMoves.length / 2) + 1} ↗
         </a>
       </p>
       <p className="max-w-3xl text-sm text-muted">

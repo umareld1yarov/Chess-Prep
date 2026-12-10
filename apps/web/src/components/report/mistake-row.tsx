@@ -3,6 +3,10 @@ import type { GamePhase, Mistake, MistakeKind } from '@chess-prep/engine';
 import { formatDate } from '@/lib/format';
 import { figurine, figurineText } from '@/lib/figurine';
 import { motifSentence } from '@/lib/motif-text';
+import { moveUrl } from '@/lib/move-url';
+
+/** Ссылка сразу на нужный ход партии (Lichess и Chess.com). */
+export { moveUrl };
 
 export const KIND_LABEL: Record<MistakeKind, string> = {
   blunder: 'зевок',
@@ -15,11 +19,6 @@ export const PHASE_LABEL: Record<GamePhase, string> = {
   middlegame: 'миттельшпиль',
   endgame: 'эндшпиль',
 };
-
-/** Ссылка сразу на нужный ход: Lichess понимает #номер-полухода, Chess.com — нет. */
-export function moveUrl(m: { url: string; ply: number }): string {
-  return m.url.startsWith('https://lichess.org/') ? `${m.url}#${m.ply + 1}` : m.url;
-}
 
 /** Одна ошибка-доказательство: ход, цена, фаза, что было лучше, ссылка на партию. */
 export function MistakeRow({ mistake: m, action }: { mistake: Mistake; action?: ReactNode }) {
