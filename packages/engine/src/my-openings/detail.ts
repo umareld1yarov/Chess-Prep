@@ -5,6 +5,7 @@ import type { Outcome } from '../player';
 import { replayGame } from '../replay';
 import { openingGames, POINTS, type OpeningGame } from './games';
 import { typicalLine, type LinePly } from './typical-line';
+import { markWeakMoves } from './weak-moves';
 
 /** Позиция, в которой игрок ошибался не один раз (тем же ходом или разными). */
 export interface RepeatedMistake {
@@ -105,9 +106,12 @@ export function myOpeningDetail(
       points: all.reduce((sum, g) => sum + POINTS[g.outcome], 0),
     },
     analyzed: list.filter((g) => g.errors).length,
-    line: typicalLine(
-      list.map((g) => g.game.moves),
-      color,
+    line: markWeakMoves(
+      typicalLine(
+        list.map((g) => g.game.moves),
+        color,
+      ),
+      list,
     ),
     mistakes,
     repeated: repeatedMistakes(list, mistakes),

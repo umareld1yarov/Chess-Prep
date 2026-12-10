@@ -1,3 +1,5 @@
+import type { MistakeKind } from '../mistakes/judgement';
+
 /** Ход обычной линии: сколько партий его сыграли и чей он. */
 export interface LinePly {
   san: string;
@@ -5,6 +7,19 @@ export interface LinePly {
   games: number;
   /** Ход самого игрока (иначе — соперника). */
   mine: boolean;
+  /** Свой ход, который движок в разобранных партиях часто считает неудачным. */
+  weak?: WeakMove;
+}
+
+export interface WeakMove {
+  /** В скольких разобранных партиях по линии ход заметно уступал лучшему. */
+  times: number;
+  /** Разобранных партий, дошедших до этого хода по линии. */
+  analyzed: number;
+  /** Самый частый лучший ход движка вместо него. */
+  best: string | null;
+  /** Худшая оценка хода в этих партиях; null — каждый раз слабее лучшего, но меньше неточности. */
+  worst: MistakeKind | null;
 }
 
 /** Дальше дебют уже не дебют. */

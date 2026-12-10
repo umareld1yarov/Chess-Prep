@@ -1,8 +1,8 @@
 import type { OpeningGuide, OpeningStyle } from '@/content/openings';
 
 export const STYLE_LABEL: Record<OpeningStyle, string> = {
-  attack: 'Атаковать, как Таль',
-  solid: 'Играть надёжно',
+  attack: 'Атака',
+  solid: 'Надёжно',
 };
 
 export const STYLE_TEXT: Record<OpeningStyle, string> = {

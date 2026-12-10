@@ -18,6 +18,8 @@ export interface OpeningGame {
   family: string;
   /** Ошибки и зевки игрока в дебюте; null — партия не разобрана движком. */
   errors: Mistake[] | null;
+  /** Все неудачные ходы игрока, и неточности; null — не разобрана. */
+  mistakes: readonly Mistake[] | null;
 }
 
 export const POINTS: Record<Outcome, number> = { win: 1, draw: 0.5, loss: 0 };
@@ -47,6 +49,7 @@ export function openingGames(
       errors: found
         ? found.mistakes.filter((m) => m.phase === 'opening' && m.kind !== 'inaccuracy')
         : null,
+      mistakes: found ? found.mistakes : null,
     });
   }
   return result;

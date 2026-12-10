@@ -1,24 +1,26 @@
 import Link from 'next/link';
-import { myRepertoire, UNKNOWN_OPENING, type PlayerAccount } from '@chess-prep/engine';
+import { myRepertoire, type PlayerAccount } from '@chess-prep/engine';
+import { figurine } from '@/lib/figurine';
 import { percent, plural } from '@/lib/format';
 import { loadReport } from '@/lib/load-report';
-import { colorBaseline, isBehind, repertoireAdvice, SLOT_TITLE } from '@/lib/my-openings-advice';
+import { colorBaseline, repertoireAdvice, SLOT_TITLE } from '@/lib/my-openings-advice';
 import { openingNameRu } from '@/lib/opening-names';
-import { OPENING_MIN_GAMES } from '@/lib/openings-merge';
-import { cn } from '@/lib/utils';
+import { RepertoireRows } from './repertoire-rows';
 
-/** Дебютов в столбце; остальные — одной строкой. */
-const SHOWN = 6;
+/** Первых ходов белыми с подсписками; остальные — одной строкой. */
+const FIRST_MOVES = 3;
 
 export type Href = (path: string, extra?: Record<string, string>) => string;
 
+const games = (n: number) => `${n} ${plural(n, ['партия', 'партии', 'партий'])}`;
+
 /** «Ваши дебюты»: совет одной фразой и что вы играете белыми и чёрными — по своим партиям. */
 export async function MyRepertoire({ accounts, href }: { accounts: PlayerAccount[]; href: Href }) {
-  const { games } = await loadReport(accounts, 'self');
-  const slots = myRepertoire(games, accounts);
+  const { games: all } = await loadReport(accounts, 'self');
+  const slots = myRepertoire(all, accounts);
   if (slots.length === 0) return null;
   const advice = repertoireAdvice(slots);
-  const page = (color: string, family: string) => href('/openings/my', { color, family });
+  const page = (color: string) => (family: string) => href('/openings/my', { color, family });
   return (
     <section className="grid gap-4">
       <h2 className="text-lg font-semibold">Ваши дебюты</h2>
@@ -26,20 +28,17 @@ export async function MyRepertoire({ accounts, href }: { accounts: PlayerAccount
         <div className="grid gap-3 rounded-xl border border-felt/40 bg-felt-soft p-4">
           <p className="text-[15px] leading-relaxed text-stone-800">{advice.text}</p>
           <Link
-            href={page(advice.slot === 'white' ? 'white' : 'black', advice.opening.family)}
+            href={page(advice.slot === 'white' ? 'white' : 'black')(advice.opening.family)}
             className="w-fit rounded-lg bg-felt px-4 py-2 text-sm font-medium text-white hover:bg-felt-dark"
           >
             Открыть «{openingNameRu(advice.opening.family)}»
           </Link>
         </div>
       )}
-      <div className="grid gap-3 md:grid-cols-2 xl:grid-cols-3">
+      <div className="grid items-start gap-3 md:grid-cols-2 xl:grid-cols-3">
         {slots.map((s) => {
           const base = colorBaseline(slots, s.color);
-          const shown = s.openings
-            .filter((o) => o.family !== UNKNOWN_OPENING && o.games >= 2)
-            .slice(0, SHOWN);
-          const rest = s.openings.length - shown.length;
+          const extra = s.firstMoves.slice(FIRST_MOVES).reduce((n, f) => n + f.games, 0);
           return (
             <div
               key={s.slot}
@@ -48,38 +47,46 @@ export async function MyRepertoire({ accounts, href }: { accounts: PlayerAccount
               <h3 className="font-semibold">
                 {SLOT_TITLE[s.slot]}{' '}
                 <span className="text-sm font-normal text-muted">
-                  · {s.games} {plural(s.games, ['партия', 'партии', 'партий'])} ·{' '}
-                  {percent(s.points / s.games)}
+                  · {games(s.games)} · {percent(s.points / s.games)}
                 </span>
               </h3>
-              <ul className="grid">
-                {shown.map((o) => {
-                  const behind = isBehind(o, base);
-                  return (
-                    <li key={o.family}>
-                      <Link
-                        href={page(s.color, o.family)}
-                        className="-mx-2 flex items-baseline gap-3 rounded-md px-2 py-1.5 text-sm hover:bg-stone-100"
-                      >
-                        <span className="min-w-0 flex-1 truncate">{openingNameRu(o.family)}</span>
-                        <span className="shrink-0 text-muted tabular-nums">{o.games}</span>
-                        <span
-                          className={cn(
-                            'w-10 shrink-0 text-right tabular-nums',
-                            behind ? 'font-medium text-loss' : 'text-stone-700',
-                          )}
-                        >
-                          {o.games >= OPENING_MIN_GAMES ? percent(o.points / o.games) : '—'}
+              {s.firstMoves.length === 0 ? (
+                <RepertoireRows
+                  openings={s.openings}
+                  baseline={base}
+                  href={page(s.color)}
+                  max={6}
+                />
+              ) : (
+                <>
+                  {s.firstMoves.slice(0, FIRST_MOVES).map((f) => (
+                    <div
+                      key={f.move}
+                      className="grid gap-1 border-t border-stone-100 pt-2 first:border-0 first:pt-0"
+                    >
+                      <p className="text-sm font-medium">
+                        Вы играете 1.{figurine(f.move)}{' '}
+                        <span className="font-normal text-muted">
+                          · {games(f.games)} · {percent(f.points / f.games)}
                         </span>
-                      </Link>
-                    </li>
-                  );
-                })}
-              </ul>
-              {rest > 0 && (
-                <p className="text-xs text-muted">
-                  И ещё {rest} {plural(rest, ['дебют', 'дебюта', 'дебютов'])} по 1–2 партии.
-                </p>
+                      </p>
+                      {f.openings.length > 1 && (
+                        <p className="text-xs text-muted">
+                          Что получается дальше — часто выбирает соперник:
+                        </p>
+                      )}
+                      <RepertoireRows
+                        openings={f.openings}
+                        baseline={base}
+                        href={page('white')}
+                        max={5}
+                      />
+                    </div>
+                  ))}
+                  {extra > 0 && (
+                    <p className="text-xs text-muted">Другие первые ходы — ещё {games(extra)}.</p>
+                  )}
+                </>
               )}
             </div>
           );

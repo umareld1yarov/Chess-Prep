@@ -4,15 +4,28 @@ import {
   type OpeningSlot,
   type RepertoireSlot,
 } from '@chess-prep/engine';
+import { figurine } from './figurine';
 import { percent, plural } from './format';
 import { openingNameRu } from './opening-names';
 import { OPENING_MIN_GAMES } from './openings-merge';
 
 /** Отставание от своего обычного результата этим цветом, с которого дебют — проблема. */
 export const BEHIND = 0.05;
-/** Белыми столько дебютов и больше, а самый частый — меньше половины партий: репертуара нет. */
-const SCATTERED_COUNT = 4;
+/** Белыми самый частый первый ход — меньше этой доли партий: своего начала нет. */
+const SCATTERED_SHARE = 0.6;
 const SCATTERED_MIN_GAMES = 10;
+
+/**
+ * Не дебюты, а «всё остальное» после первых ходов — соперник ответил редким ходом:
+ * учить там нечего, советовать их нельзя.
+ */
+export const GENERIC_FAMILIES = new Set([
+  UNKNOWN_OPENING,
+  "King's Pawn Opening",
+  "King's Pawn Game",
+  "King's Knight Opening",
+  "Queen's Pawn Game",
+]);
 
 export const SLOT_TITLE: Record<OpeningSlot, string> = {
   white: 'Белыми',
@@ -43,10 +56,11 @@ export function isBehind(o: MyOpening, baseline: number | null): boolean {
 }
 
 const games = (n: number) => `${n} ${plural(n, ['партия', 'партии', 'партий'])}`;
+const named = (o: MyOpening) => `«${openingNameRu(o.family)}»`;
 
 /**
  * Один совет по репертуару: где больше всего очков уходит (от 5 партий и на 5 п. п. хуже
- * обычного), иначе — белыми нет своего дебюта, иначе — разобрать самый частый.
+ * обычного, не «редкие ответы»), иначе — белыми нет своего первого хода, иначе — самый частый.
  */
 export function repertoireAdvice(slots: readonly RepertoireSlot[]): RepertoireAdvice | null {
   const losing = slots
@@ -54,7 +68,7 @@ export function repertoireAdvice(slots: readonly RepertoireSlot[]): RepertoireAd
       const base = colorBaseline(slots, s.color);
       if (base === null) return [];
       return s.openings
-        .filter((o) => o.family !== UNKNOWN_OPENING && isBehind(o, base))
+        .filter((o) => !GENERIC_FAMILIES.has(o.family) && isBehind(o, base))
         .map((o) => ({ s, o, base, lost: base * o.games - o.points }));
     })
     .sort((a, b) => b.lost - a.lost)[0];
@@ -64,34 +78,40 @@ export function repertoireAdvice(slots: readonly RepertoireSlot[]): RepertoireAd
       kind: 'losing',
       slot: s.slot,
       opening: o,
-      text: `${SLOT_TITLE[s.slot]} больше всего очков уходит в дебюте «${openingNameRu(o.family)}»: ${games(o.games)}, набрано ${percent(o.points / o.games)} — а обычно ${s.color === 'white' ? 'белыми' : 'чёрными'} ${percent(base)}. Посмотрите, где именно вы в нём ошибаетесь.`,
+      text: `${SLOT_TITLE[s.slot]} больше всего очков уходит, когда на доске ${named(o)}: ${games(o.games)}, набрано ${percent(o.points / o.games)} — а обычно ${s.color === 'white' ? 'белыми' : 'чёрными'} ${percent(base)}. Посмотрите, где именно вы ошибаетесь.`,
     };
   }
   const white = slots.find((s) => s.slot === 'white');
-  const top = white?.openings[0];
+  const first = white?.firstMoves;
+  const top = white?.openings.find((o) => !GENERIC_FAMILIES.has(o.family));
   if (
     white &&
+    first &&
     top &&
+    first.length >= 3 &&
     white.games >= SCATTERED_MIN_GAMES &&
-    white.openings.length >= SCATTERED_COUNT &&
-    top.games / white.games < 0.5
+    (first[0]?.games ?? 0) / white.games < SCATTERED_SHARE
   ) {
+    const moves = first
+      .slice(0, 3)
+      .map((f) => `1.${figurine(f.move)} — ${f.games}`)
+      .join(', ');
     return {
       kind: 'scattered',
       slot: 'white',
       opening: top,
-      text: `Белыми за ${games(white.games)} у вас ${white.openings.length} ${plural(white.openings.length, ['разный дебют', 'разных дебюта', 'разных дебютов'])}, чаще всего «${openingNameRu(top.family)}» (${games(top.games)}). Выберите один и разберитесь в его идеях: меньше думать в начале — больше времени на середину партии.`,
+      text: `Белыми вы начинаете по-разному: ${moves}. Выберите один первый ход и разберитесь в его идеях — меньше думать в начале, больше времени на середину партии.`,
     };
   }
   const main = [...slots]
     .sort((a, b) => b.games - a.games)
-    .map((s) => ({ s, o: s.openings.find((o) => o.family !== UNKNOWN_OPENING) }))
+    .map((s) => ({ s, o: s.openings.find((o) => !GENERIC_FAMILIES.has(o.family)) }))
     .find(({ o }) => o && o.games >= 3);
   if (!main?.o) return null;
   return {
     kind: 'main',
     slot: main.s.slot,
     opening: main.o,
-    text: `${SLOT_TITLE[main.s.slot]} чаще всего у вас «${openingNameRu(main.o.family)}» (${games(main.o.games)}). Посмотрите вашу обычную линию и где в ней ошибки.`,
+    text: `${SLOT_TITLE[main.s.slot]} чаще всего у вас ${named(main.o)} (${games(main.o.games)}). Посмотрите вашу обычную линию и где в ней ошибки.`,
   };
 }

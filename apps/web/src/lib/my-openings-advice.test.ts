@@ -11,12 +11,21 @@ const o = (family: string, games: number, points: number): MyOpening => ({
   lastPlayed: 0,
 });
 
-const slot = (s: RepertoireSlot['slot'], openings: MyOpening[]): RepertoireSlot => ({
+const sum = (list: { games: number; points: number }[]) => ({
+  games: list.reduce((n, x) => n + x.games, 0),
+  points: list.reduce((n, x) => n + x.points, 0),
+});
+
+const slot = (
+  s: RepertoireSlot['slot'],
+  openings: MyOpening[],
+  firstMoves: RepertoireSlot['firstMoves'] = [],
+): RepertoireSlot => ({
   slot: s,
   color: s === 'white' ? 'white' : 'black',
-  games: openings.reduce((n, x) => n + x.games, 0),
-  points: openings.reduce((n, x) => n + x.points, 0),
+  ...sum(openings),
   openings,
+  firstMoves,
 });
 
 describe('repertoireAdvice', () => {
@@ -30,27 +39,31 @@ describe('repertoireAdvice', () => {
       slot: 'e4',
       opening: { family: 'Sicilian Defense' },
     });
-    expect(a?.text).toContain('Чёрными против 1.e4 больше всего очков уходит');
+    expect(a?.text).toContain('Чёрными против 1.e4 больше всего очков уходит, когда на доске');
     expect(a?.text).toContain('набрано 25% — а обычно чёрными 50%');
   });
 
-  it('белыми много разных дебютов — выбрать один', () => {
+  it('«редкие ответы» (1.e4 и что угодно) не советуем, даже если там теряете', () => {
     const a = repertoireAdvice([
-      slot('white', [
-        o('Italian Game', 4, 2),
-        o('Nimzo-Larsen Attack', 4, 2),
-        o('Vienna Game', 2, 1),
-        o('London System', 2, 1),
-      ]),
+      slot('white', [o("King's Pawn Opening", 6, 1), o('Italian Game', 6, 4)]),
     ]);
-    expect(a).toMatchObject({ kind: 'scattered', opening: { family: 'Italian Game' } });
-    expect(a?.text).toContain('Белыми за 12 партий у вас 4 разных дебюта');
+    expect(a).toMatchObject({ kind: 'main', opening: { family: 'Italian Game' } });
   });
 
-  it('иначе — самый частый; мало партий — без совета', () => {
-    expect(repertoireAdvice([slot('d4', [o("Queen's Gambit Declined", 4, 2)])])).toMatchObject({
-      kind: 'main',
-    });
+  it('белыми разные первые ходы — выбрать один', () => {
+    const fm = (move: string, games: number) => ({ move, games, points: games / 2, openings: [] });
+    const a = repertoireAdvice([
+      slot(
+        'white',
+        [o('Italian Game', 5, 2.5), o('London System', 4, 2), o('Nimzo-Larsen Attack', 3, 1.5)],
+        [fm('e4', 5), fm('d4', 4), fm('b3', 3)],
+      ),
+    ]);
+    expect(a).toMatchObject({ kind: 'scattered', opening: { family: 'Italian Game' } });
+    expect(a?.text).toContain('Белыми вы начинаете по-разному: 1.e4 — 5, 1.d4 — 4, 1.b3 — 3');
+  });
+
+  it('мало партий — без совета', () => {
     expect(repertoireAdvice([slot('white', [o('Italian Game', 2, 1)])])).toBeNull();
   });
 });

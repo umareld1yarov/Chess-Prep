@@ -11,14 +11,12 @@ import { loadReport } from '@/lib/load-report';
 import { OPENING_MIN_GAMES } from '@/lib/openings-merge';
 import { DebutGames } from './debut-games';
 import { RepeatedMistakes } from './repeated-mistakes';
+import { lineComment, WeakMovesNote } from './weak-moves-note';
 
 const LINK =
   'inline-flex w-fit items-center rounded-lg border border-stone-200 bg-sheet px-4 py-2 text-sm font-medium hover:bg-stone-50';
 const SHOWN_GAMES = 10;
 const SHOWN_MISTAKES = 8;
-
-/** «из 1 партии», «из 6 партий». */
-const ofGames = (n: number) => `из ${n} ${n % 10 === 1 && n % 100 !== 11 ? 'партии' : 'партий'}`;
 
 export async function MyOpeningContent({
   accounts,
@@ -44,6 +42,7 @@ export async function MyOpeningContent({
     const s = p.toString();
     return s ? `${path}?${s}` : path;
   };
+  const firstWeak = d.line.findIndex((p) => p.weak);
   const errors = d.analyzed >= 3 ? d.mistakes.length / d.analyzed : null;
   const others = d.mistakes.filter(
     (m) => !d.repeated.some((r) => r.latest.gameId === m.gameId && r.latest.ply === m.ply),
@@ -78,14 +77,12 @@ export async function MyOpeningContent({
               </p>
             ) : (
               <>
+                <WeakMovesNote line={d.line} />
                 <LineViewer
                   id="my-line"
                   moves={d.line.map((p) => p.san)}
-                  comments={d.line.map((p) =>
-                    p.mine
-                      ? `ваш обычный ход — в ${p.games} ${ofGames(d.games)}.`
-                      : `так соперники играют чаще всего — в ${p.games} ${ofGames(d.games)}.`,
-                  )}
+                  comments={d.line.map((p) => lineComment(p, d.games))}
+                  initialPly={firstWeak >= 0 ? firstWeak + 1 : 0}
                   orientation={color}
                   empty="Так обычно идут ваши партии в этом дебюте. Нажимайте → или стрелку на клавиатуре."
                 />

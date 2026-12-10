@@ -35,6 +35,11 @@ describe('myRepertoire', () => {
       errors: 2,
       lastPlayed: 3,
     });
+    expect(slots[0]!.firstMoves.map((f) => [f.move, f.games])).toEqual([
+      ['e4', 3],
+      ['d4', 1],
+    ]);
+    expect(slots[1]!.firstMoves).toEqual([]);
   });
 });
 
@@ -45,6 +50,16 @@ describe('myOpeningDetail', () => {
     expect(d).toMatchObject({ games: 3, points: 1, baseline: { games: 4, points: 1.5 } });
     expect(d.analyzed).toBe(2);
     expect(d.recent.map((g) => g.outcome)).toEqual(['loss', 'loss', 'win']);
+  });
+
+  it('слабый привычный ход в обычной линии: сколько раз, из скольких разобранных, что лучше', () => {
+    const ng5 = d.line[6];
+    expect(ng5).toMatchObject({
+      san: 'Ng5',
+      mine: true,
+      weak: { times: 2, analyzed: 2, best: 'd3', worst: 'blunder' },
+    });
+    expect(d.line[4]?.weak).toBeUndefined();
   });
 
   it('повтор ошибки в той же позиции: сколько раз, какими ходами, сколько раз до неё доходили', () => {

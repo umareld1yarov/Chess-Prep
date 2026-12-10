@@ -3,14 +3,13 @@ import type { OpeningStyle } from '@/content/openings';
 import { cn } from '@/lib/utils';
 import { STYLE_LABEL, STYLE_TEXT } from './guide-labels';
 
-/** На телефоне — короткие подписи, чтобы переключатель влез в одну строку. */
-const OPTIONS: { value: OpeningStyle | null; label: string; short: string }[] = [
-  { value: null, label: 'Все', short: 'Все' },
-  { value: 'attack', label: STYLE_LABEL.attack, short: 'Атака' },
-  { value: 'solid', label: STYLE_LABEL.solid, short: 'Надёжно' },
+const OPTIONS: { value: OpeningStyle | null; label: string }[] = [
+  { value: null, label: 'Все' },
+  { value: 'attack', label: STYLE_LABEL.attack },
+  { value: 'solid', label: STYLE_LABEL.solid },
 ];
 
-/** Стиль игры — переключатель: «Все · Атаковать, как Таль · Играть надёжно» и что он значит. */
+/** Стиль игры — переключатель: «Все · Атака · Надёжно» и что он значит. */
 export function StyleSwitch({
   style,
   href,
@@ -25,7 +24,7 @@ export function StyleSwitch({
         aria-label="Стиль игры"
         className="flex w-fit max-w-full flex-wrap gap-1 rounded-lg border border-stone-200 bg-sheet p-1"
       >
-        {OPTIONS.map(({ value, label, short }) => {
+        {OPTIONS.map(({ value, label }) => {
           const active = style === value;
           return (
             <Link
@@ -38,8 +37,7 @@ export function StyleSwitch({
                 active ? 'bg-felt font-medium text-white' : 'text-stone-700 hover:bg-stone-100',
               )}
             >
-              <span className="sm:hidden">{short}</span>
-              <span className="hidden sm:inline">{label}</span>
+              {label}
             </Link>
           );
         })}

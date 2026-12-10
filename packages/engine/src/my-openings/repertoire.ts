@@ -20,6 +20,18 @@ export interface RepertoireSlot {
   points: number;
   /** Самые частые первыми. */
   openings: MyOpening[];
+  /**
+   * Белыми — по своему первому ходу: 1.e4, 1.d4… (дебют там часто выбирает соперник —
+   * сицилианская, французская), частые первыми. Чёрными — пусто: слот уже по ходу соперника.
+   */
+  firstMoves: FirstMoveGroup[];
+}
+
+export interface FirstMoveGroup {
+  move: string;
+  games: number;
+  points: number;
+  openings: MyOpening[];
 }
 
 const ORDER: readonly OpeningSlot[] = ['white', 'e4', 'd4', 'other'];
@@ -47,6 +59,22 @@ function summarize(list: readonly OpeningGame[]): MyOpening[] {
   return [...by.values()].sort((a, b) => b.games - a.games || b.lastPlayed - a.lastPlayed);
 }
 
+function byFirstMove(list: readonly OpeningGame[]): FirstMoveGroup[] {
+  const by = new Map<string, OpeningGame[]>();
+  for (const g of list) {
+    const move = g.game.moves[0] ?? '';
+    by.set(move, [...(by.get(move) ?? []), g]);
+  }
+  return [...by.entries()]
+    .map(([move, games]) => ({
+      move,
+      games: games.length,
+      points: games.reduce((sum, g) => sum + POINTS[g.outcome], 0),
+      openings: summarize(games),
+    }))
+    .sort((a, b) => b.games - a.games);
+}
+
 /**
  * Дебюты игрока по его партиям, все контроли вместе: что он играет белыми и что встречает
  * чёрными против 1.e4 и 1.d4 — с очками и ошибками в дебюте.
@@ -66,6 +94,7 @@ export function myRepertoire(
         games: list.length,
         points: list.reduce((sum, g) => sum + POINTS[g.outcome], 0),
         openings: summarize(list),
+        firstMoves: slot === 'white' ? byFirstMove(list) : [],
       } satisfies RepertoireSlot,
     ];
   });
