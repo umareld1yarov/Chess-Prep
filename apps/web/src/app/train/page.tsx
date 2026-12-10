@@ -1,6 +1,7 @@
 import { Suspense } from 'react';
 import type { Metadata } from 'next';
 import Link from 'next/link';
+import { SearchForm } from '@/components/report/search-form';
 import { TrainingContent } from '@/components/training/training-content';
 import { getSavedAccounts } from '@/lib/auth';
 import { parseQuery } from '@/lib/load-report';
@@ -51,16 +52,19 @@ export default async function TrainPage({ searchParams }: { searchParams: Search
       </header>
       {parsed.kind === 'invalid' && <p className="text-sm text-loss">{parsed.message}</p>}
       {parsed.kind === 'empty' && (
-        <p className={`${CARD} p-5 text-[15px]`}>
-          <Link href="/account" className={LINK}>
-            Сохраните свои ники
-          </Link>{' '}
-          или откройте тренировку из раздела{' '}
-          <Link href="/me" className={LINK}>
-            «Моя игра»
-          </Link>
-          .
-        </p>
+        <section className={`${CARD} grid gap-4 p-5`}>
+          <p className="text-[15px] text-stone-700">
+            Введите свои ники — позиции соберём из ваших же партий: каждый зевок и ошибка станут
+            задачей «найдите ход лучше».
+          </p>
+          <SearchForm perspective="self" action="/train" submit="Собрать позиции" />
+          <p className="text-sm text-muted">
+            <Link href="/account" className={LINK}>
+              Сохраните свои ники
+            </Link>{' '}
+            — и тренировка будет открываться сразу.
+          </p>
+        </section>
       )}
       {parsed.kind === 'ok' && (
         <Suspense
