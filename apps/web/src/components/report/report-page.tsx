@@ -8,6 +8,7 @@ import { getSavedAccounts } from '@/lib/auth';
 import { accountsToQuery, parseQuery } from '@/lib/load-report';
 import { PERSPECTIVE_TEXT, type Perspective } from '@/lib/perspective';
 import { SearchForm } from './search-form';
+import { WhatYouGet } from './what-you-get';
 
 export type SearchParams = Promise<Record<string, string | string[] | undefined>>;
 
@@ -70,6 +71,7 @@ export async function ReportPage({
             <SearchForm query={query} perspective={perspective} />
           </div>
           {parsed.kind === 'invalid' && <p className="text-sm text-loss">{parsed.message}</p>}
+          {parsed.kind === 'empty' && <WhatYouGet perspective={perspective} />}
         </section>
       )}
 
