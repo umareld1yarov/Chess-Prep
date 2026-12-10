@@ -17,6 +17,13 @@ const CARD = 'rounded-xl border border-stone-200 bg-sheet';
 const capitalize = (s: string) => s.charAt(0).toUpperCase() + s.slice(1);
 
 /** Тренировка: темы слева, серия и сводка, справа — сессия (по умолчанию — на сегодня). */
+const GAME_EMPTY = {
+  missing: 'Партия не найдена среди ваших последних партий — откройте её из «Моей игры».',
+  unanalyzed:
+    'Эта партия ещё не разобрана Stockfish. Откройте её в «Моей игре» — разбор начнётся сам.',
+  analyzed: 'В этой партии нет позиций для тренировки: ошибок с известным лучшим ходом не было.',
+} as const;
+
 export async function TrainingContent({
   accounts,
   focus,
@@ -49,6 +56,7 @@ export async function TrainingContent({
     signedIn,
     attempts,
     errors,
+    gameState,
   } = await loadTraining(accounts, focus, opening, isDaily, {
     ...(game && { game }),
     ...(week && { week }),
@@ -159,7 +167,7 @@ export async function TrainingContent({
         ) : (
           <p className="text-[15px] text-stone-700">
             {game
-              ? 'В этой партии нет позиций для тренировки: ошибок с известным лучшим ходом не было.'
+              ? GAME_EMPTY[gameState ?? 'analyzed']
               : week
                 ? 'За последние 7 дней позиций для тренировки нет: ошибок не было или партии ещё не разобраны.'
                 : session.total === 0 && focus

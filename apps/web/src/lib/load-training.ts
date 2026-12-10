@@ -10,6 +10,7 @@ import {
   trainingPositions,
   type Attempt,
   type DailySession,
+  type Game,
   type PlayerAccount,
   type ProgressSection,
   type TrainingPosition,
@@ -35,6 +36,8 @@ export interface LoadedTraining {
   /** История попыток вошедшего; null — гость. */
   attempts: Attempt[] | null;
   errors: AccountError[];
+  /** ?game=…: партии нет среди скачанных, она ещё не разобрана или разобрана. */
+  gameState?: 'missing' | 'unanalyzed' | 'analyzed';
 }
 
 /**
@@ -81,7 +84,14 @@ export async function loadTraining(
     signedIn: user.signedIn,
     attempts: user.attempts,
     errors,
+    ...(only.game && { gameState: gameState(games, only.game) }),
   };
+}
+
+function gameState(games: readonly Game[], id: string): LoadedTraining['gameState'] {
+  const game = games.find((g) => g.id === id);
+  if (!game) return 'missing';
+  return game.evals && game.evals.length > 0 ? 'analyzed' : 'unanalyzed';
 }
 
 const byMove = (a: TrainingPosition, b: TrainingPosition) => a.moveNumber - b.moveNumber;
