@@ -1,4 +1,10 @@
-import { Chess, type Color as ChessColor, type PieceSymbol, type Square } from 'chess.js';
+import {
+  Chess,
+  type Color as ChessColor,
+  type Move,
+  type PieceSymbol,
+  type Square,
+} from 'chess.js';
 import { PIECE_VALUE, playMove } from '../mistakes/tactics';
 
 /** Жертва — отдать хотя бы на две пешки больше, чем взял: фигуру за пешку, качество и дороже. */
@@ -44,20 +50,41 @@ function mostValuableAttacked(chess: Chess, color: ChessColor, by: ChessColor): 
  * фигуру её тут же отыграют (берущая фигура теряется). Ходы — по правилам (шах, связки).
  */
 function captures(chess: Chess): Map<Square, Capture> {
-  const taker = chess.turn();
   const result = new Map<Square, Capture>();
+  // Ход и откат на той же доске: новая доска на каждое взятие стоила секунды на 100 партий.
   for (const move of chess.moves({ verbose: true })) {
-    if (!move.captured || move.captured === 'k') continue;
-    // Ход и откат на той же доске: новая доска на каждое взятие стоила секунды на 100 партий.
-    chess.move(move);
-    const recaptured = chess.isAttacked(move.to, taker === 'w' ? 'b' : 'w');
-    chess.undo();
-    const gain = PIECE_VALUE[move.captured] - (recaptured ? PIECE_VALUE[move.piece] : 0);
-    const prev = result.get(move.to);
-    if (!prev || gain > prev.gain)
-      result.set(move.to, { gain, piece: move.captured, square: move.to });
+    const c = captureGain(chess, move);
+    const prev = c && result.get(c.square);
+    if (c && (!prev || c.gain > prev.gain)) result.set(c.square, c);
   }
   return result;
+}
+
+/** Выгода одного взятия (ходит берущий): цена взятой фигуры минус берущая, если её отыграют. */
+function captureGain(chess: Chess, move: Move): Capture | null {
+  if (!move.captured || move.captured === 'k') return null;
+  const taker = chess.turn();
+  chess.move(move);
+  const recaptured = chess.isAttacked(move.to, taker === 'w' ? 'b' : 'w');
+  chess.undo();
+  const gain = PIECE_VALUE[move.captured] - (recaptured ? PIECE_VALUE[move.piece] : 0);
+  return { gain, piece: move.captured, square: move.to };
+}
+
+/**
+ * Лучшее взятие на одном поле: ходы только фигур, которые его бьют, — по правилам, как
+ * и полный перебор, но без генерации всех ходов позиции.
+ */
+function bestCaptureOn(chess: Chess, square: Square): Capture | null {
+  let best: Capture | null = null;
+  for (const from of chess.attackers(square, chess.turn())) {
+    for (const move of chess.moves({ square: from, verbose: true })) {
+      if (move.to !== square) continue;
+      const c = captureGain(chess, move);
+      if (c && (!best || c.gain > best.gain)) best = c;
+    }
+  }
+  return best;
 }
 
 /** Что соперник мог забрать ещё до хода (как если бы ход был его). Под шахом — не считаем. */
@@ -94,14 +121,16 @@ export function sacrificeOf(fen: string, move: string): Sacrifice | null {
   // Соперник не выиграет больше самой дорогой фигуры под боем: обычный размен (взял коня,
   // коня отыграют) отсеивается без перебора всех взятий.
   if (mostValuableAttacked(chess, mover, opponent) - took < SACRIFICE_MIN) return null;
-  const before = forcingMove ? capturesBefore(new Chess(fen)) : new Map<Square, Capture>();
   const promoted = played.promotion ? PIECE_VALUE[played.promotion] - PIECE_VALUE.p : 0;
   // Оставить фигуру под боем тихим ходом (королём в сторону) — не жертва; со взятием или шахом — да.
-  let best: Capture | null = null;
-  for (const c of captures(chess).values()) {
-    const fresh =
-      c.square === played.to || (forcingMove && c.gain > (before.get(c.square)?.gain ?? 0));
-    if (fresh && (!best || c.gain > best.gain)) best = c;
+  // Тихий ход отдаёт только саму сходившую фигуру — смотрим одно поле.
+  let best: Capture | null = forcingMove ? null : bestCaptureOn(chess, played.to);
+  if (forcingMove) {
+    const before = capturesBefore(new Chess(fen));
+    for (const c of captures(chess).values()) {
+      const fresh = c.square === played.to || c.gain > (before.get(c.square)?.gain ?? 0);
+      if (fresh && (!best || c.gain > best.gain)) best = c;
+    }
   }
   if (!best) return null;
   const net = best.gain - took - (best.square === played.to ? promoted : 0);
