@@ -8,6 +8,7 @@ import {
 } from '@chess-prep/engine';
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
 import { formatDate, gamesLabel, ofGamesLabel, percent, TIME_CLASS_LABEL } from '@/lib/format';
+import { figurine } from '@/lib/figurine';
 import type { Perspective } from '@/lib/perspective';
 import { KIND_LABEL, moveUrl } from './mistake-row';
 import { TIME_TEXT } from './time-text';
@@ -26,7 +27,7 @@ function Example({ e }: { e: TimeExample }) {
         <>
           <span className="font-mono font-medium">
             {e.moveNumber}
-            {e.color === 'white' ? '.' : '…'} {e.san}
+            {e.color === 'white' ? '.' : '…'} {figurine(e.san ?? '')}
           </span>
           <span className={e.kind === 'blunder' ? 'text-loss' : 'text-amber-700'}>
             {KIND_LABEL[e.kind]}

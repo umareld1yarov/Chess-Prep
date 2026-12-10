@@ -2,6 +2,7 @@ import type { PlanTask, WeeklyPlan } from '@chess-prep/engine';
 import Link from 'next/link';
 import { Icon } from '@/components/icons';
 import { taskText } from '@/components/report/plan-task-text';
+import { figurineText } from '@/lib/figurine';
 import { plural } from '@/lib/format';
 import { cn } from '@/lib/utils';
 import { NoData, Panel } from './panel';
@@ -35,7 +36,14 @@ function Task({
   trainHref: string;
   detailHref: (view: DetailView) => string;
 }) {
-  const text = taskText(task);
+  const raw = taskText(task);
+  // Линия дебюта без названия и ход в тексте задачи — фигурками, как везде.
+  const text = {
+    ...raw,
+    title: figurineText(raw.title),
+    why: figurineText(raw.why),
+    todo: figurineText(raw.todo),
+  };
   const detail = DETAIL[task.kind];
   const href = text.focus
     ? text.focus === 'all'
