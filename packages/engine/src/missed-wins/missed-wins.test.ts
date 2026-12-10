@@ -32,6 +32,25 @@ describe('analyzeMissedWins', () => {
     expect(report.missed[0]?.turning).toMatchObject({ san: 'Bb5', ply: 4 });
   });
 
+  it('перевес ушёл, вернулся и ушёл снова — показываем ход после лучшего момента', () => {
+    // Bb5 (полуход 4) отдал +3,8, соперник вернул больше (+7 после 4… Nf6), O-O (8) упустил снова.
+    const evals: MoveEval[] = [
+      { cp: 30 },
+      { cp: 350 },
+      { cp: 400 },
+      { cp: 380 },
+      { cp: -50 },
+      { cp: 600 },
+      { cp: 650 },
+      { cp: 700 },
+      { cp: 250 },
+    ];
+    const moves = ['e4', 'e5', 'Nf3', 'Nc6', 'Bb5', 'a6', 'Ba4', 'Nf6', 'O-O'];
+    const [missed] = analyzeMissedWins([makeGame({ moves, evals, winner: 'draw' })], HERO).missed;
+    expect(missed).toMatchObject({ peak: { cp: 700 }, peakMoveNumber: 4 });
+    expect(missed?.turning).toMatchObject({ san: 'O-O', ply: 8 });
+  });
+
   it('довёл до победы — не упущена', () => {
     const report = analyzeMissedWins([makeGame({ evals: SLIPPED, winner: 'white' })], HERO);
     expect(report).toMatchObject({ winningGames: 1, converted: 1, missed: [], pointsLost: 0 });

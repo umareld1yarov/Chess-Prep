@@ -33,7 +33,11 @@ export interface MissedWin {
   peakMoveNumber: number;
   /** Позиция в этот момент (после хода с лучшей оценкой). */
   peakFen: string;
-  /** Где перевес ушёл: самая дорогая ошибка игрока в выигранной позиции (или после неё). */
+  /**
+   * Где перевес ушёл: самая дорогая ошибка игрока в выигранной позиции после лучшего момента
+   * (или просто после него). Раньше лучшего момента не ищем: перевес тогда вернулся, и «был мат
+   * на 35-м ходу, перевес ушёл на 25-м» читается как противоречие.
+   */
   turning: Mistake | null;
 }
 
@@ -71,11 +75,11 @@ function peakOf(evals: readonly MoveEval[], color: Color): { ply: number; eval: 
   return best;
 }
 
-/** Самая дорогая ошибка в выигранной позиции; нет таких — самая дорогая после первого выигрыша. */
-function turningOf(mistakes: readonly Mistake[], firstPly: number, color: Color): Mistake | null {
+/** Самая дорогая ошибка в выигранной позиции после `fromPly`; нет таких — просто самая дорогая после. */
+function turningOf(mistakes: readonly Mistake[], fromPly: number, color: Color): Mistake | null {
   const pick = (list: Mistake[]) =>
     list.reduce<Mistake | null>((top, m) => (!top || m.loss > top.loss ? m : top), null);
-  const later = mistakes.filter((m) => m.ply > firstPly && m.kind !== 'inaccuracy');
+  const later = mistakes.filter((m) => m.ply > fromPly && m.kind !== 'inaccuracy');
   return pick(later.filter((m) => isWinning(m.evalBefore, color))) ?? pick(later);
 }
 
@@ -108,7 +112,6 @@ export function analyzeMissedWins(
       continue;
     }
     report.pointsLost += result === 'draw' ? 0.5 : 1;
-    const firstPly = evals.findIndex((e) => isWinning(e, color));
     report.missed.push({
       gameId: game.id,
       url: game.url,
@@ -120,7 +123,7 @@ export function analyzeMissedWins(
       peak: scoreOf(peak.eval),
       peakMoveNumber: Math.floor(peak.ply / 2) + 1,
       peakFen: fenAfter(game, peak.ply),
-      turning: turningOf(found.mistakes, firstPly, color),
+      turning: turningOf(found.mistakes, peak.ply, color),
     });
   }
   report.insufficientData = report.winningGames < MISSED_WINS_MIN_GAMES;
