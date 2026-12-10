@@ -24,11 +24,14 @@ export function StaticBoard({
   fen,
   orientation,
   arrows = [],
+  coordinates = true,
 }: {
   id: string;
   fen: string;
   orientation: Color;
   arrows?: BoardArrow[];
+  /** Подписи клеток; на маленьких досках-значках их нет. */
+  coordinates?: boolean;
 }) {
   let rows = placement(fen);
   if (orientation === 'black') rows = rows.map((r) => [...r].reverse()).reverse();
@@ -55,12 +58,12 @@ export function StaticBoard({
               data-square={`${files[c]}${rank}`}
             >
               {render?.()}
-              {c === 0 && (
+              {coordinates && c === 0 && (
                 <span className={`${LABEL} top-0.5 left-0.5`} style={label}>
                   {rank}
                 </span>
               )}
-              {r === 7 && (
+              {coordinates && r === 7 && (
                 <span className={`${LABEL} right-1 bottom-px`} style={label}>
                   {files[c]}
                 </span>
