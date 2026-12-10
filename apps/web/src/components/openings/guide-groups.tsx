@@ -13,12 +13,10 @@ export function GuideGroups({
   style,
   href,
   marks,
-  highlight,
 }: {
   style: OpeningStyle | null;
   href: (path: string) => string;
   marks: Map<string, GuideMark> | null;
-  highlight?: string | undefined;
 }) {
   const shown = GUIDES.filter((g) => !style || g.style === style);
   return (
@@ -36,7 +34,6 @@ export function GuideGroups({
                     guide={g}
                     href={href(`/openings/${g.slug}`)}
                     mark={marks?.get(g.slug)}
-                    highlight={highlight === g.slug}
                   />
                 </li>
               ))}

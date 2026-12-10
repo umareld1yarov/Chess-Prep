@@ -194,3 +194,5 @@ export {
   type WeekTraining,
 } from './week/week-summary';
 export { analyzeFastErrors, moveClock, type FastErrors } from './time/fast-errors';
+export * from './my-openings';
+export { UNKNOWN_OPENING } from './openings';

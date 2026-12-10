@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import type { RepertoireReport } from '@chess-prep/engine';
-import { guideMarks, openingAdvice } from './opening-recommend';
+import { guideMarks } from './opening-recommend';
 
 const stat = (
   name: string,
@@ -23,25 +23,6 @@ const report = (white: ReturnType<typeof stat>[], black: ReturnType<typeof stat>
       { color: 'black', openings: black },
     ],
   }) as unknown as RepertoireReport;
-
-describe('openingAdvice', () => {
-  it('советует дебют, где вы отстаёте от обычного результата этим цветом', () => {
-    const r = report(
-      [stat('Italian Game', 2, 4), stat('Ruy Lopez', 8, 2)],
-      [stat('Caro-Kann Defense', 3, 3)],
-    );
-    expect(openingAdvice(r)).toMatchObject({ guide: { slug: 'italian' }, behind: true });
-  });
-
-  it('нигде не отстаёте — самый частый дебют', () => {
-    const r = report([stat('London System', 3, 3)], [stat('Caro-Kann Defense', 4, 4)]);
-    expect(openingAdvice(r)).toMatchObject({ guide: { slug: 'caro-kann' }, behind: false });
-  });
-
-  it('меньше 5 партий в дебютах раздела — совета нет', () => {
-    expect(openingAdvice(report([stat('Italian Game', 2, 2)]))).toBeNull();
-  });
-});
 
 describe('guideMarks', () => {
   it('у семейства — партии и счёт от 5 партий, у варианта — только его партии без счёта', () => {

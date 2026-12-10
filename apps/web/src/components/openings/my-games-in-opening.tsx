@@ -1,8 +1,8 @@
 import Link from 'next/link';
-import { playerColor, type Game, type PlayerAccount } from '@chess-prep/engine';
+import type { PlayerAccount } from '@chess-prep/engine';
 import type { OpeningGuide } from '@/content/openings';
-import { DEFAULT_RATING } from '@/lib/drill';
 import { percent, plural } from '@/lib/format';
+import { lastRating } from '@/lib/last-rating';
 import { loadReport } from '@/lib/load-report';
 import { guideStats } from '@/lib/opening-guide-stats';
 import { OPENING_MIN_GAMES } from '@/lib/openings-merge';
@@ -11,17 +11,6 @@ import { GuideBot } from './guide-bot';
 
 const LINK =
   'inline-flex w-fit items-center rounded-lg border border-stone-200 bg-sheet px-4 py-2 text-sm font-medium hover:bg-stone-50';
-
-/** Рейтинг игрока в самой свежей партии — бот примерно такой же силы. */
-function lastRating(games: readonly Game[], accounts: readonly PlayerAccount[]): number {
-  const latest = [...games].sort((a, b) => b.playedAt - a.playedAt);
-  for (const g of latest) {
-    const color = playerColor(g, accounts);
-    const rating = color ? g[color].rating : undefined;
-    if (rating) return rating;
-  }
-  return DEFAULT_RATING;
-}
 
 /** «Ваши партии в этом дебюте»: сколько, с каким результатом, ошибки и тренировка. */
 export async function MyGamesInOpening({
@@ -40,6 +29,10 @@ export async function MyGamesInOpening({
   params.set('opening', guide.family);
   params.set('focus', 'opening');
   const family = openingNameRu(guide.family);
+  const mine = new URLSearchParams(query);
+  mine.set('color', guide.side);
+  mine.set('family', guide.family);
+  const myPage = `/openings/my?${mine.toString()}`;
   return (
     <div className="grid gap-3">
       {s.games === 0 ? (
@@ -62,9 +55,14 @@ export async function MyGamesInOpening({
               Ошибок и зевков в дебюте — {s.errorsPerGame.toFixed(1).replace('.', ',')} за партию.
             </p>
           )}
-          <Link href={`/train?${params.toString()}`} className={LINK}>
-            Тренировать свои ошибки в этом дебюте
-          </Link>
+          <div className="flex flex-wrap gap-2">
+            <Link href={myPage} className={LINK}>
+              Где вы в нём ошибаетесь
+            </Link>
+            <Link href={`/train?${params.toString()}`} className={LINK}>
+              Тренировать свои ошибки в этом дебюте
+            </Link>
+          </div>
         </>
       )}
       <GuideBot moves={guide.line.map((m) => m.san)} side={guide.side} rating={rating} />

@@ -5,7 +5,6 @@ import type { OpeningGuide } from '@/content/openings';
 import { figurine } from '@/lib/figurine';
 import { percent, plural } from '@/lib/format';
 import type { GuideMark } from '@/lib/opening-recommend';
-import { cn } from '@/lib/utils';
 
 const LAST_MOVE = 'rgba(196, 148, 52, 0.85)';
 
@@ -30,22 +29,16 @@ export function GuideCard({
   guide: g,
   href,
   mark,
-  highlight = false,
 }: {
   guide: OpeningGuide;
   href: string;
   mark?: GuideMark | undefined;
-  /** С этого дебюта советуем начать. */
-  highlight?: boolean;
 }) {
   const p = preview(g);
   return (
     <Link
       href={href}
-      className={cn(
-        'grid h-full grid-cols-[88px_minmax(0,1fr)] items-start gap-3 sm:grid-cols-[112px_minmax(0,1fr)] sm:gap-4 rounded-xl border bg-sheet p-4 transition-colors hover:border-felt/50',
-        highlight ? 'border-felt' : 'border-stone-200',
-      )}
+      className="grid h-full grid-cols-[88px_minmax(0,1fr)] items-start gap-3 sm:grid-cols-[112px_minmax(0,1fr)] sm:gap-4 rounded-xl border bg-sheet p-4 transition-colors hover:border-felt/50 border-stone-200"
     >
       <StaticBoard
         id={`card-${g.slug}`}
