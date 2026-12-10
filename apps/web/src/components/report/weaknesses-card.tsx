@@ -1,6 +1,7 @@
 import type { OpeningWeakness } from '@chess-prep/engine';
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
 import { formatLine, inGamesLabel, percent } from '@/lib/format';
+import { figurine } from '@/lib/figurine';
 import { PERSPECTIVE_TEXT, type Perspective } from '@/lib/perspective';
 import { EvidenceLinks } from './evidence-links';
 import { openingNameRu } from '@/lib/opening-names';
@@ -9,7 +10,7 @@ function WeaknessTitle({ weakness }: { weakness: OpeningWeakness }) {
   if (weakness.kind === 'opening') return <>Дебют «{openingNameRu(weakness.name ?? '')}»</>;
   return (
     <>
-      После <span className="font-mono">{formatLine(weakness.moves)}</span>
+      После <span className="font-mono">{figurine(formatLine(weakness.moves))}</span>
     </>
   );
 }

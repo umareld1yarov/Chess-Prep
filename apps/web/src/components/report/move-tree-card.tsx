@@ -2,6 +2,7 @@ import type { MoveNode } from '@chess-prep/engine';
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
 import { cn } from '@/lib/utils';
 import { moveLabel, percent } from '@/lib/format';
+import { figurine } from '@/lib/figurine';
 import { PERSPECTIVE_TEXT, type Perspective } from '@/lib/perspective';
 import { EvidenceLinks } from './evidence-links';
 import { ResultBar } from './result-bar';
@@ -13,7 +14,7 @@ function MoveRow({ node, parentGames }: { node: MoveNode; parentGames: number })
   return (
     <span className="flex flex-wrap items-center gap-x-3 gap-y-1 py-1">
       <span className={cn('min-w-20 font-mono text-sm', node.byPlayer && 'font-semibold')}>
-        {moveLabel(node.ply, node.san)}
+        {figurine(moveLabel(node.ply, node.san))}
       </span>
       <span className="w-24 text-xs tabular-nums text-muted">
         {percent(node.stats.games / parentGames)} · {node.stats.games}

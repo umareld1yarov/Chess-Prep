@@ -2,6 +2,7 @@ import type { ExpectedLine } from '@chess-prep/engine';
 import { Panel } from '@/components/me/panel';
 import { cn } from '@/lib/utils';
 import { moveLabel, percent } from '@/lib/format';
+import { figurine, figurineText } from '@/lib/figurine';
 import { lineEndText } from '@/lib/matchup-text';
 import { DrillLink } from '@/components/drill/drill-link';
 import { ResultBar } from '../report/result-bar';
@@ -31,7 +32,7 @@ export function ExpectedLineCard({ line, drillHref }: { line: ExpectedLine; dril
                   <td
                     className={cn('py-2 pr-3 whitespace-nowrap', m.by === 'me' && 'font-semibold')}
                   >
-                    {moveLabel(m.ply, m.san)}
+                    {figurine(moveLabel(m.ply, m.san))}
                   </td>
                   <td className="py-2 pr-3 text-xs whitespace-nowrap text-muted">
                     {m.by === 'me' ? 'вы' : 'соперник'}, {percent(m.share)}
@@ -50,7 +51,7 @@ export function ExpectedLineCard({ line, drillHref }: { line: ExpectedLine; dril
       )}
       <p className="text-sm leading-relaxed">
         {line.moves.length === 0 && 'Общих позиций с первого хода нет. '}
-        {lineEndText(line)}
+        {figurineText(lineEndText(line))}
       </p>
       {drillHref && <DrillLink href={drillHref}>Отрепетировать дебют против него</DrillLink>}
     </Panel>

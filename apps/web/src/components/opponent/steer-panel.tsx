@@ -3,6 +3,7 @@ import { NoData, Panel } from '@/components/me/panel';
 import { DrillLink } from '@/components/drill/drill-link';
 import { EvidenceLinks } from '@/components/report/evidence-links';
 import { formatLine, gamesLabel, percent, TIME_CLASS_LABEL } from '@/lib/format';
+import { figurine } from '@/lib/figurine';
 import { openingNameRu } from '@/lib/opening-names';
 import { spots } from '@/lib/steer';
 import type { Perspective } from '@/lib/perspective';
@@ -60,7 +61,9 @@ export function SteerPanel({
               </span>
               <div className="grid gap-0.5">
                 <h3 className="text-[15px] font-medium">
-                  {w.kind === 'opening' ? `«${openingNameRu(w.name ?? '')}»` : formatLine(w.moves)}
+                  {w.kind === 'opening'
+                    ? `«${openingNameRu(w.name ?? '')}»`
+                    : figurine(formatLine(w.moves))}
                 </h3>
                 <p className="text-sm text-muted">
                   {w.kind === 'line' && w.name && `${openingNameRu(w.name)}. `}

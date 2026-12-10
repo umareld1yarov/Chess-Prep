@@ -2,6 +2,7 @@ import type { PlanItem } from '@chess-prep/engine';
 import { NoData, Panel } from '@/components/me/panel';
 import { cn } from '@/lib/utils';
 import { formatLine, gamesLabel, inGamesLabel, percent } from '@/lib/format';
+import { figurine, figurineText } from '@/lib/figurine';
 import { lineEndText } from '@/lib/matchup-text';
 import { EvidenceLinks } from '../report/evidence-links';
 import { openingNameRu } from '@/lib/opening-names';
@@ -11,7 +12,7 @@ function SteerItem({ item }: { item: Extract<PlanItem, { kind: 'steer' }> }) {
   const where =
     w.kind === 'line' ? (
       <>
-        Ведите в линию <span>{formatLine(w.moves)}</span>
+        Ведите в линию <span>{figurine(formatLine(w.moves))}</span>
       </>
     ) : (
       <>Ведите в дебют «{openingNameRu(w.name ?? '')}»</>
@@ -57,12 +58,12 @@ function PrepareItem({ item }: { item: Extract<PlanItem, { kind: 'prepare' }> })
   return (
     <>
       <h3 className="text-[15px] font-medium">
-        Ожидаемая линия: <span>{formatLine(item.line.moves.map((m) => m.san))}</span>
+        Ожидаемая линия: <span>{figurine(formatLine(item.line.moves.map((m) => m.san)))}</span>
       </h3>
       <p className="text-sm leading-relaxed text-stone-700">
         {last && `До этой позиции дошли ${gamesLabel(last.me.games)} у вас и `}
         {last && `${gamesLabel(last.opponent.games)} у соперника. `}
-        {lineEndText(item.line)}
+        {figurineText(lineEndText(item.line))}
       </p>
     </>
   );

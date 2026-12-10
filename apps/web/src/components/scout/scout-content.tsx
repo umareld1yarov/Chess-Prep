@@ -5,6 +5,7 @@ import { TiltPanel } from '@/components/me/tilt-panel';
 import { TimePanel } from '@/components/me/time-panel';
 import { SteerPanel } from '@/components/opponent/steer-panel';
 import { drillHref } from '@/lib/drill';
+import { figurineText } from '@/lib/figurine';
 import { accountsToQuery, loadReport } from '@/lib/load-report';
 import { scoutFacts } from '@/lib/scout';
 
@@ -54,7 +55,7 @@ export async function ScoutContent({ accounts }: { accounts: PlayerAccount[] }) 
               <p className="text-sm font-medium text-loss">
                 {i + 1}. {f.title}
               </p>
-              <p className="text-lg leading-snug font-semibold">{f.text}</p>
+              <p className="text-lg leading-snug font-semibold">{figurineText(f.text)}</p>
               <p className="text-sm leading-relaxed text-stone-700">{f.fix}</p>
               {f.action && (
                 <Link
