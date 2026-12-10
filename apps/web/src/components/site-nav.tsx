@@ -1,7 +1,9 @@
 'use client';
 
 import Link from 'next/link';
-import { usePathname } from 'next/navigation';
+import { usePathname, useSearchParams } from 'next/navigation';
+import { Suspense } from 'react';
+import { navHref } from '@/lib/nav-query';
 import { cn } from '@/lib/utils';
 import { PERSPECTIVE_TEXT } from '@/lib/perspective';
 import type { Theme } from '@/lib/theme';
@@ -32,20 +34,39 @@ function Mark() {
   );
 }
 
-function Logo() {
+function Logo({ href }: { href: string }) {
   return (
-    <Link href="/me" className="flex items-center gap-2.5 font-semibold tracking-tight">
+    <Link href={href} className="flex items-center gap-2.5 font-semibold tracking-tight">
       <Mark />
       Chess Prep
     </Link>
   );
 }
 
+interface NavProps {
+  signedIn: boolean;
+  theme: Theme;
+}
+
 /**
  * Навигация: на широком экране — колонка слева, на телефоне — полоса сверху
- * с прокручиваемыми вкладками.
+ * с прокручиваемыми вкладками. Гостю пункты несут его ники из адреса (`navHref`).
  */
-export function SiteNav({ signedIn, theme }: { signedIn: boolean; theme: Theme }) {
+export function SiteNav(props: NavProps) {
+  return (
+    <Suspense fallback={<NavView {...props} href={(path) => path} />}>
+      <NavWithNicks {...props} />
+    </Suspense>
+  );
+}
+
+function NavWithNicks(props: NavProps) {
+  const pathname = usePathname();
+  const params = useSearchParams();
+  return <NavView {...props} href={(path) => navHref(path, pathname, params, props.signedIn)} />;
+}
+
+function NavView({ signedIn, theme, href }: NavProps & { href: (path: string) => string }) {
   const pathname = usePathname();
   const account = signedIn
     ? { path: '/account', label: 'Профиль' }
@@ -59,22 +80,22 @@ export function SiteNav({ signedIn, theme }: { signedIn: boolean; theme: Theme }
     <>
       <aside className="fixed inset-y-0 left-0 z-20 hidden w-60 flex-col gap-8 border-r border-stone-200 bg-sheet px-4 py-6 lg:flex">
         <div className="px-3">
-          <Logo />
+          <Logo href={href('/me')} />
         </div>
         <nav className="grid gap-1" aria-label="Разделы">
           {LINKS.map((l) => (
-            <NavItem key={l.path} {...l} active={active(l.path)} />
+            <NavItem key={l.path} {...l} href={href(l.path)} active={active(l.path)} />
           ))}
         </nav>
         <div className="mt-auto grid gap-3 border-t border-stone-200 pt-4">
-          <NavItem {...account} icon="user" active={active(account.path)} />
+          <NavItem {...account} href={account.path} icon="user" active={active(account.path)} />
           <ThemeToggle initial={theme} />
         </div>
       </aside>
 
       <header className="sticky top-0 z-20 border-b border-stone-200 bg-sheet lg:hidden">
         <div className="flex items-center justify-between gap-4 px-4 pt-3">
-          <Logo />
+          <Logo href={href('/me')} />
           <div className="w-44">
             <ThemeToggle initial={theme} />
           </div>
@@ -83,7 +104,7 @@ export function SiteNav({ signedIn, theme }: { signedIn: boolean; theme: Theme }
           {items.map((l) => (
             <Link
               key={l.path}
-              href={l.path}
+              href={href(l.path)}
               aria-current={active(l.path) ? 'page' : undefined}
               className={cn(
                 'shrink-0 rounded-md px-3 py-1.5 text-sm whitespace-nowrap',
@@ -100,19 +121,19 @@ export function SiteNav({ signedIn, theme }: { signedIn: boolean; theme: Theme }
 }
 
 function NavItem({
-  path,
+  href,
   label,
   icon,
   active,
 }: {
-  path: string;
+  href: string;
   label: string;
   icon: IconName;
   active: boolean;
 }) {
   return (
     <Link
-      href={path}
+      href={href}
       aria-current={active ? 'page' : undefined}
       className={cn(
         'flex items-center gap-3 rounded-md px-3 py-2 text-sm transition-colors',
