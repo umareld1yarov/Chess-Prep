@@ -7,6 +7,8 @@ import type { ReportQuery } from '@/lib/load-report';
 import type { NextGameTip } from '@/lib/next-game';
 import { openingNameRu } from '@/lib/opening-names';
 import { cn } from '@/lib/utils';
+import { figurineText } from '@/lib/figurine';
+import { verdictText } from '@/lib/verdict-text';
 import { GameCurveChart } from './game-curve';
 import { LastGameMoments } from './last-game-moments';
 import { RecentGames } from './recent-games';
@@ -41,6 +43,11 @@ export function LastGamePanel({
   tip?: NextGameTip | null;
 }) {
   const gifts = giftsText(game.gifts);
+  const verdict = verdictText(game);
+  const kind = game.verdict?.kind;
+  // Итог уже говорит про часы и упущенный выигрыш — плашки не повторяют его.
+  const saysTime = kind === 'won-on-time-lost' || kind === 'won-on-time' || kind === 'lost-on-time';
+  const saysWin = kind === 'lost-won' || kind === 'drew-won';
   const latest = !recent[0] || recent[0].gameId === game.gameId;
   const opponent = `${game.opponent.username}${game.opponent.rating ? ` (${game.opponent.rating})` : ''}`;
   const details = [
@@ -79,6 +86,11 @@ export function LastGamePanel({
 
       {game.analyzed ? (
         <>
+          {verdict && (
+            <p className="text-[15px] leading-relaxed font-medium text-ink">
+              {figurineText(verdict)}
+            </p>
+          )}
           <ul className="flex flex-wrap gap-2 text-sm">
             <Chip>У вас: {errorsText(game.errors.me)}</Chip>
             <Chip>У соперника: {errorsText(game.errors.opponent)}</Chip>
@@ -93,20 +105,26 @@ export function LastGamePanel({
                 {gifts}
               </Chip>
             )}
-            {game.missedWin && (
+            {game.missedWin && !saysWin && (
               <Chip className="border-amber-300 bg-amber-50 text-amber-800">
                 Был выигрыш: {advantage(game.missedWin.peak, game.color)} на{' '}
                 {game.missedWin.moveNumber}-м ходу
               </Chip>
             )}
-            {game.onTime && (
+            {game.onTime && !saysTime && (
               <Chip>
                 {game.onTime === 'me' ? 'Вы проиграли по времени' : 'Соперник проиграл по времени'}
               </Chip>
             )}
           </ul>
           {game.moments.length > 0 ? (
-            <LastGameMoments game={game} query={query} habit={habit} trainHref={trainHref} />
+            <LastGameMoments
+              game={game}
+              query={query}
+              habit={habit}
+              trainHref={trainHref}
+              {...(game.verdict?.turn && { focusPly: game.verdict.turn.ply })}
+            />
           ) : (
             <>
               {game.curve && <GameCurveChart curve={game.curve} id={game.gameId} />}

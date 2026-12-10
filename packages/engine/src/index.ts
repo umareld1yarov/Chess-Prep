@@ -144,6 +144,12 @@ export { lastGameReview, type ErrorCount, type LastGameReview } from './last-gam
 export { recentGames, type RecentGame } from './last-game/recent';
 export { gameCurve, type CurveMark, type GameCurve } from './last-game/curve';
 export {
+  gameVerdict,
+  type GameVerdict,
+  type VerdictKind,
+  type VerdictTurn,
+} from './last-game/verdict';
+export {
   gameGifts,
   giftStats,
   giftTrend,

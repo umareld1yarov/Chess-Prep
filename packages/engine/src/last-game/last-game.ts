@@ -9,6 +9,7 @@ import { moveClock } from '../time/fast-errors';
 import { gameGifts, type Gifts } from '../gifts/gifts';
 import { gameCurve, type GameCurve } from './curve';
 import { keyMoments, type KeyMoment } from './key-moments';
+import { gameVerdict, type GameVerdict } from './verdict';
 
 /** Сколько ошибок и зевков у стороны (неточности не считаем). */
 export interface ErrorCount {
@@ -43,6 +44,8 @@ export interface LastGameReview {
   gifts?: Gifts;
   /** Был выигрыш на доске, а партия не выиграна: лучший момент. */
   missedWin?: { peak: MoveEval; moveNumber: number };
+  /** Что решило партию — одной фразой; нет — партия не разобрана. */
+  verdict?: GameVerdict;
 }
 
 const opposite = (c: Color): Color => (c === 'white' ? 'black' : 'white');
@@ -112,6 +115,14 @@ export function lastGameReview(
     moments && outcome !== 'win' && game.evals
       ? peakWin(game.evals.slice(0, game.moves.length), color)
       : undefined;
+  const onTime = game.lostOnTime && (game.lostOnTime === color ? 'me' : 'opponent');
+  const verdict = gameVerdict({
+    color,
+    outcome,
+    curve,
+    ...(onTime && { onTime }),
+    ...(missedWin && { missedWin }),
+  });
   return {
     gameId: game.id,
     platform: game.platform,
@@ -124,7 +135,7 @@ export function lastGameReview(
     me: game[color],
     opponent: game[opposite(color)],
     outcome,
-    ...(game.lostOnTime && { onTime: game.lostOnTime === color ? 'me' : 'opponent' }),
+    ...(onTime && { onTime }),
     moves: game.moves,
     analyzed: moments !== null,
     moments: (moments ?? []).map((m) => withClock(m, game, color)),
@@ -132,5 +143,6 @@ export function lastGameReview(
     ...(missedWin && { missedWin }),
     ...(curve && { curve }),
     ...(gifts && { gifts }),
+    ...(verdict && { verdict }),
   };
 }

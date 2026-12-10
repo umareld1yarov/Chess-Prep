@@ -15,20 +15,38 @@ const moveOf = (m: KeyMoment) => Math.floor(m.mistake.ply / 2) + 1;
  * Ход партии графиком и 2–3 ключевых момента: номера на графике и над доской переключают
  * одну доску с текстом; «Разобрать» открывает доску анализа под ней.
  */
+/**
+ * Какой момент открыть первым: тот, что решил партию (ход из итога), иначе самая дорогая
+ * своя ошибка. Номера остаются по ходу партии.
+ */
+function firstMoment(moments: KeyMoment[], focusPly?: number): number {
+  const focus = moments.findIndex((m) => m.mistake.ply === focusPly);
+  if (focus >= 0) return focus;
+  let best = -1;
+  for (const [i, m] of moments.entries()) {
+    if (m.kind === 'punished') continue;
+    if (best < 0 || m.mistake.loss > (moments[best]?.mistake.loss ?? 0)) best = i;
+  }
+  return Math.max(0, best);
+}
+
 export function LastGameMoments({
   game,
   query,
   habit = null,
   trainHref,
+  focusPly,
 }: {
   game: LastGameReview;
   query: ReportQuery;
   /** Главная привычка недели: такие моменты помечаем и ведём в тренировку темы. */
   habit?: MotifGroup | null;
   trainHref?: string;
+  /** Ход, который решил партию: его момент открываем первым. */
+  focusPly?: number;
 }) {
   const moments = game.moments;
-  const [selected, setSelected] = useState(0);
+  const [selected, setSelected] = useState(() => firstMoment(moments, focusPly));
   const [open, setOpen] = useState(false);
   const moment = moments[selected] ?? moments[0];
   const select = (i: number) => {
