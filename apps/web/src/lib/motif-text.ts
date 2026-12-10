@@ -36,7 +36,7 @@ export const MOTIF_HEADLINE: Record<MotifType, string> = {
   'missed-capture': 'Не забрана чужая фигура',
   'missed-fork': 'Не замечена своя вилка',
   'missed-mate': 'Не поставлен мат',
-  other: 'Ход ухудшил позицию',
+  other: 'Был ход сильнее',
 };
 
 /** Привычка простыми словами: «Чаще всего вы …». */
