@@ -37,7 +37,7 @@ const serious = (m: Mistake) => m.kind !== 'inaccuracy';
 const real = (m: Mistake) => m.bestSan !== m.san;
 
 /** Позиция после хода `m` (ход соперника): перед вашим ответом. */
-function fenAfter(m: Mistake): string {
+export function fenAfter(m: Mistake): string {
   const chess = new Chess(m.fenBefore);
   chess.move(m.san);
   return chess.fen();

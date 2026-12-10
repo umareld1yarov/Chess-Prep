@@ -141,6 +141,7 @@ export {
 } from './opponent-bot/clock';
 export { phaseOf } from './mistakes/phase';
 export { keyMoments, type KeyMoment, type MomentKind } from './last-game/key-moments';
+export type { GameMoveLists } from './last-game/move-lists';
 export { lastGameReview, type ErrorCount, type LastGameReview } from './last-game/last-game';
 export { recentGames, type RecentGame } from './last-game/recent';
 export { gameCurve, type CurveMark, type GameCurve } from './last-game/curve';

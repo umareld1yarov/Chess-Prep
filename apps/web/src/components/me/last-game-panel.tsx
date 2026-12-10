@@ -6,11 +6,11 @@ import { errorsText, giftsText, OUTCOME_LABEL, timeControlLabel } from '@/lib/la
 import type { ReportQuery } from '@/lib/load-report';
 import type { NextGameTip } from '@/lib/next-game';
 import { openingNameRu } from '@/lib/opening-names';
-import { cn } from '@/lib/utils';
 import { figurineText } from '@/lib/figurine';
 import { verdictText } from '@/lib/verdict-text';
 import { GameCurveChart } from './game-curve';
 import { LastGameMoments } from './last-game-moments';
+import type { GameFact } from './moment-filters';
 import { RecentGames } from './recent-games';
 
 const OUTCOME_CLASS = { win: 'text-win', draw: 'text-stone-600', loss: 'text-loss' } as const;
@@ -50,6 +50,25 @@ export function LastGamePanel({
   const saysWin = kind === 'lost-won' || kind === 'drew-won';
   const latest = !recent[0] || recent[0].gameId === game.gameId;
   const opponent = `${game.opponent.username}${game.opponent.rating ? ` (${game.opponent.rating})` : ''}`;
+  // Факты без действия — текстом; нажимаемые плашки — в LastGameMoments.
+  const facts: GameFact[] = [
+    { text: `У соперника: ${errorsText(game.errors.opponent)}` },
+    ...(game.missedWin && !saysWin
+      ? [
+          {
+            text: `Был выигрыш: ${advantage(game.missedWin.peak, game.color)} на ${game.missedWin.moveNumber}-м ходу`,
+            warn: true,
+          },
+        ]
+      : []),
+    ...(game.onTime && !saysTime
+      ? [
+          {
+            text: game.onTime === 'me' ? 'Вы проиграли по времени' : 'Соперник проиграл по времени',
+          },
+        ]
+      : []),
+  ];
   const details = [
     `${TIME_CLASS_LABEL[game.timeClass]} ${timeControlLabel(game.timeControl)}`.trim(),
     COLOR_TEXT[game.color],
@@ -92,34 +111,22 @@ export function LastGamePanel({
               {figurineText(verdict)}
             </p>
           )}
-          <ul className="flex flex-wrap gap-2 text-sm">
-            <Chip>У вас: {errorsText(game.errors.me)}</Chip>
-            <Chip>У соперника: {errorsText(game.errors.opponent)}</Chip>
-            {gifts && (
-              <Chip
-                className={
-                  game.gifts && game.gifts.punished < game.gifts.total
-                    ? 'border-amber-300 bg-amber-50 text-amber-800'
-                    : undefined
-                }
-              >
-                {gifts}
-              </Chip>
-            )}
-            {game.missedWin && !saysWin && (
-              <Chip className="border-amber-300 bg-amber-50 text-amber-800">
-                Был выигрыш: {advantage(game.missedWin.peak, game.color)} на{' '}
-                {game.missedWin.moveNumber}-м ходу
-              </Chip>
-            )}
-            {game.onTime && !saysTime && (
-              <Chip>
-                {game.onTime === 'me' ? 'Вы проиграли по времени' : 'Соперник проиграл по времени'}
-              </Chip>
-            )}
-          </ul>
           {game.moments.length > 0 ? (
             <LastGameMoments
+              filters={{
+                mine: {
+                  label: `У вас: ${errorsText(game.errors.me)}`,
+                  count: game.lists?.mine.length ?? 0,
+                },
+                gifts: gifts
+                  ? {
+                      label: gifts,
+                      count: game.lists?.gifts.length ?? 0,
+                      missed: Boolean(game.gifts && game.gifts.punished < game.gifts.total),
+                    }
+                  : null,
+                facts,
+              }}
               game={game}
               query={query}
               habit={habit}
@@ -128,6 +135,13 @@ export function LastGamePanel({
             />
           ) : (
             <>
+              {facts.length > 0 && (
+                <p className="flex flex-wrap gap-x-3 text-sm text-muted">
+                  {facts.map((f) => (
+                    <span key={f.text}>{f.text}</span>
+                  ))}
+                </p>
+              )}
               {game.curve && <GameCurveChart curve={game.curve} id={game.gameId} />}
               <p className="text-sm text-muted">
                 Ни вы, ни соперник всерьёз не ошиблись — чистая партия.
@@ -178,13 +192,5 @@ function TipBox({ tip }: { tip: NextGameTip }) {
         <p className="mt-1 leading-relaxed">{tip.text}</p>
       </details>
     </div>
-  );
-}
-
-function Chip({ children, className }: { children: React.ReactNode; className?: string }) {
-  return (
-    <li className={cn('rounded-full border border-stone-200 bg-stone-50 px-3 py-1', className)}>
-      {children}
-    </li>
   );
 }

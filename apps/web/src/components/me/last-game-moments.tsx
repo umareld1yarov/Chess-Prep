@@ -1,12 +1,20 @@
 'use client';
 
-import { useState } from 'react';
+import Link from 'next/link';
+import { useState, type ComponentProps } from 'react';
 import type { KeyMoment, LastGameReview, MotifGroup } from '@chess-prep/engine';
 import { MistakeBoard } from '@/components/report/mistake-list';
 import type { ReportQuery } from '@/lib/load-report';
 import { cn } from '@/lib/utils';
 import { GameCurveChart } from './game-curve';
 import { Moment } from './last-game-moment';
+import { MomentFilters, type MomentMode } from './moment-filters';
+
+const GROUP_LABEL: Record<MomentMode, string> = {
+  key: 'Ключевые моменты',
+  mine: 'Ваши ошибки',
+  gifts: 'Ошибки соперника',
+};
 
 /** Номер хода момента: «ход 9». */
 const moveOf = (m: KeyMoment) => Math.floor(m.mistake.ply / 2) + 1;
@@ -36,6 +44,7 @@ export function LastGameMoments({
   habit = null,
   trainHref,
   focusPly,
+  filters,
 }: {
   game: LastGameReview;
   query: ReportQuery;
@@ -44,14 +53,22 @@ export function LastGameMoments({
   trainHref?: string;
   /** Ход, который решил партию: его момент открываем первым. */
   focusPly?: number;
+  /** Плашки над графиком: все ваши ошибки, все подарки соперника и факты партии. */
+  filters: Omit<ComponentProps<typeof MomentFilters>, 'mode' | 'onMode'>;
 }) {
-  const moments = game.moments;
+  const [mode, setMode] = useState<MomentMode>('key');
+  const listOf = (m: MomentMode) => (m === 'key' ? game.moments : (game.lists?.[m] ?? []));
+  const moments = listOf(mode);
   const [selected, setSelected] = useState(() => firstMoment(moments, focusPly));
   const [open, setOpen] = useState(false);
   const moment = moments[selected] ?? moments[0];
   const select = (i: number) => {
     setSelected(i);
     setOpen(false);
+  };
+  const changeMode = (next: MomentMode) => {
+    setMode(next);
+    select(firstMoment(listOf(next), next === 'key' ? focusPly : undefined));
   };
   const badges = moments.map((m, i) => ({
     ply: m.mistake.ply,
@@ -61,6 +78,7 @@ export function LastGameMoments({
   }));
   return (
     <div className="grid gap-4">
+      <MomentFilters mode={mode} onMode={changeMode} {...filters} />
       {game.curve && (
         <GameCurveChart
           curve={game.curve}
@@ -79,7 +97,7 @@ export function LastGameMoments({
       {moment && (
         <>
           {moments.length > 1 && (
-            <div className="flex flex-wrap gap-2" role="group" aria-label="Ключевые моменты">
+            <div className="flex flex-wrap gap-2" role="group" aria-label={GROUP_LABEL[mode]}>
               {moments.map((m, i) => (
                 <button
                   key={m.ply}
@@ -106,8 +124,21 @@ export function LastGameMoments({
               ))}
             </div>
           )}
+          {mode === 'gifts' && (
+            <p className="text-sm text-muted">
+              Зелёные — наказали, красные — упустили.{' '}
+              {trainHref && (
+                <Link
+                  href={`${trainHref}&focus=gift`}
+                  className="font-medium text-felt hover:underline"
+                >
+                  Тренировать подарки
+                </Link>
+              )}
+            </p>
+          )}
           <Moment
-            key={moment.ply}
+            key={`${mode}-${moment.ply}`}
             moment={moment}
             game={game}
             query={query}

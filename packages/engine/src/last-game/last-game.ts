@@ -9,6 +9,7 @@ import { moveClock } from '../time/fast-errors';
 import { gameGifts, type Gifts } from '../gifts/gifts';
 import { gameCurve, type GameCurve } from './curve';
 import { keyMoments, type KeyMoment } from './key-moments';
+import { gameMoveLists, type GameMoveLists } from './move-lists';
 import { gameVerdict, type GameVerdict } from './verdict';
 
 /** Сколько ошибок и зевков у стороны (неточности не считаем). */
@@ -44,6 +45,8 @@ export interface LastGameReview {
   gifts?: Gifts;
   /** Был выигрыш на доске, а партия не выиграна: лучший момент. */
   missedWin?: { peak: MoveEval; moveNumber: number };
+  /** Все ваши ошибки и все подарки соперника — за плашками над графиком. */
+  lists?: GameMoveLists;
   /** Что решило партию — одной фразой; нет — партия не разобрана. */
   verdict?: GameVerdict;
 }
@@ -111,6 +114,7 @@ export function lastGameReview(
   const opening = classifyOpening(game.moves, () => replayGame(game))?.name;
   const curve = gameCurve(game, color);
   const gifts = gameGifts(game, color);
+  const lists = gameMoveLists(game, color);
   const missedWin =
     moments && outcome !== 'win' && game.evals
       ? peakWin(game.evals.slice(0, game.moves.length), color)
@@ -143,6 +147,9 @@ export function lastGameReview(
     ...(missedWin && { missedWin }),
     ...(curve && { curve }),
     ...(gifts && { gifts }),
+    ...(lists && {
+      lists: { ...lists, mine: lists.mine.map((m) => withClock(m, game, color)) },
+    }),
     ...(verdict && { verdict }),
   };
 }
