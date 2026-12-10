@@ -12,7 +12,11 @@ const DOT: Record<MomentMove['tone'], string> = {
 export function MoveChip({ m }: { m: MomentMove }) {
   return (
     <li className="inline-flex items-center gap-1.5 rounded-md border border-stone-200 bg-stone-50 px-2 py-1 text-sm">
-      <span className="h-2.5 w-2.5 shrink-0 rounded-full" style={{ background: DOT[m.tone] }} />
+      <span
+        aria-hidden
+        className="h-2.5 w-2.5 shrink-0 rounded-full"
+        style={{ background: DOT[m.tone] }}
+      />
       <span className="text-muted">{m.who}</span>
       <span className="font-semibold whitespace-nowrap">{figurineText(m.move)}</span>
     </li>
