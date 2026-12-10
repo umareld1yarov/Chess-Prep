@@ -20,6 +20,14 @@ describe('sinceVisitParts', () => {
     expect(sinceVisitParts(base, 100)).toBeNull();
   });
 
+  it('все свежие партии новые — «40+», счёт по последним 40', () => {
+    const fresh = Array.from({ length: 40 }, (_, i) =>
+      game(101 + i, { outcome: i < 10 ? 'loss' : 'win' }),
+    );
+    expect(sinceVisitParts(fresh, 100)?.[0]?.text).toBe('40+ новых партий, последние 40: +30 −10');
+    expect(sinceVisitParts(fresh.slice(0, 5), 100)?.[0]?.text).toBe('5 новых партий: +0 −5');
+  });
+
   it('новые партии со счётом; без зевков — хорошо', () => {
     const fresh = [
       game(101, { blunders: 0 }),

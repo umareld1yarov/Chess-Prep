@@ -1,4 +1,4 @@
-import type { VisitGame } from '@chess-prep/engine';
+import { VISIT_GAMES, type VisitGame } from '@chess-prep/engine';
 import { plural } from './format';
 
 /** Кусок строки «С прошлого входа»: факт и его окраска. */
@@ -18,14 +18,16 @@ const MAX_HABITS = 2;
 const sum = (list: readonly VisitGame[], f: (g: VisitGame) => number) =>
   list.reduce((s, g) => s + f(g), 0);
 
-function scorePart(fresh: readonly VisitGame[]): VisitPart {
+/** `capped` — новых партий больше, чем отдал движок: счёт — по последним из них. */
+function scorePart(fresh: readonly VisitGame[], capped: boolean): VisitPart {
   const n = fresh.length;
   const count = (o: VisitGame['outcome']) => fresh.filter((g) => g.outcome === o).length;
   const score = [`+${count('win')}`, count('draw') ? `=${count('draw')}` : '', `−${count('loss')}`]
     .filter(Boolean)
     .join(' ');
   const word = plural(n, ['новая партия', 'новые партии', 'новых партий']);
-  return { text: `${n} ${word}: ${score}`, tone: 'neutral' };
+  const text = capped ? `${n}+ новых партий, последние ${n}: ${score}` : `${n} ${word}: ${score}`;
+  return { text, tone: 'neutral' };
 }
 
 /** Зевки в новых разобранных партиях против обычной частоты (Пуассон, z ≥ 1,96). */
@@ -80,6 +82,7 @@ export function sinceVisitParts(
   const fresh = games.filter((g) => g.playedAt > lastVisit);
   if (fresh.length === 0) return null;
   const base = games.filter((g) => g.playedAt <= lastVisit);
+  const capped = base.length === 0 && games.length >= VISIT_GAMES;
   const blunders = blunderPart(fresh, base);
-  return [scorePart(fresh), ...(blunders ? [blunders] : []), ...habitParts(fresh)];
+  return [scorePart(fresh, capped), ...(blunders ? [blunders] : []), ...habitParts(fresh)];
 }
