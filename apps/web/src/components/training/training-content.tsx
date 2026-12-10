@@ -32,6 +32,7 @@ export async function TrainingContent({
   showAll,
   game,
   week = false,
+  habits = false,
   baseQuery,
 }: {
   accounts: PlayerAccount[];
@@ -43,10 +44,12 @@ export async function TrainingContent({
   game?: string;
   /** ?week=1 — ошибки последних 7 дней (из «Итогов недели»). */
   week?: boolean;
+  /** ?habits=1 — привычные слабые ходы в дебютах (со страницы своего дебюта). */
+  habits?: boolean;
   /** Ники из адреса — без темы и дебюта. */
   baseQuery: string;
 }) {
-  const isDaily = !focus && !opening && !showAll && !game && !week;
+  const isDaily = !focus && !opening && !showAll && !game && !week && !habits;
   const {
     session,
     daily,
@@ -61,6 +64,7 @@ export async function TrainingContent({
   } = await loadTraining(accounts, focus, opening, isDaily, {
     ...(game && { game }),
     ...(week && { week }),
+    ...(habits && { habits }),
   });
   // Ника нет на площадке или партий нет: темы из нулей ни к чему — только причина и выход.
   if (totalGames === 0) {
@@ -85,18 +89,21 @@ export async function TrainingContent({
   const tabsQuery = new URLSearchParams(baseQuery);
   if (opening) tabsQuery.set('opening', opening);
   // Ошибки партии и недели — не тема: ни одна вкладка не выделена.
-  const current: TabFocus | null = game || week ? null : (focus ?? (isDaily ? 'today' : 'all'));
+  const current: TabFocus | null =
+    game || week || habits ? null : (focus ?? (isDaily ? 'today' : 'all'));
   const items = daily ? daily.items : session.items;
-  const next = sessionNext(baseQuery, { game, week });
+  const next = sessionNext(baseQuery, { game, week, habits });
   const title = daily
     ? 'Тренировка на сегодня'
     : game
       ? 'Ошибки этой партии'
       : week
         ? 'Самые дорогие ошибки недели'
-        : focus
-          ? capitalize(FOCUS_LABEL[focus])
-          : 'Все позиции';
+        : habits
+          ? 'Привычки в дебюте'
+          : focus
+            ? capitalize(FOCUS_LABEL[focus])
+            : 'Все позиции';
   return (
     <div className="grid grid-cols-[minmax(0,1fr)] gap-6 lg:grid-cols-[260px_minmax(0,1fr)] lg:items-start">
       <aside className="contents lg:sticky lg:top-6 lg:grid lg:gap-6">
@@ -175,11 +182,13 @@ export async function TrainingContent({
               ? GAME_EMPTY[gameState ?? 'analyzed']
               : week
                 ? 'За последние 7 дней позиций для тренировки нет: ошибок не было или партии ещё не разобраны.'
-                : session.total === 0 && focus
-                  ? `Позиций по теме «${FOCUS_LABEL[focus]}» пока нет — выберите другую тему.`
-                  : session.total === 0
-                    ? 'Пока нечего тренировать: позиции появятся, когда партии будут разобраны движком.'
-                    : 'На сегодня всё повторено. Следующие позиции вернутся позже — загляните завтра.'}
+                : habits
+                  ? 'Слабых привычных ходов в дебютах не нашли — или партии ещё не разобраны.'
+                  : session.total === 0 && focus
+                    ? `Позиций по теме «${FOCUS_LABEL[focus]}» пока нет — выберите другую тему.`
+                    : session.total === 0
+                      ? 'Пока нечего тренировать: позиции появятся, когда партии будут разобраны движком.'
+                      : 'На сегодня всё повторено. Следующие позиции вернутся позже — загляните завтра.'}
           </p>
         )}
         {!signedIn && (

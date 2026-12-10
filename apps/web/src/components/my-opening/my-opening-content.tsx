@@ -1,5 +1,5 @@
 import Link from 'next/link';
-import { myOpeningDetail, type Color, type PlayerAccount } from '@chess-prep/engine';
+import { habitCheck, myOpeningDetail, type Color, type PlayerAccount } from '@chess-prep/engine';
 import { Panel } from '@/components/me/panel';
 import { GuideBot } from '@/components/openings/guide-bot';
 import { LineViewer } from '@/components/openings/line-viewer';
@@ -11,7 +11,7 @@ import { loadReport } from '@/lib/load-report';
 import { OPENING_MIN_GAMES } from '@/lib/openings-merge';
 import { DebutGames } from './debut-games';
 import { RepeatedMistakes } from './repeated-mistakes';
-import { lineComment, WeakMovesNote } from './weak-moves-note';
+import { fenBefore, lineComment, WeakMovesNote } from './weak-moves-note';
 
 const LINK =
   'inline-flex w-fit items-center rounded-lg border border-stone-200 bg-sheet px-4 py-2 text-sm font-medium hover:bg-stone-50';
@@ -43,6 +43,19 @@ export async function MyOpeningContent({
     return s ? `${path}?${s}` : path;
   };
   const firstWeak = d.line.findIndex((p) => p.weak);
+  const now = Date.now();
+  const checks = new Map(
+    d.line.flatMap((p, ply) =>
+      p.weak
+        ? [
+            [
+              ply,
+              habitCheck(games, accounts, { fen: fenBefore(d.line, ply), san: p.san, color }, now),
+            ] as const,
+          ]
+        : [],
+    ),
+  );
   const errors = d.analyzed >= 3 ? d.mistakes.length / d.analyzed : null;
   const others = d.mistakes.filter(
     (m) => !d.repeated.some((r) => r.latest.gameId === m.gameId && r.latest.ply === m.ply),
@@ -77,7 +90,11 @@ export async function MyOpeningContent({
               </p>
             ) : (
               <>
-                <WeakMovesNote line={d.line} />
+                <WeakMovesNote
+                  line={d.line}
+                  checks={checks}
+                  trainHref={withQuery('/train', { habits: '1' })}
+                />
                 <LineViewer
                   id="my-line"
                   moves={d.line.map((p) => p.san)}

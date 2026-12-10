@@ -15,7 +15,8 @@ import { localDay } from '@/lib/day';
 import { reasonLabel } from '@/lib/daily-text';
 import { positionThemes } from '@/lib/training-focus';
 import { addAttempt } from '@/lib/training-history';
-import { Puzzle, type PuzzleResult } from './puzzle';
+import type { PuzzleResult } from './puzzle';
+import { ResolvedPuzzle } from './resolved-puzzle';
 import { SessionEnd } from './session-end';
 import { SessionProgress } from './session-progress';
 import { ThreatStep, type StepMode } from './threat-step';
@@ -111,7 +112,7 @@ export function TrainingSessionView({
   const reason = daily?.reasons[index];
   const label = isRetry
     ? 'Ещё раз: в первый раз не получилось'
-    : reason && daily && reasonLabel(reason, daily.habit, current.playedAt);
+    : reason && daily && reasonLabel(reason, daily.habit, current.playedAt, current.habit?.family);
   return (
     <div className="grid gap-4">
       <SessionProgress total={queue.length} index={index} answers={answers} />
@@ -129,7 +130,7 @@ export function TrainingSessionView({
           onDone={(seen) => setThreats((prev) => [...prev, seen])}
         />
       ) : (
-        <Puzzle
+        <ResolvedPuzzle
           key={`${current.id}-${index}`}
           position={current}
           onAnswer={onAnswer}

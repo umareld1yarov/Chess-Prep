@@ -12,7 +12,7 @@ export interface NextLink {
  */
 export function sessionNext(
   baseQuery: string,
-  { game, week }: { game?: string | undefined; week?: boolean },
+  { game, week, habits }: { game?: string | undefined; week?: boolean; habits?: boolean },
 ): NextLink[] | undefined {
   const today = { href: `/train?${baseQuery}`, label: 'Тренировка на сегодня', primary: true };
   if (game) {
@@ -21,5 +21,6 @@ export function sessionNext(
     return [{ href: `/me?${params.toString()}#last-game`, label: '← К партии' }, today];
   }
   if (week) return [{ href: `/me/week?${baseQuery}`, label: '← Итоги недели' }, today];
+  if (habits) return [{ href: `/openings?${baseQuery}`, label: '← Дебюты' }, today];
   return undefined;
 }

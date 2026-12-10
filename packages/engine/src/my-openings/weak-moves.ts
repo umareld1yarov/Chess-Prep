@@ -55,7 +55,8 @@ export function markWeakMoves(line: readonly LinePly[], games: readonly OpeningG
   let following = games;
   return line.map((p, ply) => {
     following = following.filter((g) => g.game.moves[ply] === p.san);
-    if (!p.mine) return p;
+    // Первый свой ход — это выбор дебюта (1.b3, 1…c5), а не привычка внутри него.
+    if (!p.mine || ply < 2) return p;
     const judged = following.flatMap((g) => judgeMove(g.game, ply, g.color) ?? []);
     if (judged.length < WEAK_MIN_GAMES) return p;
     const mean = judged.reduce((s, j) => s + j.loss, 0) / judged.length;
@@ -70,6 +71,7 @@ export function markWeakMoves(line: readonly LinePly[], games: readonly OpeningG
     const weak: WeakMove = {
       times: losing.length,
       analyzed: judged.length,
+      meanLoss: mean,
       best: [...best.entries()].sort((a, b) => b[1] - a[1])[0]?.[0] ?? null,
       worst,
     };

@@ -1,18 +1,19 @@
 import { describe, expect, it } from 'vitest';
 import { dailyParts, daysLabel, minutesLabel, reasonLabel } from './daily-text';
 
-const counts = { review: 0, habit: 0, gift: 0, check: 0, recent: 0, fresh: 0 };
+const counts = { review: 0, habit: 0, opening: 0, gift: 0, check: 0, recent: 0, fresh: 0 };
 
 describe('daily-text', () => {
   it('состав тренировки: склонения, пустые виды не пишем', () => {
     expect(
       dailyParts({
-        counts: { review: 1, habit: 3, gift: 2, check: 1, recent: 3, fresh: 5 },
+        counts: { review: 1, habit: 3, opening: 1, gift: 2, check: 1, recent: 3, fresh: 5 },
         habit: 'hanging',
       }),
     ).toEqual([
       '1 повтор',
       '3 — фигуры без защиты',
+      '1 — привычка в дебюте',
       '2 — подарки соперника',
       '1 проверка перед ходом',
       '3 из последних партий',

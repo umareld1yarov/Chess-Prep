@@ -181,3 +181,18 @@ describe('тонкие позиции', () => {
     );
   });
 });
+
+describe('привычка в дебюте в тренировке на сегодня', () => {
+  it('одна в день, даже тихая, и не попадает в ошибки недели', () => {
+    const habit = { family: 'Italian Game', times: 6, analyzed: 6 };
+    const habits = [
+      pos({ habit, bestSan: '', loss: 0.06 }),
+      pos({ habit, bestSan: '', loss: 0.06 }),
+    ];
+    const others = Array.from({ length: 20 }, () => pos({ playedAt: NOW - DAY }));
+    const s = buildDailySession([...others, ...habits], new Map(), NOW, null);
+    expect(s.counts.opening).toBe(1);
+    expect(s.items.filter((p) => p.habit)).toHaveLength(1);
+    expect(recentPositions([...habits, ...others], NOW).some((p) => p.habit)).toBe(false);
+  });
+});

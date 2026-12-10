@@ -51,7 +51,7 @@ export async function loadTraining(
   focus?: TrainingFocus,
   opening?: string,
   daily = false,
-  only: { game?: string; week?: boolean } = {},
+  only: { game?: string; week?: boolean; habits?: boolean } = {},
 ): Promise<LoadedTraining> {
   const [{ games, errors }, user] = await Promise.all([
     loadGames(accounts, AbortSignal.timeout(50_000)),
@@ -71,7 +71,9 @@ export async function loadTraining(
       ? listSession(all.filter((p) => positionGame(p) === only.game).sort(byMove))
       : only.week
         ? listSession(recentPositions(all, now))
-        : buildSession(positions, user.cards, now),
+        : only.habits
+          ? listSession(all.filter((p) => p.habit))
+          : buildSession(positions, user.cards, now),
     daily: mistakes
       ? buildDailySession(all, user.cards, now, habitGroup(mistakes), {
           gifts: missesGifts(giftStats(games, accounts)),

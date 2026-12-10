@@ -10,6 +10,8 @@ import type { GamePhase } from '../mistakes/phase';
 import { classifyOpening } from '../opening-book/classify';
 import { playerColor } from '../player';
 import { clockMoves } from '../time/clock-moves';
+import { openingHabits } from '../my-openings/habits';
+import { habitPositions } from './habit-positions';
 import { ideaOf, threatOf, type OpponentIdea, type Threat } from './threat';
 
 /** Позиция для тренировки: момент из партии игрока, где он ошибся. */
@@ -57,6 +59,11 @@ export interface TrainingPosition {
   gift?: { san: string };
   /** Последний ход соперника перед позицией (UCI) — подсветка на доске; нет у первого хода. */
   lastMove?: string;
+  /**
+   * Привычный слабый ход в дебюте (не ошибка одной партии): «исправь привычку». Лучшего хода
+   * может не быть (`bestSan` и `bestUci` пустые) — его считает Stockfish в браузере перед задачей.
+   */
+  habit?: { family: string; times: number; analyzed: number };
 }
 
 /** Сколько полуходов продолжения показываем. */
@@ -148,6 +155,13 @@ export function trainingPositions(
       seen.add(key);
       result.push(p);
     }
+  }
+  // Привычки в дебюте — после ошибок партий; позиция, уже взятая из ошибки, не повторяется.
+  for (const p of habitPositions(openingHabits(games, accounts))) {
+    const key = positionKey(p.fen);
+    if (seen.has(key)) continue;
+    seen.add(key);
+    result.push(p);
   }
   return result;
 }

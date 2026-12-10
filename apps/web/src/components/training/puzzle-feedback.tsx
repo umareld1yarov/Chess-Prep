@@ -5,6 +5,7 @@ import { formatScore } from '@/lib/analysis/uci-info';
 import { formatDate, TIME_CLASS_LABEL } from '@/lib/format';
 import { figurine, figurineText } from '@/lib/figurine';
 import { motifSentence } from '@/lib/motif-text';
+import { openingNameRu } from '@/lib/opening-names';
 import { useGuest } from '@/lib/training-history';
 import type { PuzzleStatus } from './puzzle';
 
@@ -45,7 +46,11 @@ export function PuzzleFeedback({
       партии {formatDate(p.playedAt)}
     </a>
   );
-  const inGame = (
+  const inGame = p.habit ? (
+    <>
+      Ваш обычный ход в дебюте «{openingNameRu(p.habit.family)}»: последний раз — в {source}
+    </>
+  ) : (
     <>
       В {source} вы сыграли <Mono>{p.playedSan}</Mono>.
     </>
@@ -66,13 +71,15 @@ export function PuzzleFeedback({
       {status === 'solving' && (
         <p className="text-lg leading-snug font-semibold">
           {prompt ??
-            (p.gift
-              ? `Соперник только что ошибся — ${figurine(p.gift.san)}. В партии вы это упустили — найдите, как наказать.`
-              : p.sacrifice
-                ? 'Здесь была сильная жертва, а вы её упустили. Найдите её.'
-                : p.winning
-                  ? 'Здесь у вас был выигрыш, но перевес начал уходить. Найдите ход, который его сохраняет.'
-                  : `В этой позиции вы допустили ${MADE[p.kind]}. Найдите лучший ход.`)}
+            (p.habit
+              ? `Ваш привычный ход здесь — ${figurine(p.playedSan)}: в ${p.habit.times} из ${p.habit.analyzed} разобранных партий он слабее лучшего. Найдите ход лучше.`
+              : p.gift
+                ? `Соперник только что ошибся — ${figurine(p.gift.san)}. В партии вы это упустили — найдите, как наказать.`
+                : p.sacrifice
+                  ? 'Здесь была сильная жертва, а вы её упустили. Найдите её.'
+                  : p.winning
+                    ? 'Здесь у вас был выигрыш, но перевес начал уходить. Найдите ход, который его сохраняет.'
+                    : `В этой позиции вы допустили ${MADE[p.kind]}. Найдите лучший ход.`)}
         </p>
       )}
       {status === 'checking' && (
@@ -113,7 +120,11 @@ export function PuzzleFeedback({
           </p>
           <p>
             {tried === p.playedSan ? (
-              'Это тот же ход, что в партии, — он и был ошибкой.'
+              p.habit ? (
+                'Это и есть ваш привычный ход — он слабее лучшего.'
+              ) : (
+                'Это тот же ход, что в партии, — он и был ошибкой.'
+              )
             ) : tried ? (
               <>
                 Ваш ход <Mono>{tried}</Mono> заметно слабее.

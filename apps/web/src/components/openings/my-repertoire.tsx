@@ -1,10 +1,11 @@
 import Link from 'next/link';
-import { myRepertoire, type PlayerAccount } from '@chess-prep/engine';
+import { myRepertoire, openingHabits, type PlayerAccount } from '@chess-prep/engine';
 import { figurine } from '@/lib/figurine';
 import { percent, plural } from '@/lib/format';
 import { loadReport } from '@/lib/load-report';
 import { colorBaseline, repertoireAdvice, SLOT_TITLE } from '@/lib/my-openings-advice';
 import { openingNameRu } from '@/lib/opening-names';
+import { HabitsCard } from './habits-card';
 import { RepertoireRows } from './repertoire-rows';
 
 /** Первых ходов белыми с подсписками; остальные — одной строкой. */
@@ -35,6 +36,11 @@ export async function MyRepertoire({ accounts, href }: { accounts: PlayerAccount
           </Link>
         </div>
       )}
+      <HabitsCard
+        habits={openingHabits(all, accounts)}
+        page={(color, family) => page(color)(family)}
+        trainHref={href('/train', { habits: '1' })}
+      />
       <div className="grid items-start gap-3 md:grid-cols-2 xl:grid-cols-3">
         {slots.map((s) => {
           const base = colorBaseline(slots, s.color);

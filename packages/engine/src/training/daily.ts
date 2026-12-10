@@ -18,12 +18,13 @@ export const MAX_SUBTLE = 3;
 export const RECENT_DAYS = 3;
 
 /** Почему позиция попала в тренировку на сегодня. */
-export type DailyReason = 'review' | 'habit' | 'gift' | 'check' | 'recent' | 'fresh';
+export type DailyReason = 'review' | 'habit' | 'opening' | 'gift' | 'check' | 'recent' | 'fresh';
 
 /** Сколько позиций каждого вида берём (по порядку); остаток добирается новыми. */
 const QUOTA: Record<Exclude<DailyReason, 'fresh'>, number> = {
   review: 5,
   habit: 3,
+  opening: 1,
   gift: 2,
   check: 2,
   recent: 3,
@@ -116,6 +117,15 @@ export function buildDailySession(
       QUOTA.habit,
     );
   }
+  // Привычка в дебюте: одна в день, пока не исправлена (повтор идёт своим чередом).
+  take(
+    fresh
+      .filter((p) => p.habit !== undefined)
+      .sort((a, b) => (b.habit?.times ?? 0) - (a.habit?.times ?? 0)),
+    'opening',
+    QUOTA.opening,
+    true,
+  );
   if (gifts)
     take(
       fresh.filter((p) => p.gift !== undefined),
@@ -140,6 +150,7 @@ export function buildDailySession(
   const counts: Record<DailyReason, number> = {
     review: 0,
     habit: 0,
+    opening: 0,
     gift: 0,
     check: 0,
     recent: 0,
@@ -171,7 +182,7 @@ export function recentPositions(
   max = WEEK_SIZE,
 ): TrainingPosition[] {
   return positions
-    .filter((p) => p.playedAt >= now - days * DAY_MS)
+    .filter((p) => !p.habit && p.playedAt >= now - days * DAY_MS)
     .sort(byLoss)
     .slice(0, max)
     .sort((a, b) => b.playedAt - a.playedAt || a.moveNumber - b.moveNumber);

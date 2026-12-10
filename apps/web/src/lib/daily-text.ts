@@ -1,5 +1,6 @@
 import type { DailyReason, DailySession, MotifGroup } from '@chess-prep/engine';
 import { formatDate, plural } from './format';
+import { openingNameRu } from './opening-names';
 import { FOCUS_LABEL } from './training-focus';
 
 /** Почему позиция в сегодняшней тренировке — подпись над доской. */
@@ -7,12 +8,16 @@ export function reasonLabel(
   reason: DailyReason,
   habit: MotifGroup | null,
   playedAt: number,
+  /** Дебют привычки — для «Привычка в дебюте». */
+  family?: string,
 ): string {
   switch (reason) {
     case 'review':
       return 'Повтор: пора вспомнить';
     case 'habit':
       return `Главная привычка недели: ${habit ? FOCUS_LABEL[habit] : 'ошибки'}`;
+    case 'opening':
+      return `Привычка в дебюте${family ? `: ${openingNameRu(family)}` : ''}`;
     case 'gift':
       return 'Подарок соперника: вы часто их упускаете';
     case 'check':
@@ -30,6 +35,7 @@ export function dailyParts(daily: Pick<DailySession, 'counts' | 'habit'>): strin
   const parts = [
     c.review > 0 && `${c.review} ${plural(c.review, ['повтор', 'повтора', 'повторов'])}`,
     c.habit > 0 && daily.habit && `${c.habit} — ${FOCUS_LABEL[daily.habit]}`,
+    c.opening > 0 && `${c.opening} — привычка в дебюте`,
     c.gift > 0 && `${c.gift} — подарки соперника`,
     c.check > 0 &&
       `${c.check} ${plural(c.check, ['проверка', 'проверки', 'проверок'])} перед ходом`,

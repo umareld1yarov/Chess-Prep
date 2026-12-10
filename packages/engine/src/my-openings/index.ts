@@ -12,3 +12,12 @@ export {
   type RepeatedMistake,
 } from './detail';
 export type { LinePly as OpeningLinePly, WeakMove } from './typical-line';
+export {
+  habitCheck,
+  habitKey,
+  openingHabits,
+  HABIT_CHECK_DAYS,
+  type HabitCheck,
+  type HabitCount,
+  type OpeningHabit,
+} from './habits';
