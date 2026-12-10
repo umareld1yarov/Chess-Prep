@@ -20,6 +20,11 @@ describe('planFetch', () => {
     expect(planFetch(state, NOW)).toEqual({ kind: 'fetch', since: 1_001 });
   });
 
+  it('сыграл блиц и через 6 минут зашёл — докачиваем новые партии', () => {
+    const state = { fetchedAt: NOW - 6 * 60_000, newestPlayedAt: 1_000 };
+    expect(planFetch(state, NOW)).toEqual({ kind: 'fetch', since: 1_001 });
+  });
+
   it('кеш устарел, а партий не было — качаем всё', () => {
     const state = { fetchedAt: NOW - CACHE_FRESH_MS - 1, newestPlayedAt: null };
     expect(planFetch(state, NOW)).toEqual({ kind: 'fetch' });
