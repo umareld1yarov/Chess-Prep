@@ -8,10 +8,13 @@ import { useBoardInput } from '@/components/analysis/use-board-input';
 import { Button } from '@/components/ui/button';
 import { applyMove, type BoardMove } from '@/lib/analysis/board-input';
 import { checkAlternative } from '@/lib/analysis/check-answer';
-import { ARROW_PLAYED, BOARD_STYLE } from '@/lib/board-style';
+import { ARROW_PLAYED, BOARD_STYLE, HINT_SQUARE } from '@/lib/board-style';
 import { figurine, figurineText } from '@/lib/figurine';
 import { motifSentence } from '@/lib/motif-text';
 import { Checklist } from './checklist';
+import { Intro, TEXT, type StepMode } from './threat-text';
+
+export type { StepMode } from './threat-text';
 
 type Status = 'asking' | 'checking' | 'seen' | 'missed';
 
@@ -28,48 +31,6 @@ const other = (c: Color): Color => (c === 'white' ? 'black' : 'white');
 /** Взял ту же фигуру, что и движок (другой фигурой) — угрозу тоже увидел. */
 const sameCapture = (threat: Threat, uci: string) =>
   uci.slice(2, 4) === threat.uci.slice(2, 4) && threat.san.includes('x');
-
-/** «Проверка перед ходом» — ответ на свой ход; «Что хочет соперник?» — угроза до своего хода. */
-export type StepMode = 'check' | 'idea';
-
-const TEXT: Record<
-  StepMode,
-  { question: string; hint: string; seen: string; missed: string; next: string; checklist: string }
-> = {
-  check: {
-    question: 'Чем ответит соперник?',
-    hint: 'Сделайте на доске ход за соперника — самый опасный.',
-    seen: 'Верно, угрозу видно: ',
-    missed: 'Соперник отвечает ',
-    next: 'Найти ход лучше',
-    checklist: 'Перед каждым ходом спросите себя:',
-  },
-  idea: {
-    question: 'Что он угрожает?',
-    hint: 'Сделайте на доске ход за соперника — как будто он ходит ещё раз.',
-    seen: 'Верно, соперник угрожает ',
-    missed: 'Соперник угрожает ',
-    next: 'Найти защиту',
-    checklist: 'После каждого хода соперника спросите: зачем он так сыграл?',
-  },
-};
-
-/** Какой ход показан стрелкой: свой из партии или последний ход соперника. */
-function Intro({ p, threat }: { p: TrainingPosition; threat: Threat | OpponentIdea }) {
-  if ('lastSan' in threat) {
-    const last =
-      p.color === 'white'
-        ? `${p.moveNumber - 1}… ${threat.lastSan}`
-        : `${p.moveNumber}. ${threat.lastSan}`;
-    return <p className="text-muted">Соперник сыграл {figurine(last)} (стрелка на доске).</p>;
-  }
-  const dots = p.color === 'white' ? '.' : '…';
-  return (
-    <p className="text-muted">
-      Вы сыграли {figurine(`${p.moveNumber}${dots} ${p.playedSan}`)} (стрелка на доске).
-    </p>
-  );
-}
 
 /**
  * Первый шаг «Проверки перед ходом» (позиция после хода из партии) или «Что хочет соперник?»
@@ -90,6 +51,7 @@ export function ThreatStep({
 }) {
   const [status, setStatus] = useState<Status>('asking');
   const [tried, setTried] = useState<{ san: string; fen: string } | null>(null);
+  const [hinted, setHinted] = useState(false);
   const mounted = useRef(true);
   useEffect(() => {
     mounted.current = true;
@@ -134,7 +96,10 @@ export function ThreatStep({
                 arrows,
                 onPieceDrop: input.onPieceDrop,
                 onSquareClick: input.onSquareClick,
-                squareStyles: input.squareStyles,
+                squareStyles: {
+                  ...(hinted && status === 'asking' && { [threat.uci.slice(0, 2)]: HINT_SQUARE }),
+                  ...input.squareStyles,
+                },
                 allowDrawingArrows: false,
                 allowDragging: status === 'asking',
               }}
@@ -178,18 +143,34 @@ export function ThreatStep({
               {status === 'missed' && tried && (
                 <p className="text-muted">Ваш вариант {figurine(tried.san)} не так опасен.</p>
               )}
+              {status === 'seen' && hinted && (
+                <p className="text-muted">С подсказкой — в счёт «угрозу увидели» не идёт.</p>
+              )}
             </div>
           )}
           {status === 'asking' && (
-            <Button
-              className="w-fit border border-stone-200 bg-sheet text-ink hover:bg-stone-50"
-              onClick={() => setStatus('missed')}
-            >
-              Не вижу — показать
-            </Button>
+            <div className="flex flex-wrap gap-2">
+              {!hinted && (
+                <Button
+                  className="w-fit border border-stone-200 bg-sheet text-ink hover:bg-stone-50"
+                  onClick={() => setHinted(true)}
+                >
+                  Какой фигурой?
+                </Button>
+              )}
+              <Button
+                className="w-fit border border-stone-200 bg-sheet text-ink hover:bg-stone-50"
+                onClick={() => setStatus('missed')}
+              >
+                Не вижу — показать
+              </Button>
+            </div>
+          )}
+          {status === 'asking' && hinted && (
+            <p className="text-muted">Этой фигурой соперник и сходит — её поле обведено.</p>
           )}
           {answered && (
-            <Button className="w-fit" onClick={() => onDone(status === 'seen')}>
+            <Button className="w-fit" onClick={() => onDone(status === 'seen' && !hinted)}>
               {text.next}
             </Button>
           )}

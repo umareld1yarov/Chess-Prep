@@ -10,7 +10,7 @@ import { Button } from '@/components/ui/button';
 import { applyMove, type BoardMove } from '@/lib/analysis/board-input';
 import { checkAlternative, type CheckedAnswer } from '@/lib/analysis/check-answer';
 import { legalPrefix } from '@/lib/analysis/variation';
-import { ARROW_BEST, ARROW_PLAYED, BOARD_STYLE } from '@/lib/board-style';
+import { ARROW_BEST, ARROW_PLAYED, BOARD_STYLE, HINT_SQUARE } from '@/lib/board-style';
 import { puzzleHint } from '@/lib/puzzle-hint';
 import { HintButton } from './hint-button';
 import { PuzzleFeedback } from './puzzle-feedback';
@@ -29,7 +29,6 @@ const AMBER = 'rgba(217, 119, 6, 0.75)';
 const LAST_MOVE = { backgroundColor: 'rgba(214, 170, 50, 0.38)' };
 
 /** Подсказка «какой фигурой»: поле фигуры обведено латунью. */
-const HINT_SQUARE = { boxShadow: 'inset 0 0 0 4px rgba(217, 119, 6, 0.85)' };
 
 const lastMoveStyles = (uci: string | undefined) =>
   uci ? { [uci.slice(0, 2)]: LAST_MOVE, [uci.slice(2, 4)]: LAST_MOVE } : {};

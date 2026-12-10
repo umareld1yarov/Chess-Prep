@@ -14,3 +14,6 @@ export const BOARD_STYLE: {
 /** Стрелки: зелёная — лучший ход, красная — сыгранный. */
 export const ARROW_BEST = 'rgba(34, 170, 110, 0.9)';
 export const ARROW_PLAYED = 'rgba(226, 52, 76, 0.85)';
+
+/** Клетка-подсказка «какой фигурой»: латунная рамка. */
+export const HINT_SQUARE: CSSProperties = { boxShadow: 'inset 0 0 0 4px rgba(217, 119, 6, 0.85)' };
