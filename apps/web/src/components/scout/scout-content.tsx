@@ -22,7 +22,25 @@ export async function ScoutContent({ accounts }: { accounts: PlayerAccount[] }) 
   const self = { ...query, self: '1' as const };
   const detail = (view: 'openings' | 'time' | 'tilt') => meHref({ query }, { view });
   if (data.report.totalGames === 0) {
-    return <p className="text-muted">Партий не найдено — смотреть не на что.</p>;
+    return (
+      <div className="grid gap-3 text-sm">
+        {data.errors.map((e) => (
+          <p
+            key={e.account.platform}
+            className="rounded-lg border border-red-200 bg-red-50 px-4 py-3 text-red-900"
+          >
+            {e.message}
+          </p>
+        ))}
+        <p className="text-muted">
+          Партий не найдено — смотреть не на что. Проверьте ник в{' '}
+          <Link href={meHref({ query })} className="text-felt hover:text-felt-dark">
+            «Моей игре»
+          </Link>
+          .
+        </p>
+      </div>
+    );
   }
   return (
     <div className="grid gap-6">
