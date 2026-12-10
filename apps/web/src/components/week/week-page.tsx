@@ -21,7 +21,7 @@ export async function WeekPage({ searchParams }: { searchParams: Promise<QueryPa
           ← Моя игра
         </Link>
         <h1 className="text-2xl font-semibold tracking-tight sm:text-3xl">Итоги недели</h1>
-        <p className="text-muted">{lastDaysRange(Date.now())}: партии, тренировка и что дальше.</p>
+        <p className="text-muted">{lastDaysRange(Date.now())}</p>
       </header>
       {parsed.kind === 'ok' ? (
         <Suspense fallback={<p className="text-sm text-muted">Собираем вашу неделю…</p>}>

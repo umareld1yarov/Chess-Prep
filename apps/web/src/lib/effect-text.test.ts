@@ -9,12 +9,8 @@ describe('giftGamesLine', () => {
   });
 
   it('доля наказанных было → стало и вывод', () => {
-    expect(giftGamesLine(g('better'))).toBe(
-      'В партиях наказываете ошибки соперника: 50% → 75% (4 недели до → последние 7 дней) — стали наказывать чаще.',
-    );
-    expect(giftGamesLine(g(null, 8))).toContain('ошибок соперников пока мало для вывода');
-    expect(giftGamesLine(g(null, 0))).toBe(
-      'В партиях: пока мало разобранных партий, чтобы сравнить недели.',
-    );
+    expect(giftGamesLine(g('better'))).toBe('Партии: наказали 50% → 75% его ошибок — чаще');
+    expect(giftGamesLine(g(null, 8))).toContain('пока мало для вывода');
+    expect(giftGamesLine(g(null, 0))).toBe('Партии: мало разобранных, чтобы сравнить недели');
   });
 });

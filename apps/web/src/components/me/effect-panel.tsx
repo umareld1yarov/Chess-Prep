@@ -1,6 +1,8 @@
 import type { Attempt, GiftTrend, ProgressSection } from '@chess-prep/engine';
 import { EffectList } from '@/components/training/effect-list';
+import { EFFECT_HOW } from '@/lib/effect-text';
 import { TIME_CLASS_LABEL } from '@/lib/format';
+import { HowCounted } from './how-counted';
 import { Panel } from './panel';
 
 /** Доказательство пользы: по темам ошибок — точность в тренировке и та же ошибка в партиях. */
@@ -27,10 +29,7 @@ export function EffectPanel({
       more={{ href: trainHref, label: 'Тренировать' }}
     >
       <EffectList section={section} server={attempts} {...(gifts && { gifts })} />
-      <p className="text-xs leading-relaxed text-muted">
-        «Работает» — только если в партиях ошибка стала реже и это не похоже на случайность.
-        Точность в тренировке растёт и оттого, что позиции повторяются, поэтому главное — партии.
-      </p>
+      <HowCounted>{EFFECT_HOW}</HowCounted>
     </Panel>
   );
 }

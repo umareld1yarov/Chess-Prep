@@ -21,55 +21,53 @@ const rate = (x: number) => x.toFixed(1).replace('.', ',');
 const share = (a: Accuracy) => percent(a.solved / a.total);
 const attemptsLabel = (n: number) => `${n} ${plural(n, ['попытка', 'попытки', 'попыток'])}`;
 
-/** «В тренировке: 40% → 75% (первые 8 и последние 8 попыток)» или почему вывода нет. */
+/**
+ * «Тренировка: 40% → 75% решено» или почему вывода нет. Коротко: вывод — на плашке рядом
+ * (VERDICT_LABEL), что с чем сравнивали — в «Как считали» (EFFECT_HOW).
+ */
 export function trainingLine(
   e: Pick<ThemeEffect, 'earlier' | 'recent' | 'trainingTrend' | 'attempts'>,
 ): string {
   if (!e.earlier || !e.recent) {
     return e.attempts === 0
-      ? 'В тренировке: позиций этой темы ещё не решали.'
-      : `В тренировке: ${attemptsLabel(e.attempts)} — для сравнения нужно хотя бы 10.`;
+      ? 'Тренировка: ещё не решали'
+      : `Тренировка: ${attemptsLabel(e.attempts)} из 10 нужных`;
   }
-  const same = e.trainingTrend === 'same' ? ' — разница пока может быть случайной' : '';
-  return (
-    `В тренировке: ${share(e.earlier)} → ${share(e.recent)} решено ` +
-    `(первые ${e.earlier.total} и последние ${e.recent.total} попыток)${same}.`
-  );
+  return `Тренировка: ${share(e.earlier)} → ${share(e.recent)} решено`;
 }
 
-/** «В партиях: 3,1 → 2,0 ошибки на 100 ходов (4 недели до → последние 7 дней)». */
+const TREND_TAIL = { better: ' — реже', worse: ' — чаще', same: '' } as const;
+
+/** «Партии: 3,1 → 2,0 на 100 ходов — реже». */
 export function gamesLine(e: ThemeEffect): string {
   const g = e.games;
   if (!g || g.earlier === null || g.recent === null) {
-    return 'В партиях: пока мало разобранных партий, чтобы сравнить недели.';
+    return 'Партии: мало разобранных, чтобы сравнить недели';
   }
-  const tail =
-    g.trend === 'better'
-      ? ' — стало заметно реже'
-      : g.trend === 'worse'
-        ? ' — стало чаще'
-        : ' — разница пока может быть случайной';
-  return (
-    `В партиях: ${rate(g.earlier)} → ${rate(g.recent)} на 100 ваших ходов ` +
-    `(4 недели до → последние 7 дней)${tail}.`
-  );
+  return `Партии: ${rate(g.earlier)} → ${rate(g.recent)} на 100 ходов${g.trend ? TREND_TAIL[g.trend] : ''}`;
 }
 
-/** «В партиях наказываете: 49% → 57% его ошибок (4 недели до → последние 7 дней)». */
+/** «Партии: наказали 49% → 57% его ошибок». */
 export function giftGamesLine(t: GiftTrend): string {
   if (t.earlier.total === 0 || t.recent.total === 0) {
-    return 'В партиях: пока мало разобранных партий, чтобы сравнить недели.';
+    return 'Партии: мало разобранных, чтобы сравнить недели';
   }
   const tail =
     t.trend === 'better'
-      ? ' — стали наказывать чаще'
+      ? ' — чаще'
       : t.trend === 'worse'
-        ? ' — стали упускать чаще'
+        ? ' — реже'
         : t.trend === null
-          ? ' — ошибок соперников пока мало для вывода'
-          : ' — разница пока может быть случайной';
+          ? ' — пока мало для вывода'
+          : '';
   return (
-    `В партиях наказываете ошибки соперника: ${percent(t.earlier.punished / t.earlier.total)} → ` +
-    `${percent(t.recent.punished / t.recent.total)} (4 недели до → последние 7 дней)${tail}.`
+    `Партии: наказали ${percent(t.earlier.punished / t.earlier.total)} → ` +
+    `${percent(t.recent.punished / t.recent.total)} его ошибок${tail}`
   );
 }
+
+/** Что с чем сравнивали — для «Как считали». */
+export const EFFECT_HOW =
+  'Тренировка — первая половина попыток по теме против второй. Партии — 4 недели до против ' +
+  'последних 7 дней. «Работает» — только если в партиях ошибка стала реже и это не похоже на ' +
+  'случайность: точность в тренировке растёт и оттого, что позиции повторяются.';

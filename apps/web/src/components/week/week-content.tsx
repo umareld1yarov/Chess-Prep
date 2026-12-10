@@ -17,8 +17,9 @@ import { ProgressPanel } from '@/components/me/progress-panel';
 import { meHref, type DetailView } from '@/components/me/views';
 import { accountsToQuery, loadReport } from '@/lib/load-report';
 import { loadUserTraining } from '@/lib/user-training';
-import { gamesWord, giftsNote, giftsTrendText } from '@/lib/week-text';
+import { gamesWord } from '@/lib/week-text';
 import { HastePanel } from './haste-panel';
+import { WeekBest } from './week-best';
 import { WeekMistakes } from './week-mistakes';
 import { WeekSummaryCard } from './week-summary-card';
 
@@ -68,7 +69,6 @@ export async function WeekContent({ accounts }: { accounts: PlayerAccount[] }) {
   const notAnalyzed = week.games - week.analyzed;
   const giftsWeek = giftTrend(data.games, accounts, now);
   const gifts = giftsWeek.recent;
-  const giftsTrend = giftsTrendText(giftsWeek);
   const toSolve = recentPositions(trainingPositions(data.games, accounts), now).length;
   const fast = analyzeFastErrors(data.games, accounts).find(
     (f) => f.timeClass === data.weekly.timeClass,
@@ -121,56 +121,13 @@ export async function WeekContent({ accounts }: { accounts: PlayerAccount[] }) {
           timeClass={data.weekly.timeClass}
           moreHref={detailHref('progress')}
         />
-        <Panel icon="spark" title="Лучшее и упущенное">
-          <ul className="grid gap-3 text-sm">
-            {gifts.total > 0 && (
-              <li>
-                <span className="font-semibold">
-                  Наказали ошибок соперника: {gifts.punished} из {gifts.total}
-                </span>{' '}
-                <span className="text-muted">
-                  {giftsNote(gifts)}
-                  {giftsTrend && ` ${giftsTrend}`}
-                </span>
-                {gifts.punished < gifts.total && (
-                  <>
-                    {' '}
-                    <Link href={`${trainHref}&focus=gift`} className={LINK}>
-                      Тренировать подарки
-                    </Link>
-                  </>
-                )}
-              </li>
-            )}
-            <li>
-              <span className="font-semibold">Блестящих ходов: {brilliant.length}</span>{' '}
-              <span className="text-muted">
-                {brilliant.length > 0
-                  ? '— жертвы, которые сработали.'
-                  : week.analyzed === 0
-                    ? '— разобранных партий за неделю нет.'
-                    : '— жертв с перевесом на этой неделе не было.'}
-              </span>
-            </li>
-            <li>
-              <span className="font-semibold">Упущенных побед: {missed.length}</span>{' '}
-              <span className="text-muted">
-                {missed.length > 0 ? (
-                  <>
-                    — был выигрыш, а итог хуже.{' '}
-                    <Link href={`${trainHref}&focus=convert`} className={LINK}>
-                      Тренировать перевес
-                    </Link>
-                  </>
-                ) : week.analyzed === 0 ? (
-                  '— разобранных партий за неделю нет.'
-                ) : (
-                  '— выигранное доводили до победы.'
-                )}
-              </span>
-            </li>
-          </ul>
-        </Panel>
+        <WeekBest
+          gifts={gifts}
+          brilliant={brilliant.length}
+          missed={missed.length}
+          analyzed={week.analyzed}
+          trainHref={trainHref}
+        />
       </div>
 
       <EffectPanel

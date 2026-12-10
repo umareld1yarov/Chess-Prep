@@ -99,6 +99,19 @@ export interface MomentMove {
  * Ходы момента плашками вместо фразы: «Вы 56. ♖b5» (красная стрелка), «Лучше 56. ♖b7»
  * (зелёная). У наказанной ошибки — его ход и ваш ответ.
  */
+/** Своя ошибка плашками: сыгранный ход и лучший («Вы 25. ♗b4», «Лучше 25. b4»). */
+export function mistakeMoves(
+  m: { ply: number; san: string; bestSan?: string },
+  who: 'Вы' | 'Он' = 'Вы',
+): MomentMove[] {
+  return [
+    { who, move: moveLabel(m.ply + 1, m.san), tone: 'bad' },
+    ...(m.bestSan
+      ? [{ who: 'Лучше', move: moveLabel(m.ply + 1, m.bestSan), tone: 'good' } as const]
+      : []),
+  ];
+}
+
 export function momentMoves(moment: KeyMoment): MomentMove[] {
   const m = moment.mistake;
   const move = moveLabel(m.ply + 1, m.san);

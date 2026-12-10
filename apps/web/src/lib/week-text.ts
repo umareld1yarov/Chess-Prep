@@ -1,4 +1,3 @@
-import type { GiftTrend } from '@chess-prep/engine';
 import { plural } from './format';
 
 const DAY_MS = 24 * 60 * 60 * 1000;
@@ -35,23 +34,4 @@ export function weekVerdict(games: number, trainedDays: number): string {
   }
   if (trainedDays >= 5) return 'Почти каждый день с тренировкой — отличный ритм, держите его.';
   return 'Играли и тренировались — держите ритм: короткая тренировка каждый день.';
-}
-
-/** Подарки соперника за неделю: «— 78 упущено. После каждого его хода…» или «почти все забираете». */
-export function giftsNote({ total, punished }: { total: number; punished: number }): string {
-  const missed = total - punished;
-  if (missed * 5 <= total) return '— почти все его ошибки вы наказываете.';
-  return `— ${missed} упущено. После каждого его хода спросите себя: что он оставил без защиты?`;
-}
-
-const share = (g: { total: number; punished: number }) =>
-  `${Math.round((g.punished / g.total) * 100)}%`;
-
-/** «Лучше, чем за 4 недели до этого: было 52%, стало 70%»; мало данных — пусто. */
-export function giftsTrendText(t: GiftTrend): string | null {
-  if (t.trend === null) return null;
-  const numbers = `было ${share(t.earlier)}, стало ${share(t.recent)}`;
-  if (t.trend === 'better') return `Лучше, чем за 4 недели до этого: ${numbers}.`;
-  if (t.trend === 'worse') return `Хуже, чем за 4 недели до этого: ${numbers}.`;
-  return `За 4 недели до этого ${numbers}: разница пока может быть случайной.`;
 }

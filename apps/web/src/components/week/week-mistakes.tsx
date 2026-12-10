@@ -3,12 +3,14 @@
 import { useState } from 'react';
 import Link from 'next/link';
 import type { WeekMistake } from '@chess-prep/engine';
+import { MoveChips } from '@/components/analysis/move-chip';
 import { StaticBoard, type BoardArrow } from '@/components/analysis/static-board';
 import { MistakeBoard } from '@/components/report/mistake-list';
 import { KIND_LABEL } from '@/components/report/mistake-row';
 import { sanToUci } from '@/lib/analysis/variation';
 import { ARROW_BEST, ARROW_PLAYED } from '@/lib/board-style';
-import { figurine, figurineText } from '@/lib/figurine';
+import { figurineText } from '@/lib/figurine';
+import { mistakeMoves } from '@/lib/last-game-text';
 import { formatDate, TIME_CLASS_LABEL } from '@/lib/format';
 import type { ReportQuery } from '@/lib/load-report';
 import { MOTIF_HEADLINE, motifSentence } from '@/lib/motif-text';
@@ -35,7 +37,6 @@ export function WeekMistakes({ items, query }: { items: WeekMistake[]; query: Re
       <ol className="grid gap-4 md:grid-cols-3">
         {items.map((w) => {
           const m = w.mistake;
-          const move = `${m.moveNumber}${m.color === 'white' ? '.' : '…'} ${m.san}`;
           const what = motifSentence(m.motif, m.san);
           return (
             <li
@@ -56,18 +57,11 @@ export function WeekMistakes({ items, query }: { items: WeekMistake[]; query: Re
                   <span className={m.kind === 'blunder' ? 'text-loss' : 'text-amber-700'}>
                     {KIND_LABEL[m.kind]}
                   </span>{' '}
-                  {figurine(move)} · против {w.opponent},{' '}
-                  {TIME_CLASS_LABEL[w.timeClass].toLowerCase()}, {formatDate(w.playedAt)}
+                  · {w.opponent} · {TIME_CLASS_LABEL[w.timeClass].toLowerCase()} ·{' '}
+                  {formatDate(w.playedAt)}
                 </p>
-                <p className="text-sm leading-relaxed text-stone-700">
-                  {what && `${figurineText(what)} `}
-                  {m.bestSan && (
-                    <>
-                      Лучше — <span className="font-medium text-win">{figurine(m.bestSan)}</span>{' '}
-                      (зелёная стрелка).
-                    </>
-                  )}
-                </p>
+                <MoveChips moves={mistakeMoves(m)} />
+                {what && <p className="text-sm text-stone-700">{figurineText(what)}</p>}
               </div>
               <div className="flex flex-wrap gap-2">
                 <button

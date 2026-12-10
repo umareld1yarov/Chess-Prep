@@ -6,7 +6,8 @@ import { Icon } from '@/components/icons';
 import { sanToUci } from '@/lib/analysis/variation';
 import { ARROW_BEST, ARROW_PLAYED } from '@/lib/board-style';
 import { figurineText } from '@/lib/figurine';
-import { formatDate, moveLabel, plural, TIME_CLASS_LABEL } from '@/lib/format';
+import { mistakeMoves } from '@/lib/last-game-text';
+import { formatDate, plural, TIME_CLASS_LABEL } from '@/lib/format';
 import { MOTIF_HABIT, MOTIF_LABEL, motifSentence } from '@/lib/motif-text';
 import type { Perspective } from '@/lib/perspective';
 import { moveUrl } from './mistake-row';
@@ -90,14 +91,7 @@ export function HabitHero({
           <p className="text-sm text-muted">
             {formatDate(m.playedAt)} · {TIME_CLASS_LABEL[m.timeClass].toLowerCase()}
           </p>
-          <MoveChips
-            moves={[
-              { who: WHO[perspective], move: moveLabel(m.ply + 1, m.san), tone: 'bad' },
-              ...(m.bestSan
-                ? [{ who: 'Лучше', move: moveLabel(m.ply + 1, m.bestSan), tone: 'good' } as const]
-                : []),
-            ]}
-          />
+          <MoveChips moves={mistakeMoves(m, WHO[perspective])} />
           {what && <p className="text-[15px] text-stone-700">{figurineText(what)}</p>}
         </div>
         <div className="mt-1 flex flex-wrap items-center gap-x-5 gap-y-3">
