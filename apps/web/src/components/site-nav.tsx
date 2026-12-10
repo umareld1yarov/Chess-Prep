@@ -4,6 +4,7 @@ import Link from 'next/link';
 import { usePathname, useSearchParams } from 'next/navigation';
 import { Suspense } from 'react';
 import { navHref } from '@/lib/nav-query';
+import { GuestNicks } from './guest-nicks';
 import { cn } from '@/lib/utils';
 import { PERSPECTIVE_TEXT } from '@/lib/perspective';
 import type { Theme } from '@/lib/theme';
@@ -63,7 +64,12 @@ export function SiteNav(props: NavProps) {
 function NavWithNicks(props: NavProps) {
   const pathname = usePathname();
   const params = useSearchParams();
-  return <NavView {...props} href={(path) => navHref(path, pathname, params, props.signedIn)} />;
+  return (
+    <>
+      {!props.signedIn && <GuestNicks pathname={pathname} params={params} />}
+      <NavView {...props} href={(path) => navHref(path, pathname, params, props.signedIn)} />
+    </>
+  );
 }
 
 function NavView({ signedIn, theme, href }: NavProps & { href: (path: string) => string }) {
