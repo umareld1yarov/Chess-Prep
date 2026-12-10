@@ -70,17 +70,14 @@ export async function ScoutContent({ accounts }: { accounts: PlayerAccount[] }) 
         </ol>
       ) : (
         <p className="rounded-xl border border-stone-200 bg-sheet p-5 text-[15px]">
-          Явных дыр соперник не найдёт: ни провальных дебютов, ни частой привычки, ни проблем со
-          временем. Держите уровень и разбирайте свежие партии.
+          Явных дыр соперник не найдёт. Держите уровень и разбирайте свежие партии.
         </p>
       )}
 
       <section className="grid gap-3 rounded-xl border border-felt/30 bg-felt-soft p-5">
         <h2 className="text-lg font-semibold">Сыграть против себя</h2>
         <p className="max-w-3xl text-sm text-stone-700">
-          Бот играет ваши дебюты вашими же ходами из партий, дальше — с вашей силой и вашей частотой
-          ошибок. Так против вас сыграет соперник, который подготовился. Найдите, как наказать
-          собственные привычки.
+          Бот играет ваши дебюты и ошибается, как вы, — найдите, как наказать свои привычки.
         </p>
         <div className="flex flex-wrap gap-3">
           <Link href={drillHref(self, undefined, 'game')} className={PRIMARY}>

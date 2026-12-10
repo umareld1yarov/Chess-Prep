@@ -51,7 +51,7 @@ function steerFact(report: RepertoireReport, query: ReportQuery): ScoutFact | nu
     text:
       `${where}: ${WHO[color]}, ${TIME_CLASS_LABEL[timeClass].toLowerCase()} — набираете ` +
       `${percent(w.stats.score)} против обычных ${percent(w.baseline)} (${gamesLabel(w.stats.games)}).`,
-    fix: 'Сыграйте эту линию против себя — увидите, чем вас там бьют, и подготовьте ответ.',
+    fix: 'Сыграйте её против себя и подготовьте ответ.',
     action: {
       label: 'Прогнать против себя',
       href: drillHref(self, { timeClass, myColor: OPPOSITE[color] }),
@@ -91,7 +91,7 @@ function habitFact(mistakes: MistakeReport, query: ReportQuery): ScoutFact | nul
     kind: 'habit',
     title: 'На чём будут ловить',
     text: `Вы ${MOTIF_HABIT.self[type]}: ${timesText(count, games)}.`,
-    fix: 'Готовый соперник будет создавать именно такие моменты. Перед каждым ходом — «шах, взятие, угроза».',
+    fix: 'Перед каждым ходом: шах, взятие, угроза.',
     action: {
       label: 'Тренировать эту привычку',
       href: trainHref(query, { focus: group ?? 'blunders' }),
@@ -119,7 +119,7 @@ function timeFact(time: TimeReport, mainTimeClass: TimeClass | null, query: Repo
     kind: 'time',
     title: 'Затянут по времени',
     text: `${parts.join(', ')}.`.replace(/^в/, 'В'),
-    fix: 'Соперник будет играть быстро и усложнять. Меньше думайте в дебюте, оставляйте запас на конец.',
+    fix: 'Меньше думайте в дебюте — оставляйте запас на конец.',
     action: { label: 'Ошибки в цейтноте', href: trainHref(query, { focus: 'time' }) },
   } satisfies ScoutFact;
 }
@@ -134,7 +134,7 @@ function giftFact(gifts: Gifts | undefined, query: ReportQuery): ScoutFact | nul
     text:
       `Ошибки соперников вы наказываете в ${percent(gifts.punished / gifts.total)} случаев: ` +
       `упущено ${missed} из ${gifts.total}.`,
-    fix: 'Против вас выгодно обострять: даже если соперник ошибётся, вы можете не заметить. После каждого его хода спрашивайте: что он оставил без защиты?',
+    fix: 'После каждого его хода: что он оставил без защиты?',
     action: { label: 'Подарки соперника', href: trainHref(query, { focus: 'gift' }) },
   };
 }
@@ -147,7 +147,7 @@ function tiltFact(tilt: TiltReport): ScoutFact | null {
     text:
       `Сразу после поражения вы набираете ${percent(tilt.afterLoss.score)} вместо обычных ` +
       `${percent(tilt.baseline)}.`,
-    fix: 'Проиграли — перерыв 10–15 минут. Реванш сразу играет на руку сопернику.',
+    fix: 'Проиграли — перерыв 10–15 минут, а не реванш.',
   };
 }
 

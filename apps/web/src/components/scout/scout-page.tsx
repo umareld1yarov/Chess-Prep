@@ -23,8 +23,7 @@ export async function ScoutPage({ searchParams }: { searchParams: Promise<QueryP
           Как вас будут готовить соперники
         </h1>
         <p className="max-w-3xl text-muted">
-          Соперник откроет ваши партии — здесь или в Insights площадки — и увидит то же, что ниже:
-          куда вас вести, на чём ловить и когда давить. Закройте эти дыры раньше него.
+          Это увидит соперник в ваших партиях. Закройте дыры раньше него.
         </p>
       </header>
       {parsed.kind === 'ok' ? (
