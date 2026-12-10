@@ -91,3 +91,21 @@ describe('weekTraining', () => {
     expect(week).toMatchObject({ attempts: 3, solved: 2 });
   });
 });
+
+describe('weekGames: самые дорогие без повторов', () => {
+  it('тот же упущенный ход два хода подряд — одна ошибка недели', () => {
+    // Мат Легаля: 5. Nxe5! был и после h3, и после a3.
+    const moves = ['e4', 'e5', 'Nf3', 'd6', 'Bc4', 'Bg4', 'Nc3', 'g6', 'h3', 'a6', 'a3'];
+    const quiet: MoveEval[] = [30, 30, 30, 40, 40, 50, 50].map((cp) => ({ cp }));
+    const evals: MoveEval[] = [
+      ...quiet,
+      { mate: 3 },
+      { cp: 0, best: 'f3e5' },
+      { mate: 3 },
+      { cp: 0, best: 'f3e5' },
+    ];
+    const week = weekGames([makeGame({ playedAt: NOW - DAY, moves, evals })], HERO, NOW);
+    expect(week.blunders).toBe(2);
+    expect(week.costliest.map((c) => c.mistake.ply)).toEqual([8]);
+  });
+});
