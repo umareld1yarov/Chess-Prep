@@ -19,8 +19,10 @@ export interface ConvertItem {
   harder: BotStyle;
   habits: TimeHabits;
   url: string;
-  /** Что было в партии: против кого, какой перевес, что сыграли и чем кончилось. */
-  intro: string;
+  /** «Против X (1348) · 10 дек.» */
+  meta: string;
+  /** Что было в партии: какой перевес, что сыграли и чем кончилось. */
+  headline: string;
 }
 
 const RESULT_TEXT: Record<GameResult['winner'], string> = {
@@ -52,8 +54,8 @@ export function ConvertSession({ items, back }: { items: ConvertItem[]; back: st
         </p>
         <p className="text-sm text-muted">
           {won === results.length
-            ? 'Все выигранные позиции доведены. В партиях — так же: упрощайте, меняйте фигуры, не спешите.'
-            : 'Где не получилось — посмотрите разбор после партии: какой ход отдал перевес. Через пару дней попробуйте снова.'}
+            ? 'В партиях — так же: упрощайте, меняйте фигуры, не спешите.'
+            : 'Где не вышло — смотрите разбор после партии. Через пару дней — ещё раз.'}
         </p>
         <div className="flex flex-wrap gap-2">
           <Button
@@ -78,7 +80,7 @@ export function ConvertSession({ items, back }: { items: ConvertItem[]; back: st
 
   return (
     <div className="grid gap-4">
-      <div className="flex gap-1" aria-hidden>
+      <div className="flex gap-1" role="img" aria-label={`Позиция ${index + 1} из ${items.length}`}>
         {items.map((it, i) => (
           <span
             key={it.id}
@@ -95,25 +97,21 @@ export function ConvertSession({ items, back }: { items: ConvertItem[]; back: st
           />
         ))}
       </div>
-      <p className="text-sm text-muted">
-        Позиция {index + 1} из {items.length}
-      </p>
-      <p className="max-w-3xl text-[15px] leading-relaxed">
-        {current.intro}{' '}
-        <a
-          href={moveUrl({ url: current.url, ply: current.startMoves.length })}
-          target="_blank"
-          rel="noreferrer"
-          className="font-medium text-felt underline decoration-felt/40 underline-offset-2 hover:decoration-felt"
-        >
-          Партия, ход {Math.floor(current.startMoves.length / 2) + 1} ↗
-        </a>
-      </p>
-      <p className="max-w-3xl text-sm text-muted">
-        Цель — поставить мат; ничья (пат, повторение) — перевес не доведён. Бот играет силы{' '}
-        {current.opponentName}
-        {current.like.fromGames ? ' и ошибается так же часто, как он' : ''}.
-      </p>
+      <div className="grid max-w-3xl gap-1">
+        <p className="text-[15px] font-medium">{current.headline}</p>
+        <p className="text-sm text-muted">
+          {current.meta} ·{' '}
+          <a
+            href={moveUrl({ url: current.url, ply: current.startMoves.length })}
+            target="_blank"
+            rel="noreferrer"
+            className="text-felt underline decoration-felt/40 underline-offset-2 hover:decoration-felt"
+          >
+            партия ↗
+          </a>{' '}
+          · цель — мат, ничья не в счёт
+        </p>
+      </div>
       {done && (
         <div className="flex flex-wrap items-center gap-3 rounded-lg border border-stone-200 bg-stone-50 px-4 py-3">
           <span className={cn('font-semibold', results[index] === 'me' ? 'text-win' : 'text-loss')}>

@@ -29,8 +29,7 @@ export default async function ConvertPage({ searchParams }: { searchParams: Sear
         </Link>
         <h1 className="text-2xl font-semibold tracking-tight sm:text-3xl">Доведи до победы</h1>
         <p className="max-w-2xl text-muted">
-          Позиции из ваших партий, где был выигрыш, а партия кончилась ничьей или поражением.
-          Доиграйте их до победы против бота силы того соперника.
+          Ваши упущенные победы: доиграйте их против бота силы того соперника.
         </p>
       </header>
       {parsed.kind === 'ok' ? (

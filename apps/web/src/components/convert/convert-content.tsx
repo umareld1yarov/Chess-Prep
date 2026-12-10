@@ -12,7 +12,7 @@ import { opponentLike } from '@/lib/replay';
 import { ConvertSession, type ConvertItem } from './convert-session';
 
 const OPPOSITE = { white: 'black', black: 'white' } as const satisfies Record<Color, Color>;
-const ENDED = { draw: 'ничьей', loss: 'поражением' } as const;
+const ENDED = { draw: 'ничья', loss: 'поражение' } as const;
 
 /** Упущенные победы → позиции перед ходом, с которого ушёл перевес, и бот силы того соперника. */
 export async function ConvertContent({
@@ -42,11 +42,10 @@ export async function ConvertContent({
           harder: harderStyle(like.rating),
           habits,
           url: t.url,
-          intro:
-            `Партия против ${game[opponent].username}${rating ? ` (${rating})` : ''}, ` +
-            `${formatDate(t.playedAt)} Здесь у вас был ${t.eval.mate !== undefined ? '' : 'перевес '}${advantage(t.eval, t.color)}. ` +
-            `В партии вы сыграли ${figurine(moveLabel(t.ply + 1, t.playedSan))}, перевес ушёл, ` +
-            `и партия кончилась ${ENDED[t.result]}.`,
+          meta: `Против ${game[opponent].username}${rating ? ` (${rating})` : ''} · ${formatDate(t.playedAt)}`,
+          headline:
+            `Был ${t.eval.mate !== undefined ? '' : 'перевес '}${advantage(t.eval, t.color)}. ` +
+            `В партии — ${figurine(moveLabel(t.ply + 1, t.playedSan))}, итог — ${ENDED[t.result]}.`,
         };
       }),
     )
