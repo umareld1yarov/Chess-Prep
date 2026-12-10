@@ -14,12 +14,10 @@ import { timeControlLabel } from '@/lib/bot/clock';
 import { replayClocks, replayPly } from '@/lib/replay-params';
 
 const WAS = {
-  blunder: 'был зевок',
-  mistake: 'была ошибка',
-  inaccuracy: 'была неточность',
+  blunder: 'зевок',
+  mistake: 'ошибка',
+  inaccuracy: 'неточность',
 } as const;
-/** «9 дек. 2026 г.» уже кончается точкой — вторую не ставим. */
-const sentenceEnd = (s: string) => (s.endsWith('.') ? s : `${s}.`);
 const OPPOSITE = { white: 'black', black: 'white' } as const satisfies Record<Color, Color>;
 
 /** Своя партия до выбранного момента → доска против бота силы того соперника. */
@@ -53,22 +51,24 @@ export async function ReplayContent({
 
   return (
     <div className="grid gap-4">
-      <p className="max-w-3xl text-sm text-muted">
-        Партия против {name}
-        {rating ? ` (${rating})` : ''}, {TIME_CLASS_LABEL[game.timeClass].toLowerCase()},{' '}
-        {sentenceEnd(formatDate(game.playedAt))} Позиция перед вашим ходом{' '}
-        {played && (
-          <>
-            {figurine(moveLabel(ply + 1, played))}
-            {mistake && ` — в партии это ${WAS[mistake.kind]}`}
-          </>
-        )}
-        . Найдите ход лучше и доиграйте против бота его силы
-        {like.fromGames ? ', который ошибается так же часто, как он' : ''}.
-        {clocks
-          ? ' Часы — как были в партии в этот момент.'
-          : ' В партии не было часов — играем без них.'}
-      </p>
+      <div className="grid gap-1">
+        <p className="text-[15px] font-medium text-ink">
+          {played ? (
+            <>
+              В партии — {figurine(moveLabel(ply + 1, played))}
+              {mistake && `, ${WAS[mistake.kind]}`}. Найдите ход лучше и доиграйте.
+            </>
+          ) : (
+            'Доиграйте с этой позиции.'
+          )}
+        </p>
+        <p className="text-sm text-muted">
+          Против {name}
+          {rating ? ` (${rating})` : ''} · {TIME_CLASS_LABEL[game.timeClass].toLowerCase()} ·{' '}
+          {formatDate(game.playedAt)}
+          {clocks ? '' : ' · без часов'}
+        </p>
+      </div>
       <BotGame
         key={`${game.id}-${ply}`}
         myColor={color}
