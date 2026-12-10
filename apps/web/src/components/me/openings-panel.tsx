@@ -1,41 +1,11 @@
 import type { RepertoireReport } from '@chess-prep/engine';
+import { mergeOpenings } from '@/lib/openings-merge';
 import { openingNameRu } from '@/lib/opening-names';
 import { gamesLabel, percent } from '@/lib/format';
 import { cn } from '@/lib/utils';
 import { NoData, Panel } from './panel';
 
 const MAX_ROWS = 4;
-/** Меньше партий в дебюте — разница с обычным результатом случайна. */
-const MIN_GAMES = 5;
-
-interface Row {
-  name: string;
-  games: number;
-  points: number;
-}
-
-/** Дебюты всех контролей и обоих цветов вместе: партии и очки по названию семейства. */
-function mergeOpenings(report: RepertoireReport): { rows: Row[]; baseline: number | null } {
-  const by = new Map<string, Row>();
-  let games = 0;
-  let points = 0;
-  for (const s of report.sections) {
-    for (const o of s.openings) {
-      const p = o.stats.wins + o.stats.draws / 2;
-      games += o.stats.games;
-      points += p;
-      const row = by.get(o.name) ?? { name: o.name, games: 0, points: 0 };
-      row.games += o.stats.games;
-      row.points += p;
-      by.set(o.name, row);
-    }
-  }
-  const rows = [...by.values()]
-    .filter((r) => r.games >= MIN_GAMES)
-    .sort((a, b) => b.games - a.games)
-    .slice(0, MAX_ROWS);
-  return { rows, baseline: games > 0 ? points / games : null };
-}
 
 /** Самые частые дебюты: ваш результат в них против обычного. */
 export function OpeningsPanel({
@@ -45,7 +15,7 @@ export function OpeningsPanel({
   report: RepertoireReport;
   moreHref: string;
 }) {
-  const { rows, baseline } = mergeOpenings(report);
+  const { rows, baseline } = mergeOpenings(report, MAX_ROWS);
   return (
     <Panel icon="book" title="Дебюты" more={{ href: moreHref, label: 'Все дебюты' }}>
       {rows.length === 0 || baseline === null ? (

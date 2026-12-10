@@ -1,7 +1,16 @@
 import type { ReportQuery } from '@/lib/load-report';
 
 /** Подробные разделы отчёта: открываются вместо дашборда по ?view=…. У соперника нет прогресса. */
-export const DETAIL_VIEWS = ['mistakes', 'progress', 'time', 'tilt', 'openings'] as const;
+export const DETAIL_VIEWS = [
+  'mistakes',
+  'progress',
+  'effect',
+  'time',
+  'tilt',
+  'openings',
+  'wins',
+  'brilliant',
+] as const;
 export type DetailView = (typeof DETAIL_VIEWS)[number];
 
 export const DETAIL_TITLE: Record<DetailView, string> = {
@@ -10,6 +19,9 @@ export const DETAIL_TITLE: Record<DetailView, string> = {
   time: 'Игра со временем',
   tilt: 'После поражения',
   openings: 'Дебюты',
+  effect: 'Тренировка работает?',
+  wins: 'Упущенные победы',
+  brilliant: 'Блестящие ходы',
 };
 
 /** Сколько последних партий разбирать: выбор вверху дашборда. */

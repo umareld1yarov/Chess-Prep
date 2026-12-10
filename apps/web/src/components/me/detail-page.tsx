@@ -9,6 +9,8 @@ import { TiltCard } from '@/components/report/tilt-card';
 import { TimeCard } from '@/components/report/time-card';
 import type { LoadedReport } from '@/lib/load-report';
 import { PERSPECTIVE_TEXT, type Perspective } from '@/lib/perspective';
+import { BrilliantPanel } from './brilliant-panel';
+import { MissedWinsPanel } from './missed-wins-panel';
 import { DETAIL_TITLE, type DetailView } from './views';
 
 /** Показатели прогресса, по которым в плане недели есть задача: «blitz:blunders». */
@@ -66,6 +68,22 @@ export function DetailPage({
       {view === 'tilt' && <TiltCard tilt={data.tilt} perspective={perspective} />}
       {view === 'openings' && (
         <ReportView report={data.report} perspective={perspective} {...(self && { trainHref })} />
+      )}
+      {view === 'wins' && (
+        <MissedWinsPanel
+          report={data.missedWins}
+          perspective={perspective}
+          rows={Infinity}
+          {...(self && { trainHref: `${trainHref}&focus=convert` })}
+        />
+      )}
+      {view === 'brilliant' && (
+        <BrilliantPanel
+          brilliant={data.brilliant}
+          perspective={perspective}
+          max={Infinity}
+          {...(self && { trainHref: `${trainHref}&focus=sacrifice` })}
+        />
       )}
       {after}
     </div>

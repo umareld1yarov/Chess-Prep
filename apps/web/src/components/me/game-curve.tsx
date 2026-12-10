@@ -10,6 +10,14 @@ const WHAT = {
   opponent: { blunder: 'его зевок', mistake: 'его ошибка' },
 } as const;
 
+/** Номер ключевого момента на графике: нажатие показывает его доску. */
+export interface CurveBadge {
+  ply: number;
+  label: string;
+  good: boolean;
+  active: boolean;
+}
+
 const markTitle = (m: CurveMark) =>
   `${moveLabel(m.ply + 1, figurine(m.san))} — ${WHAT[m.side][m.kind]}`;
 
@@ -17,7 +25,18 @@ const markTitle = (m: CurveMark) =>
  * Ход партии одной линией: выше середины — перевес у вас, ниже — у соперника. Точки — ошибки
  * и зевки: ваши красные, соперника серые; зевок — закрашенная точка, ошибка — кольцо.
  */
-export function GameCurveChart({ curve, id }: { curve: GameCurve; id: string }) {
+export function GameCurveChart({
+  curve,
+  id,
+  badges = [],
+  onBadge,
+}: {
+  curve: GameCurve;
+  id: string;
+  /** Ключевые моменты партии номерами поверх точек. */
+  badges?: CurveBadge[];
+  onBadge?: (ply: number) => void;
+}) {
   const { points, marks } = curve;
   const last = Math.max(1, points.length - 1);
   const x = (i: number) => (i / last) * W;
@@ -79,6 +98,29 @@ export function GameCurveChart({ curve, id }: { curve: GameCurve; id: string }) 
               top: `${(1 - (points[m.ply] ?? 0.5)) * 100}%`,
             }}
           />
+        ))}
+        {badges.map((b) => (
+          <button
+            key={b.ply}
+            type="button"
+            onClick={() => onBadge?.(b.ply)}
+            aria-label={`Момент ${b.label}`}
+            aria-pressed={b.active}
+            className={cn(
+              'absolute flex h-5 w-5 -translate-x-1/2 -translate-y-1/2 items-center justify-center rounded-full border-2 text-[11px] font-semibold tabular-nums transition-transform',
+              b.active
+                ? 'scale-110 border-ink bg-ink text-sheet'
+                : b.good
+                  ? 'border-win bg-sheet text-win hover:scale-110'
+                  : 'border-loss bg-sheet text-loss hover:scale-110',
+            )}
+            style={{
+              left: `${(b.ply / last) * 100}%`,
+              top: `${(1 - (points[b.ply] ?? 0.5)) * 100}%`,
+            }}
+          >
+            {b.label}
+          </button>
         ))}
       </div>
       {marks.length > 0 && (

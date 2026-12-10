@@ -105,7 +105,16 @@ export function LastGamePanel({
               </Chip>
             )}
           </ul>
-          {game.curve && <GameCurveChart curve={game.curve} id={game.gameId} />}
+          {game.moments.length > 0 ? (
+            <LastGameMoments game={game} query={query} habit={habit} trainHref={trainHref} />
+          ) : (
+            <>
+              {game.curve && <GameCurveChart curve={game.curve} id={game.gameId} />}
+              <p className="text-sm text-muted">
+                Ни вы, ни соперник всерьёз не ошиблись — чистая партия.
+              </p>
+            </>
+          )}
           {positions > 0 && (
             <Link
               href={`${trainHref}&game=${encodeURIComponent(game.gameId)}`}
@@ -114,13 +123,6 @@ export function LastGamePanel({
               Решить ошибки этой партии · {positions}
               <Icon name="chevron" className="h-4 w-4" />
             </Link>
-          )}
-          {game.moments.length > 0 ? (
-            <LastGameMoments game={game} query={query} habit={habit} trainHref={trainHref} />
-          ) : (
-            <p className="text-sm text-muted">
-              Ни вы, ни соперник всерьёз не ошиблись — чистая партия.
-            </p>
           )}
         </>
       ) : (

@@ -20,7 +20,7 @@ export function MiniBoard({ fen, orientation }: { fen: string; orientation: Colo
   return (
     <div
       aria-hidden
-      className="grid h-11 w-11 shrink-0 grid-cols-8 overflow-hidden rounded-md text-[6px] leading-none"
+      className="grid h-11 w-11 shrink-0 grid-cols-8 grid-rows-8 overflow-hidden rounded-md text-[6px] leading-none"
     >
       {rows.flatMap((row, r) =>
         row.map((piece, c) => (

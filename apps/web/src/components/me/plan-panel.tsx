@@ -1,5 +1,6 @@
-import type { PlanTask, WeeklyPlan } from '@chess-prep/engine';
+import type { MotifGroup, PlanTask, WeeklyPlan } from '@chess-prep/engine';
 import Link from 'next/link';
+import type { ReactNode } from 'react';
 import { Icon } from '@/components/icons';
 import { taskText } from '@/components/report/plan-task-text';
 import { figurineText } from '@/lib/figurine';
@@ -29,8 +30,11 @@ function Task({
   index,
   trainHref,
   detailHref,
+  extra,
 }: {
   task: PlanTask;
+  /** Под задачей: пример главной ошибки. */
+  extra?: ReactNode;
   /** Номер по важности: первая задача стоит больше всего очков. */
   index: number;
   trainHref: string;
@@ -51,7 +55,7 @@ function Task({
       : `${trainHref}&focus=${text.focus}`
     : detail && detailHref(detail);
   return (
-    <li className="grid grid-cols-[20px_1fr] items-center gap-x-3 py-3 sm:grid-cols-[20px_1fr_auto]">
+    <li className="grid grid-cols-[20px_1fr] items-center gap-x-3 py-3 @sm:grid-cols-[20px_1fr_auto]">
       <span
         className={cn(
           'self-start pt-0.5 text-sm tabular-nums',
@@ -69,12 +73,13 @@ function Task({
       {href && (
         <Link
           href={href}
-          className="col-start-2 mt-2 inline-flex w-fit items-center gap-0.5 rounded-md border border-stone-200 px-3 py-1.5 text-sm font-medium whitespace-nowrap hover:bg-stone-50 sm:col-start-auto sm:mt-0"
+          className="col-start-2 mt-2 inline-flex w-fit items-center gap-0.5 rounded-md border border-stone-200 px-3 py-1.5 text-sm font-medium whitespace-nowrap hover:bg-stone-50 @sm:col-start-auto @sm:mt-0"
         >
           {text.focus ? 'Тренировать' : 'Партии'}
           <Icon name="chevron" className="h-4 w-4" />
         </Link>
       )}
+      {extra && <div className="col-start-2 @sm:col-span-2">{extra}</div>}
     </li>
   );
 }
@@ -85,9 +90,12 @@ export function PlanPanel({
   now,
   trainHref,
   detailHref,
+  habit,
 }: {
   plan: WeeklyPlan;
   now: number;
+  /** Пример главной ошибки — под задачей её темы (раньше отдельная карточка). */
+  habit?: { group: MotifGroup | null; example: ReactNode };
   trainHref: string;
   detailHref: (view: DetailView) => string;
 }) {
@@ -111,7 +119,7 @@ export function PlanPanel({
             : 'Явных слабостей пока не видно — данных мало. Сыграйте ещё партий, и план появится.'}
         </NoData>
       ) : (
-        <ul className="-my-3 divide-y divide-stone-200">
+        <ul className="@container -my-3 divide-y divide-stone-200">
           {plan.tasks.map((task, i) => (
             <Task
               key={`${task.kind}-${i}`}
@@ -119,6 +127,9 @@ export function PlanPanel({
               index={i + 1}
               trainHref={trainHref}
               detailHref={detailHref}
+              {...(habit &&
+                task.kind === 'motif' &&
+                task.group === habit.group && { extra: habit.example })}
             />
           ))}
         </ul>

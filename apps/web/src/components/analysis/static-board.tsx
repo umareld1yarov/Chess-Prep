@@ -37,7 +37,7 @@ export function StaticBoard({
     <div
       role="img"
       aria-label="Позиция на доске"
-      className="relative grid aspect-square w-full grid-cols-8 overflow-hidden rounded-[6px]"
+      className="relative grid aspect-square w-full grid-cols-8 grid-rows-8 overflow-hidden rounded-[6px]"
     >
       {rows.flatMap((row, r) =>
         row.map((piece, c) => {

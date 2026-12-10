@@ -13,26 +13,20 @@ import {
   type PlayerAccount,
 } from '@chess-prep/engine';
 import { AnalyzeButton } from '@/components/report/analyze-button';
-import { HabitHero } from '@/components/report/habit-hero';
 import { accountsToQuery, loadReport } from '@/lib/load-report';
+import { meTiles, type TileKey } from '@/lib/me-tiles';
 import { nextGameTip } from '@/lib/next-game';
 import { habitStats } from '@/lib/scout';
 import { getAdminDb } from '@/lib/supabase/server';
 import { positionGame } from '@/lib/training-focus';
 import { loadUserTraining } from '@/lib/user-training';
-import { BrilliantPanel } from './brilliant-panel';
-import { MissedWinsPanel } from './missed-wins-panel';
 import { DetailPage } from './detail-page';
 import { EffectPanel } from './effect-panel';
+import { HabitExample, habitExampleGroup } from './habit-example';
 import { LastGamePanel } from './last-game-panel';
 import { MeHeader } from './me-header';
-import { MistakesPanel } from './mistakes-panel';
-import { OpeningsPanel } from './openings-panel';
 import { PlanPanel } from './plan-panel';
-import { ProgressPanel } from './progress-panel';
-import { LinkBanner } from './link-banner';
-import { TiltPanel } from './tilt-panel';
-import { TimePanel } from './time-panel';
+import { StatTiles } from './stat-tiles';
 import { TodayPanel } from './today-panel';
 import { meHref, type DetailView, type MeParams, type PeriodLimit } from './views';
 
@@ -50,7 +44,7 @@ export async function MyGame({
   game?: string;
 }) {
   const [data, user] = await Promise.all([loadReport(accounts, 'self', limit), loadUserTraining()]);
-  const { report, mistakes, progress, tilt, time } = data;
+  const { report, mistakes, tilt, time } = data;
   const query = accountsToQuery(accounts);
   const params: MeParams = { query, ...(limit && { limit }) };
   const detailHref = (v: DetailView) => meHref(params, { view: v });
@@ -74,7 +68,7 @@ export async function MyGame({
         plan={plan}
         trainHref={trainHref}
         backHref={meHref(params)}
-        {...(view === 'progress' && { after: effect })}
+        {...((view === 'progress' || view === 'effect') && { after: effect })}
       />
     );
   }
@@ -99,6 +93,13 @@ export async function MyGame({
   const gameHref = (id: string) =>
     `${meHref(params, id === recent[0]?.gameId ? {} : { game: id })}#last-game`;
   const lastPositions = last ? positions.filter((p) => positionGame(p) === last.gameId).length : 0;
+  const pageHref = (path: string) => `${path}?${new URLSearchParams({ ...query }).toString()}`;
+  const tileHref = (key: TileKey) =>
+    key === 'week'
+      ? pageHref('/me/week')
+      : key === 'scout'
+        ? pageHref('/me/scout')
+        : detailHref(key);
 
   return (
     <div className="grid gap-6">
@@ -116,60 +117,40 @@ export async function MyGame({
               autoStart
             />
           )}
-          {last && (
-            <LastGamePanel
-              game={last}
-              recent={recent}
-              gameHref={gameHref}
-              tip={tip}
-              query={query}
-              habit={habit}
-              trainHref={trainHref}
-              positions={lastPositions}
-            />
-          )}
-          <div className="grid gap-6 xl:grid-cols-[minmax(0,1fr)_minmax(0,1.25fr)]">
-            <TodayPanel daily={daily} attempts={user.attempts} trainHref={trainHref} />
-            <PlanPanel plan={plan} now={now} trainHref={trainHref} detailHref={detailHref} />
+          <div
+            className={
+              last
+                ? 'grid items-start gap-6 xl:grid-cols-[minmax(0,1fr)_minmax(300px,360px)]'
+                : 'grid gap-6 lg:grid-cols-2'
+            }
+          >
+            {last && (
+              <LastGamePanel
+                game={last}
+                recent={recent}
+                gameHref={gameHref}
+                tip={tip}
+                query={query}
+                habit={habit}
+                trainHref={trainHref}
+                positions={lastPositions}
+              />
+            )}
+            <div className="grid content-start gap-6">
+              <TodayPanel daily={daily} attempts={user.attempts} trainHref={trainHref} />
+              <PlanPanel
+                plan={plan}
+                now={now}
+                trainHref={trainHref}
+                detailHref={detailHref}
+                habit={{
+                  group: habitExampleGroup(mistakes),
+                  example: <HabitExample report={mistakes} />,
+                }}
+              />
+            </div>
           </div>
-          <HabitHero report={mistakes} perspective="self" trainHref={trainHref} />
-          <div className="grid gap-6 lg:grid-cols-2">
-            <LinkBanner
-              href={`/me/week?${new URLSearchParams({ ...query })}`}
-              icon="calendar"
-              title="Итоги недели"
-              text="Партии и тренировка за 7 дней, самые дорогие ошибки и что дальше."
-            />
-            <LinkBanner
-              href={`/me/scout?${new URLSearchParams({ ...query })}`}
-              icon="versus"
-              title="Как вас будут готовить соперники"
-              text="Куда вас поведут, на чём будут ловить — и партия против самого себя."
-            />
-          </div>
-          <div className="grid gap-6 xl:grid-cols-[minmax(0,1fr)_minmax(0,1.25fr)]">
-            <ProgressPanel
-              progress={progress}
-              weekly={data.weekly.weeks}
-              timeClass={data.weekly.timeClass}
-              moreHref={detailHref('progress')}
-            />
-            <MistakesPanel report={mistakes} moreHref={detailHref('mistakes')} />
-          </div>
-          {effect}
-          <div className="grid gap-6 md:grid-cols-2">
-            <MissedWinsPanel report={data.missedWins} trainHref={`${trainHref}&focus=convert`} />
-            <BrilliantPanel brilliant={data.brilliant} trainHref={`${trainHref}&focus=sacrifice`} />
-          </div>
-          <div className="grid gap-6 md:grid-cols-2 xl:grid-cols-3">
-            <TimePanel
-              time={time}
-              mainTimeClass={data.mainTimeClass}
-              moreHref={detailHref('time')}
-            />
-            <TiltPanel tilt={tilt} moreHref={detailHref('tilt')} />
-            <OpeningsPanel report={report} moreHref={detailHref('openings')} />
-          </div>
+          <StatTiles tiles={meTiles(data, now)} href={tileHref} />
         </>
       )}
     </div>

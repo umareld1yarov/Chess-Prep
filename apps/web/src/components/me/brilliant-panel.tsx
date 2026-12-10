@@ -28,15 +28,18 @@ export function BrilliantPanel({
   brilliant,
   trainHref,
   perspective = 'self',
+  max = MAX_ROWS,
 }: {
   brilliant: BrilliantReport;
+  /** Сколько ходов показать: на дашборде 3, в подробном разделе — все. */
+  max?: number;
   /** Тренировка упущенных жертв (только своя игра). */
   trainHref?: string;
   perspective?: Perspective;
 }) {
   const text = TEXT[perspective];
   const { played, missed } = brilliant;
-  const rows = [...played.slice(0, 2), ...missed].slice(0, MAX_ROWS);
+  const rows = [...played.slice(0, Math.max(2, max - missed.length)), ...missed].slice(0, max);
   return (
     <Panel icon="spark" iconClass="text-brass" title="Блестящие ходы">
       <div className="grid grid-cols-2 gap-3">

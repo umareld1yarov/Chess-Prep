@@ -44,8 +44,11 @@ export function MissedWinsPanel({
   report: r,
   trainHref,
   perspective = 'self',
+  rows = MAX_ROWS,
 }: {
   report: MissedWinsReport;
+  /** Сколько партий показать: на дашборде 3, в подробном разделе — все. */
+  rows?: number;
   /** Тренировка позиций, где перевес начал уходить (только своя игра). */
   trainHref?: string;
   perspective?: Perspective;
@@ -74,7 +77,7 @@ export function MissedWinsPanel({
           {r.missed.length === 0 ? (
             <NoData>{text.allWon}</NoData>
           ) : (
-            <MissedWinsList wins={r.missed.slice(0, MAX_ROWS)} perspective={perspective} />
+            <MissedWinsList wins={r.missed.slice(0, rows)} perspective={perspective} />
           )}
           {share >= TIP_SHARE && <p className="text-sm text-amber-800">{text.tip}</p>}
         </>
