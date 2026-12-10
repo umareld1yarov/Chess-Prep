@@ -74,7 +74,11 @@ export function StaticBoard({
   if (orientation === 'black') rows = rows.map((r) => [...r].reverse()).reverse();
   const files = orientation === 'white' ? FILES : [...FILES].reverse().join('');
   return (
-    <div className="relative grid aspect-square w-full grid-cols-8 overflow-hidden rounded-[6px]">
+    <div
+      role="img"
+      aria-label="Позиция на доске"
+      className="relative grid aspect-square w-full grid-cols-8 overflow-hidden rounded-[6px]"
+    >
       {rows.flatMap((row, r) =>
         row.map((piece, c) => {
           const light = (r + c) % 2 === 0;
