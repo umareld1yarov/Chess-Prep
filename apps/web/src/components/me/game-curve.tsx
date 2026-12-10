@@ -81,6 +81,9 @@ export function GameCurveChart({ curve, id }: { curve: GameCurve; id: string }) 
           />
         ))}
       </div>
+      {marks.length > 0 && (
+        <p className="sr-only">Ошибки по ходу партии: {marks.map(markTitle).join('; ')}.</p>
+      )}
       <figcaption className="flex flex-wrap items-center gap-x-4 gap-y-1 text-xs text-muted">
         <span>Ход партии: выше середины — перевес у вас</span>
         <span className="inline-flex items-center gap-1">

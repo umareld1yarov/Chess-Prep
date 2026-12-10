@@ -4,6 +4,8 @@ import { formatDate } from '@/lib/format';
 import { cn } from '@/lib/utils';
 
 const MARK = { win: '+', draw: '=', loss: '−' } as const;
+/** Для экранного диктора: символ «+ = −» он прочитал бы как «плюс» и «минус». */
+const OUTCOME_WORD = { win: 'Победа', draw: 'Ничья', loss: 'Поражение' } as const;
 const MARK_CLASS = { win: 'text-win', draw: 'text-stone-500', loss: 'text-loss' } as const;
 
 /** Переключатель свежих партий над «Последней партией»: сыграли несколько подряд — разберите любую. */
@@ -36,9 +38,10 @@ export function RecentGames({
                     : 'border-stone-200 bg-stone-50 text-stone-700 hover:border-stone-400',
                 )}
               >
-                <span className={cn('font-semibold', MARK_CLASS[g.outcome])}>
+                <span aria-hidden className={cn('font-semibold', MARK_CLASS[g.outcome])}>
                   {MARK[g.outcome]}
                 </span>
+                <span className="sr-only">{OUTCOME_WORD[g.outcome]}, соперник</span>
                 <span className="max-w-[8.5rem] truncate">{g.opponent}</span>
                 {!g.analyzed && (
                   <span className="text-muted" title="Ещё не разобрана">
