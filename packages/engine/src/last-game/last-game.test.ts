@@ -31,6 +31,21 @@ describe('keyMoments', () => {
     expect(moments?.[2]).toMatchObject({ replySan: 'Ba4', mistake: { san: 'a6' } });
   });
 
+  it('тот же лучший ход, упущенный два хода подряд, — один момент', () => {
+    // Мат Легаля: 5. Nxe5! был и после h3, и после a3 — один и тот же упущенный удар.
+    const moves = ['e4', 'e5', 'Nf3', 'd6', 'Bc4', 'Bg4', 'Nc3', 'g6', 'h3', 'a6', 'a3'];
+    const quiet: MoveEval[] = [30, 30, 30, 40, 40, 50, 50].map((cp) => ({ cp }));
+    const evals = [
+      ...quiet,
+      { mate: 3 },
+      { cp: 0, best: 'f3e5' },
+      { mate: 3 },
+      { cp: 0, best: 'f3e5' },
+    ];
+    const moments = keyMoments(makeGame({ moves, evals }), 'white');
+    expect(moments?.map((m) => [m.ply, m.mistake.bestSan])).toEqual([[8, 'Nxe5']]);
+  });
+
   it('один момент — самая дорогая своя ошибка', () => {
     const game = makeGame({ moves: MOVES, evals: EVALS });
     expect(keyMoments(game, 'white', 1)?.map((m) => m.ply)).toEqual([4]);

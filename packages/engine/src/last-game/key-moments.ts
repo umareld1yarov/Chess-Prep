@@ -55,19 +55,23 @@ export function keyMoments(game: Game, color: Color, max = MAX_MOMENTS): KeyMome
   const theirErrors = theirs.mistakes.filter(serious);
   const byPly = new Map(theirErrors.map((m) => [m.ply, m]));
 
-  const myMoments: KeyMoment[] = mine.mistakes
+  // Тот же лучший ход, упущенный и следующим ходом, — одна мысль: берём более дорогой раз.
+  const kept: Mistake[] = [];
+  for (const m of mine.mistakes
     .filter((m) => serious(m) && real(m))
-    .sort((a, b) => b.loss - a.loss)
-    .map((m) => {
-      const opponentError = byPly.get(m.ply - 1);
-      return {
-        kind: opponentError ? 'missed-punish' : 'my-error',
-        mistake: m,
-        ...(opponentError && { opponentError }),
-        fen: m.fenBefore,
-        ply: m.ply,
-      };
-    });
+    .sort((a, b) => b.loss - a.loss)) {
+    if (!kept.some((k) => k.bestSan === m.bestSan && Math.abs(k.ply - m.ply) === 2)) kept.push(m);
+  }
+  const myMoments: KeyMoment[] = kept.map((m) => {
+    const opponentError = byPly.get(m.ply - 1);
+    return {
+      kind: opponentError ? 'missed-punish' : 'my-error',
+      mistake: m,
+      ...(opponentError && { opponentError }),
+      fen: m.fenBefore,
+      ply: m.ply,
+    };
+  });
 
   const checks = punishChecks(
     game,
