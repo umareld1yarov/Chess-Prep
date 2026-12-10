@@ -1,7 +1,8 @@
 import { describe, expect, it } from 'vitest';
 import type { MistakeMotif } from '../mistakes/motif';
 import type { TrainingPosition } from './positions';
-import { buildDailySession, DAILY_SIZE, recentPositions } from './daily';
+import { buildDailySession, DAILY_SIZE, MAX_SUBTLE, recentPositions } from './daily';
+import { isClearPosition } from './difficulty';
 import type { CardState } from './spaced-repetition';
 import {
   addDays,
@@ -25,7 +26,7 @@ function pos(over: Partial<TrainingPosition> & { motifType?: MistakeMotif['type'
     color: 'white',
     moveNumber: 6,
     playedSan: 'e4',
-    bestSan: 'd4',
+    bestSan: 'dxe5',
     bestUci: 'd2d4',
     line: ['d4'],
     kind: 'mistake',
@@ -151,5 +152,32 @@ describe('recentPositions', () => {
     // Не больше max — самые дорогие.
     const cheap = pos({ playedAt: NOW - DAY, loss: 0.1 });
     expect(recentPositions([cheap, b, a1], NOW, 7, 2).map((p) => p.id)).toEqual([a1.id, b.id]);
+  });
+});
+
+describe('тонкие позиции', () => {
+  it('явная — мат, шах, взятие, превращение или упущенный удар; тонкая — тихий ход', () => {
+    expect(isClearPosition(pos({ bestSan: 'Qh7#' }))).toBe(true);
+    expect(isClearPosition(pos({ bestSan: 'Bb5+' }))).toBe(true);
+    expect(isClearPosition(pos({ bestSan: 'e8=Q' }))).toBe(true);
+    expect(isClearPosition(pos({ bestSan: 'Nd5', motifType: 'missed-fork' }))).toBe(true);
+    expect(isClearPosition(pos({ bestSan: 'Rd1' }))).toBe(false);
+    expect(isClearPosition(pos({ bestSan: 'h3', motifType: 'hanging' }))).toBe(false);
+  });
+
+  it('в тренировке на сегодня тонких не больше MAX_SUBTLE, даже если они дороже', () => {
+    const subtle = Array.from({ length: 10 }, () => pos({ bestSan: 'Rd1', loss: 0.9 }));
+    const clear = Array.from({ length: 10 }, () => pos({ loss: 0.2 }));
+    const s = buildDailySession([...subtle, ...clear], new Map(), NOW, null);
+    expect(s.items).toHaveLength(DAILY_SIZE);
+    expect(s.items.filter((p) => !isClearPosition(p))).toHaveLength(MAX_SUBTLE);
+  });
+
+  it('явных не хватает — добираем тонкими, а не укорачиваем тренировку', () => {
+    const subtle = Array.from({ length: 10 }, () => pos({ bestSan: 'Rd1' }));
+    const clear = Array.from({ length: 2 }, () => pos());
+    expect(buildDailySession([...subtle, ...clear], new Map(), NOW, null).items).toHaveLength(
+      DAILY_SIZE,
+    );
   });
 });

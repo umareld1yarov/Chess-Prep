@@ -1,6 +1,7 @@
 import { motifGroup, type MotifGroup } from '../mistakes/motif-group';
 import { mainMotif } from '../mistakes/motif-stats';
 import type { MistakeReport } from '../mistakes/report';
+import { isClearPosition } from './difficulty';
 import type { TrainingPosition } from './positions';
 import type { CardState } from './spaced-repetition';
 
@@ -8,6 +9,11 @@ const DAY_MS = 24 * 60 * 60 * 1000;
 
 /** Позиций в тренировке на сегодня: ~1 минута на позицию — 10–15 минут. */
 export const DAILY_SIZE = 12;
+/**
+ * Тонких позиций (лучший ход — тихий, его не находят, а угадывают) не больше стольких:
+ * остальное — явные, где ход что-то даёт сразу. Добираем тонкими, только если явных не хватило.
+ */
+export const MAX_SUBTLE = 3;
 /** «Партии последних дней»: сыгранные не раньше стольких дней назад. */
 export const RECENT_DAYS = 3;
 
@@ -53,7 +59,7 @@ const byLoss = (a: TrainingPosition, b: TrainingPosition) => b.loss - a.loss;
  * позиции главной привычки недели, подарки соперника (если их часто упускаете),
  * «Проверка перед ходом», ошибки из партий последних
  * дней и, если места осталось, самые дорогие новые ошибки. Позиции, которым ещё рано
- * на повтор, не берём.
+ * на повтор, не берём. Тонких позиций — не больше `MAX_SUBTLE`.
  */
 export function buildDailySession(
   positions: readonly TrainingPosition[],
@@ -83,11 +89,20 @@ export function buildDailySession(
     .sort(byLoss);
 
   const picked = new Map<string, { p: TrainingPosition; reason: DailyReason }>();
-  const take = (list: readonly TrainingPosition[], reason: DailyReason, n: number) => {
+  let subtle = 0;
+  const take = (
+    list: readonly TrainingPosition[],
+    reason: DailyReason,
+    n: number,
+    anySubtle = false,
+  ) => {
     let added = 0;
     for (const p of list) {
       if (added >= n || picked.size >= size) break;
       if (picked.has(p.id)) continue;
+      const clear = isClearPosition(p);
+      if (!clear && !anySubtle && subtle >= MAX_SUBTLE) continue;
+      if (!clear) subtle += 1;
       picked.set(p.id, { p, reason });
       added += 1;
     }
@@ -117,6 +132,9 @@ export function buildDailySession(
   );
   take(fresh, 'fresh', size);
   take(due, 'review', size);
+  // Явных не хватило — лучше тонкие, чем короткая тренировка.
+  take(fresh, 'fresh', size, true);
+  take(due, 'review', size, true);
 
   const chosen = [...picked.values()];
   const counts: Record<DailyReason, number> = {

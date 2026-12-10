@@ -89,7 +89,8 @@ describe('reviewCard', () => {
     expect(third.intervalDays).toBe(8);
     const failed = reviewCard(third, false, NOW);
     expect(failed).toMatchObject({ reps: 0, intervalDays: 0, lapses: 1 });
-    expect(failed.dueAt - NOW).toBeLessThan(DAY);
+    // Не решил — завтра (в этой же сессии позицию повторяет сама сессия, без записи).
+    expect(failed.dueAt - NOW).toBe(DAY);
   });
 });
 
