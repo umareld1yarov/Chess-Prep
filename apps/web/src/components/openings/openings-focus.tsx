@@ -1,7 +1,7 @@
 import Link from 'next/link';
 import type { OpeningHabit } from '@chess-prep/engine';
 import { figurine } from '@/lib/figurine';
-import { moveLabel } from '@/lib/format';
+import { moveLabel, ofAnalyzedLabel } from '@/lib/format';
 import type { RepertoireAdvice } from '@/lib/my-openings-advice';
 import { openingNameRu } from '@/lib/opening-names';
 import { cn } from '@/lib/utils';
@@ -40,7 +40,7 @@ export function OpeningsFocus({
                     {figurine(moveLabel(h.ply + 1, h.san))}
                   </span>{' '}
                   — {openingNameRu(h.family)}, {h.color === 'white' ? 'белыми' : 'чёрными'}: в{' '}
-                  {h.times} из {h.analyzed} разобранных партий
+                  {h.times} из {ofAnalyzedLabel(h.analyzed)}
                 </Link>
               </li>
             ))}

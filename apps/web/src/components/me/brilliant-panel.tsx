@@ -1,6 +1,7 @@
 import Link from 'next/link';
 import type { BrilliantReport } from '@chess-prep/engine';
 import type { Perspective } from '@/lib/perspective';
+import { ofAnalyzedLabel } from '@/lib/format';
 import { BrilliantList } from './brilliant-list';
 import { HowCounted } from './how-counted';
 import { NoData, Panel } from './panel';
@@ -62,8 +63,8 @@ export function BrilliantPanel({
         <BrilliantList moves={rows} perspective={perspective} />
       )}
       <HowCounted>
-        Жертва — отдать фигуру ради атаки или выигрыша. Из {brilliant.analyzedGames} разобранных
-        партий.
+        Жертва — отдать фигуру ради атаки или выигрыша. Из{' '}
+        {ofAnalyzedLabel(brilliant.analyzedGames)}.
       </HowCounted>
       {trainHref && missed.length > 0 && (
         <Link

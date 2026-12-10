@@ -3,7 +3,7 @@ import Link from 'next/link';
 import type { HabitCheck, OpeningLinePly as LinePly } from '@chess-prep/engine';
 import { KIND_LABEL } from '@/components/report/mistake-row';
 import { figurine } from '@/lib/figurine';
-import { moveLabel } from '@/lib/format';
+import { moveLabel, ofAnalyzedLabel } from '@/lib/format';
 import { habitCheckText } from '@/lib/habit-check-text';
 import { cn } from '@/lib/utils';
 import { EngineBest } from './engine-best';
@@ -39,7 +39,7 @@ export function WeakMovesNote({
         {weak.map(({ p, w, ply }) => (
           <li key={ply} className="text-stone-800">
             <span className="font-semibold text-loss">{figurine(moveLabel(ply + 1, p.san))}</span> —
-            слабее лучшего хода в {w.times} из {w.analyzed} разобранных партий
+            слабее лучшего хода в {w.times} из {ofAnalyzedLabel(w.analyzed)}
             {w.worst && ` (худший случай — ${KIND_LABEL[w.worst]})`}.
             {!w.best && ply === firstUnknown && <EngineBest fen={fenBefore(line, ply)} />}
             {w.best && (
@@ -75,5 +75,5 @@ export function lineComment(p: LinePly, total: number): string {
   if (!p.mine) return `так соперники играют чаще всего — в ${p.games} ${of}.`;
   const base = `ваш обычный ход — в ${p.games} ${of}.`;
   if (!p.weak) return base;
-  return `${base} Но в ${p.weak.times} из ${p.weak.analyzed} разобранных партий он слабее лучшего${p.weak.best ? ` — лучше ${figurine(p.weak.best)}` : ''}.`;
+  return `${base} Но в ${p.weak.times} из ${ofAnalyzedLabel(p.weak.analyzed)} он слабее лучшего${p.weak.best ? ` — лучше ${figurine(p.weak.best)}` : ''}.`;
 }

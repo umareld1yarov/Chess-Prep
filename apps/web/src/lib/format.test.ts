@@ -9,6 +9,7 @@ import {
   ofPositionsLabel,
   percent,
   positionsWord,
+  ofAnalyzedLabel,
 } from './format';
 
 describe('format', () => {
@@ -71,5 +72,13 @@ describe('format', () => {
       '5 партиях',
       '21 партии',
     ]);
+  });
+});
+
+describe('ofAnalyzedLabel', () => {
+  it('из 1 разобранной партии, из 5 разобранных партий', () => {
+    expect(ofAnalyzedLabel(1)).toBe('1 разобранной партии');
+    expect(ofAnalyzedLabel(21)).toBe('21 разобранной партии');
+    expect(ofAnalyzedLabel(5)).toBe('5 разобранных партий');
   });
 });

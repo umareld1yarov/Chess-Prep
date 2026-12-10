@@ -1,4 +1,4 @@
-import { percent } from '@/lib/format';
+import { ofAnalyzedLabel, percent } from '@/lib/format';
 import { PUNISH_MIN, punishAdvice } from '@/lib/punish-text';
 import { HowCounted } from '@/components/me/how-counted';
 import { NoData, Panel } from '@/components/me/panel';
@@ -45,7 +45,7 @@ export function PunishPanel({
       )}
       <HowCounted>
         Ошибки и зевки его соперников: {gifts.punished} из {gifts.total} он наказал следующим ходом.
-        Из {gifts.games} разобранных партий.
+        Из {ofAnalyzedLabel(gifts.games)}.
       </HowCounted>
     </Panel>
   );
