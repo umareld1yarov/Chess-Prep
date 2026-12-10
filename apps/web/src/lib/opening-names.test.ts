@@ -8,15 +8,19 @@ describe('openingNameRu', () => {
     expect(openingNameRu("Petrov's Defense")).toBe('Русская партия');
   });
 
-  it('варианты — правилами, имена остаются', () => {
+  it('варианты — правилами, частые шахматисты — в родительном падеже', () => {
     expect(openingNameRu('Sicilian Defense: Najdorf Variation')).toBe(
-      'Сицилианская защита: вариант Najdorf',
+      'Сицилианская защита: вариант Найдорфа',
     );
     expect(openingNameRu('French Defense: Advance Variation, Paulsen Attack')).toBe(
-      'Французская защита: вариант с продвижением, атака Paulsen',
+      'Французская защита: вариант с продвижением, атака Паульсена',
     );
     expect(openingNameRu("Queen's Gambit Declined: Exchange Variation")).toBe(
       'Отказанный ферзевый гамбит: разменный вариант',
+    );
+    expect(openingNameRu('Ruy Lopez: Steinitz Defense')).toBe('Испанская партия: защита Стейница');
+    expect(openingNameRu('Englund Gambit Declined: Reversed French')).toBe(
+      'Гамбит Энглунда (отказанный): Reversed French',
     );
   });
 

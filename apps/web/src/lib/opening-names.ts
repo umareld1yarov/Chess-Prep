@@ -1,7 +1,10 @@
 /**
  * Русские названия дебютов. База дебютов (lichess-org/chess-openings) на английском;
- * семейства переводим словарём, редкие и варианты — правилами, имена собственные остаются.
+ * семейства переводим словарём, редкие и варианты — правилами; частых шахматистов — в родительном
+ * падеже («вариант Найдорфа»), остальные имена собственные остаются.
  */
+import { PERSON_GENITIVE } from './opening-people';
+
 const FAMILY: Record<string, string> = {
   'Alekhine Defense': 'Защита Алехина',
   'Benko Gambit': 'Гамбит Волги',
@@ -94,6 +97,7 @@ const PHRASE: Record<string, string> = {
   'Berlin Defense': 'берлинская защита',
   'Scotch Gambit': 'шотландский гамбит',
   'Accelerated Dragon': 'ускоренный дракон',
+  'Hyperaccelerated Dragon': 'сверхускоренный дракон',
   'Dragon Variation': 'вариант дракона',
   // Частые у 1000–1800 названия-прозвища: по-русски их так и называют.
   'Anti-Fried Liver Defense': 'защита от «жареной печени»',
@@ -156,7 +160,7 @@ function translatePart(part: string, capital: boolean): string {
   if (phrase) return capital ? phrase.charAt(0).toUpperCase() + phrase.slice(1) : phrase;
   for (const [re, to] of SUFFIX) {
     if (re.test(text)) {
-      text = text.replace(re, to);
+      text = text.replace(re, (_, name: string) => to.replace('$1', PERSON_GENITIVE[name] ?? name));
       break;
     }
   }
