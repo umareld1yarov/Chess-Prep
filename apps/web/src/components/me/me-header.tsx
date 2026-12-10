@@ -81,7 +81,7 @@ export function MeHeader({
           key={e.account.platform}
           className="rounded-lg border border-red-200 bg-red-50 px-4 py-3 text-sm text-red-900"
         >
-          {PLATFORM[e.account.platform]}: {e.message}
+          {e.message}
         </p>
       ))}
     </header>

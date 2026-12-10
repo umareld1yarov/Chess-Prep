@@ -24,8 +24,6 @@ import { WeekSummaryCard } from './week-summary-card';
 
 const LINK = 'text-felt hover:text-felt-dark';
 
-const PLATFORM_NAME = { lichess: 'Lichess', chesscom: 'Chess.com' } as const;
-
 /**
  * Итоги недели: партии и тренировка, прогресс, самые дорогие ошибки с «Переиграть»,
  * лучшие и упущенные моменты, работает ли тренировка и план на следующую неделю.
@@ -41,7 +39,7 @@ export async function WeekContent({ accounts }: { accounts: PlayerAccount[] }) {
             key={e.account.platform}
             className="rounded-lg border border-red-200 bg-red-50 px-4 py-3 text-red-900"
           >
-            {PLATFORM_NAME[e.account.platform]}: {e.message}
+            {e.message}
           </p>
         ))}
         <p className="text-muted">

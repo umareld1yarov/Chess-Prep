@@ -18,7 +18,7 @@ describe('fetchPlayerGames', () => {
     expect(result.errors).toEqual([
       {
         account: { platform: 'lichess', username: 'ghost' },
-        message: 'Игрок «ghost» не найден на lichess',
+        message: 'Игрок «ghost» не найден на Lichess',
       },
     ]);
   });
