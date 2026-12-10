@@ -111,6 +111,7 @@ export async function TrainingContent({
           <StreakCard server={attempts} />
           <TrainingStats
             session={session}
+            signedIn={signedIn}
             analyzedGames={analyzedGames}
             totalGames={totalGames}
             {...(daily && {
