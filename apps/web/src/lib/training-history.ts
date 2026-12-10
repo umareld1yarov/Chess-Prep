@@ -81,3 +81,12 @@ export function useHistory(): { attempts: Attempt[]; ready: boolean } {
   );
   return { attempts: list, ready: isReady };
 }
+
+/** Гость (история в браузере): повторений по расписанию у него нет — тексты не обещают их. */
+export function useGuest(): boolean {
+  return useSyncExternalStore(
+    subscribe,
+    () => guest,
+    () => true,
+  );
+}

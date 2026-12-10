@@ -2,6 +2,7 @@
 
 import { Button } from '@/components/ui/button';
 import type { PuzzleHint } from '@/lib/puzzle-hint';
+import { useGuest } from '@/lib/training-history';
 
 /** Подсказка в две ступени: сначала идея словами, затем фигура (её поле подсвечено на доске). */
 export function HintButton({
@@ -13,6 +14,7 @@ export function HintButton({
   step: 0 | 1 | 2;
   onStep: (step: 1 | 2) => void;
 }) {
+  const guest = useGuest();
   return (
     <div className="grid gap-2">
       {step >= 1 && (
@@ -31,7 +33,9 @@ export function HintButton({
       )}
       {step >= 1 && (
         <p className="text-xs text-muted">
-          С подсказкой позиция вернётся скоро — чтобы потом решить её самому.
+          {guest
+            ? 'С подсказкой позиция не засчитывается как решённая.'
+            : 'С подсказкой позиция вернётся скоро — чтобы потом решить её самому.'}
         </p>
       )}
     </div>

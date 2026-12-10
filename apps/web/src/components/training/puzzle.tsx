@@ -12,6 +12,7 @@ import { checkAlternative, type CheckedAnswer } from '@/lib/analysis/check-answe
 import { legalPrefix } from '@/lib/analysis/variation';
 import { ARROW_BEST, ARROW_PLAYED, BOARD_STYLE, HINT_SQUARE } from '@/lib/board-style';
 import { puzzleHint } from '@/lib/puzzle-hint';
+import { useGuest } from '@/lib/training-history';
 import { HintButton } from './hint-button';
 import { PuzzleFeedback } from './puzzle-feedback';
 
@@ -64,6 +65,7 @@ export function Puzzle({
   const [tried, setTried] = useState<{ san: string; uci: string; fen: string } | null>(null);
   const [checked, setChecked] = useState<CheckedAnswer | null>(null);
   const hint = useMemo(() => puzzleHint(position), [position]);
+  const guest = useGuest();
   const [hintStep, setHintStep] = useState<0 | 1 | 2>(0);
   // Проверка хода асинхронная: ступень подсказки читаем в момент ответа, а не из замыкания.
   const hinted = useRef(false);
@@ -134,7 +136,9 @@ export function Puzzle({
       >
         {feedback}
         {hintStep > 0 && status === 'correct' && (
-          <p className="text-sm text-amber-800">Решено с подсказкой — позиция вернётся скоро.</p>
+          <p className="text-sm text-amber-800">
+            Решено с подсказкой — {guest ? 'засчитано как нерешённая' : 'позиция вернётся скоро'}.
+          </p>
         )}
       </AnalysisBoard>
     );

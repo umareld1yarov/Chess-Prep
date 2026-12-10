@@ -5,6 +5,7 @@ import { formatScore } from '@/lib/analysis/uci-info';
 import { formatDate, TIME_CLASS_LABEL } from '@/lib/format';
 import { figurine, figurineText } from '@/lib/figurine';
 import { motifSentence } from '@/lib/motif-text';
+import { useGuest } from '@/lib/training-history';
 import type { PuzzleStatus } from './puzzle';
 
 /** «Вы допустили зевок / ошибку» — винительный падеж. */
@@ -33,6 +34,7 @@ export function PuzzleFeedback({
   /** Свой вопрос вместо обычного «Найдите лучший ход» (например, после шага с угрозой). */
   prompt?: string;
 }) {
+  const guest = useGuest();
   const source = (
     <a
       href={p.url}
@@ -116,6 +118,8 @@ export function PuzzleFeedback({
               <>
                 Ваш ход <Mono>{tried}</Mono> заметно слабее.
               </>
+            ) : guest ? (
+              'Разберите продолжение на доске ниже — подвигайте фигуры.'
             ) : (
               'Позиция вернётся на повторение позже.'
             )}{' '}
