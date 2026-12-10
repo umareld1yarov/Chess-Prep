@@ -95,6 +95,21 @@ const PHRASE: Record<string, string> = {
   'Scotch Gambit': 'шотландский гамбит',
   'Accelerated Dragon': 'ускоренный дракон',
   'Dragon Variation': 'вариант дракона',
+  // Названия по стране — прилагательным, это не имена собственные.
+  'Italian Variation': 'итальянский вариант',
+  'Spanish Variation': 'испанский вариант',
+  'Scotch Variation': 'шотландский вариант',
+  'English Variation': 'английский вариант',
+  'French Variation': 'французский вариант',
+  'Russian Variation': 'русский вариант',
+  'Dutch Variation': 'голландский вариант',
+  'Hungarian Variation': 'венгерский вариант',
+  'Vienna Variation': 'венский вариант',
+  'Polish Variation': 'польский вариант',
+  'Danish Variation': 'датский вариант',
+  'Indian Variation': 'индийский вариант',
+  'Swiss Variation': 'швейцарский вариант',
+  'Belgrade Variation': 'белградский вариант',
 };
 
 /** «X Variation» → «вариант X» и т. п.; порядок важен: длинные окончания первыми. */

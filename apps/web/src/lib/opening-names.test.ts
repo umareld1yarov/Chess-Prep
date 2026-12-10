@@ -31,4 +31,10 @@ describe('openingNameRu', () => {
     );
     expect(openingNameRu("King's Pawn Game")).not.toBe(openingNameRu("King's Pawn Opening"));
   });
+
+  it('вариант по стране — прилагательным, а не латиницей', () => {
+    expect(openingNameRu('Four Knights Game: Italian Variation')).toBe(
+      'Дебют четырёх коней: итальянский вариант',
+    );
+  });
 });
