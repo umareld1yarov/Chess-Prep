@@ -99,6 +99,18 @@ export function FocusTabs({
           })}
         </div>
       ))}
+      <div className="contents lg:grid lg:gap-0.5">
+        <p className="hidden px-3 pb-1 text-xs font-medium text-muted lg:block">Против бота</p>
+        <Link
+          href={`/train/convert${baseQuery ? `?${baseQuery}` : ''}`}
+          className="flex shrink-0 items-center justify-between gap-3 rounded-md border border-stone-200 px-3 py-1.5 text-sm whitespace-nowrap text-stone-700 transition-colors hover:bg-stone-50 hover:text-ink lg:border-transparent lg:py-2"
+        >
+          Доведи до победы
+          <span className="text-xs text-muted" aria-hidden>
+            →
+          </span>
+        </Link>
+      </div>
       <ScrollToActive />
     </nav>
   );

@@ -1,6 +1,6 @@
 'use client';
 
-import { useMemo, useState } from 'react';
+import { useEffect, useMemo, useRef, useState } from 'react';
 import {
   CALM_HABITS,
   TYPICAL_HABITS,
@@ -51,6 +51,7 @@ export function BotGame({
   habits = TYPICAL_HABITS,
   clock: setup,
   startMoves = NO_MOVES,
+  onResult,
 }: {
   book?: OpponentBook;
   myColor: Color;
@@ -62,6 +63,8 @@ export function BotGame({
   habits?: TimeHabits;
   clock?: ClockSetup;
   startMoves?: string[];
+  /** Партия кончилась (один раз на партию) — «Доведи до победы» считает итог. */
+  onResult?: (result: GameResult) => void;
 }) {
   const [history, setHistory] = useState<GamePly[]>([]);
   const [level, setLevel] = useState<BotLevel>('like');
@@ -86,6 +89,12 @@ export function BotGame({
   }, [history, myColor, resigned, startMoves, flag, fen]);
   const over = result !== null;
   if (over !== ended) setEnded(over);
+  const reported = useRef<GameResult | null>(null);
+  useEffect(() => {
+    if (!result || reported.current === result) return;
+    reported.current = result;
+    onResult?.(result);
+  }, [result, onResult]);
   const reviewState = useBotReview(history, myColor, result, startMoves);
   const myTurn = (fen.split(' ')[1] === 'w') === (myColor === 'white');
   const botHabits = level === 'like' ? habits : CALM_HABITS;

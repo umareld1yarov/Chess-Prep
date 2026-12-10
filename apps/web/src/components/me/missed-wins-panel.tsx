@@ -44,6 +44,7 @@ export function MissedWinsPanel({
   titleHidden = false,
   report: r,
   trainHref,
+  convertHref,
   perspective = 'self',
   rows = MAX_ROWS,
 }: {
@@ -54,6 +55,8 @@ export function MissedWinsPanel({
   rows?: number;
   /** Тренировка позиций, где перевес начал уходить (только своя игра). */
   trainHref?: string;
+  /** «Доведи до победы»: доиграть эти позиции против бота (только своя игра). */
+  convertHref?: string;
   perspective?: Perspective;
 }) {
   const text = TEXT[perspective];
@@ -89,13 +92,25 @@ export function MissedWinsPanel({
         Выигрышная позиция — перевес +3 и больше (лишняя фигура) или мат. Из {r.analyzedGames}{' '}
         разобранных партий.
       </p>
-      {trainHref && r.missed.length > 0 && (
-        <Link
-          href={trainHref}
-          className="self-start rounded-md border border-stone-200 px-3 py-1.5 text-sm hover:bg-stone-50"
-        >
-          Тренировать реализацию перевеса
-        </Link>
+      {r.missed.length > 0 && (trainHref || convertHref) && (
+        <div className="flex flex-wrap gap-2">
+          {convertHref && (
+            <Link
+              href={convertHref}
+              className="rounded-md bg-felt px-3 py-1.5 text-sm font-medium text-white hover:bg-felt-dark"
+            >
+              Доведи до победы против бота
+            </Link>
+          )}
+          {trainHref && (
+            <Link
+              href={trainHref}
+              className="rounded-md border border-stone-200 px-3 py-1.5 text-sm hover:bg-stone-50"
+            >
+              Тренировать реализацию перевеса
+            </Link>
+          )}
+        </div>
       )}
     </Panel>
   );

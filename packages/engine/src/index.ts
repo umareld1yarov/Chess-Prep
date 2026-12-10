@@ -104,6 +104,7 @@ export {
   type MissedWin,
   type MissedWinsReport,
 } from './missed-wins/missed-wins';
+export { convertTasks, CONVERT_SIZE, type ConvertTask } from './missed-wins/convert-tasks';
 export {
   BOOK_MAX_PLY,
   bookMoves,

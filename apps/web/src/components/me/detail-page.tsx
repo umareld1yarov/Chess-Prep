@@ -75,7 +75,10 @@ export function DetailPage({
           perspective={perspective}
           rows={Infinity}
           titleHidden
-          {...(self && { trainHref: `${trainHref}&focus=convert` })}
+          {...(self && {
+            trainHref: `${trainHref}&focus=convert`,
+            convertHref: trainHref.replace('/train?', '/train/convert?'),
+          })}
         />
       )}
       {view === 'brilliant' && (
