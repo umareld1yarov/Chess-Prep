@@ -87,6 +87,7 @@ export async function DrillContent({
         book={book}
         myColor={section.myColor}
         opponentName={name}
+        self={self}
         like={like}
         harder={harderStyle(like.rating)}
         habits={habits}
@@ -101,11 +102,22 @@ export async function DrillContent({
         `${rating ? ` (рейтинг ${rating})` : ' (рейтинг неизвестен, берём 1500)'}. ` +
         'Часы — по вашему выбору; время бот тратит как он, а в цейтноте ошибается так же чаще.';
   } else {
-    board = <OpeningDrill key={key} book={book} myColor={section.myColor} opponentName={name} />;
-    about =
-      `${name} играет ${COLOR_LABEL[opponentColor].toLowerCase()} так же, как в своих партиях ` +
-      `(${where}): частые ходы — чаще, редкие — реже. Линия заканчивается там, где кончаются ` +
-      'его партии: дальше он будет думать сам.';
+    board = (
+      <OpeningDrill
+        key={key}
+        book={book}
+        myColor={section.myColor}
+        opponentName={name}
+        self={self}
+      />
+    );
+    about = self
+      ? `Бот играет ${COLOR_LABEL[opponentColor].toLowerCase()} вашими ходами из ваших партий ` +
+        `(${where}): частые — чаще, редкие — реже. Так вас увидит соперник, который готовился. ` +
+        'Линия заканчивается там, где кончаются ваши партии.'
+      : `${name} играет ${COLOR_LABEL[opponentColor].toLowerCase()} так же, как в своих партиях ` +
+        `(${where}): частые ходы — чаще, редкие — реже. Линия заканчивается там, где кончаются ` +
+        'его партии: дальше он будет думать сам.';
   }
 
   return (

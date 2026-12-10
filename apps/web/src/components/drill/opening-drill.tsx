@@ -14,6 +14,7 @@ import { useBoardInput } from '@/components/analysis/use-board-input';
 import type { BoardMove } from '@/lib/analysis/board-input';
 import { BOARD_STYLE } from '@/lib/board-style';
 import { drillEnd, drillMove, isMyTurn, START_FEN, type DrillPly } from '@/lib/drill-line';
+import { drillVoice } from '@/lib/drill-voice';
 import { DrillPanel } from './drill-panel';
 
 /** Пауза перед ходом соперника: видно, что сходил он, а не доска сама. */
@@ -28,10 +29,13 @@ export function OpeningDrill({
   book,
   myColor,
   opponentName,
+  self = false,
 }: {
   book: OpponentBook;
   myColor: Color;
   opponentName: string;
+  /** «Сыграть против себя»: тексты — «ваши ходы», «вы набрали». */
+  self?: boolean;
 }) {
   const [history, setHistory] = useState<DrillPly[]>([]);
   const [mode, setMode] = useState<PickMode>('usual');
@@ -108,6 +112,7 @@ export function OpeningDrill({
           myTurn={myTurn}
           options={myTurn && !ended ? bookMoves(book, fen) : []}
           opponentName={opponentName}
+          voice={drillVoice(self)}
           mode={mode}
           onMode={setMode}
           onPlay={play}

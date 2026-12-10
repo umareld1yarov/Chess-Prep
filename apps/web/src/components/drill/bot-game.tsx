@@ -45,6 +45,7 @@ export function BotGame({
   book,
   myColor,
   opponentName,
+  self = false,
   like,
   harder,
   habits = TYPICAL_HABITS,
@@ -54,6 +55,8 @@ export function BotGame({
   book?: OpponentBook;
   myColor: Color;
   opponentName: string;
+  /** «Сыграть против себя»: тексты про бота — «как вы». */
+  self?: boolean;
   like: BotStyle;
   harder: BotStyle;
   habits?: TimeHabits;
@@ -127,6 +130,7 @@ export function BotGame({
       onLevel={setLevel}
       like={like}
       opponentName={opponentName}
+      self={self}
       onResign={() => setResigned(true)}
       onRestart={restart}
       review={review}
@@ -173,7 +177,7 @@ export function BotGame({
             clock.choose(value);
           }}
           locked={history.length > 0 && !over}
-          note={habitsLine(botHabits, opponentName, level === 'harder')}
+          note={habitsLine(botHabits, self ? 'вы' : opponentName, level === 'harder')}
         />
       )}
       <div className="grid gap-5 @3xl:grid-cols-[minmax(0,560px)_1fr] @3xl:items-start">

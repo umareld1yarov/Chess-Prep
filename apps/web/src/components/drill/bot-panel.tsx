@@ -32,36 +32,44 @@ const reasonText = (r: GameResult) => (r.reason === 'time' ? FLAG[r.winner] : RE
 const SECONDARY = 'border border-stone-200 bg-sheet text-ink hover:bg-stone-50';
 
 /** «Чаще всего: фигуры без защиты, вилки» — два главных вида его ошибок. */
-function habitsText(like: BotStyle): string {
+function habitsText(like: BotStyle, self: boolean): string {
   const top = Object.entries(like.motifs ?? {})
     .filter(([type]) => type !== 'other')
     .sort((a, b) => (b[1] ?? 0) - (a[1] ?? 0))
     .slice(0, 2)
     .map(([type]) => MOTIF_LABEL[type as keyof typeof MOTIF_LABEL]);
-  return top.length > 0 ? ` Ошибки — его виды, чаще всего: ${top.join(', ')}.` : '';
+  const whose = self ? 'ваши' : 'его';
+  return top.length > 0 ? ` Ошибки — ${whose} виды, чаще всего: ${top.join(', ')}.` : '';
 }
 
-function levelHint(level: BotLevel, like: BotStyle): string {
+/** «Против себя» (`self`): бот играет вами — «как вы», «ваши ошибки». */
+function levelHint(level: BotLevel, like: BotStyle, self: boolean): string {
   if (level === 'harder') {
-    return `Сила около ${like.rating + HARDER_BY} и без его привычных ошибок: проверка на прочность.`;
+    return `Сила около ${like.rating + HARDER_BY} и без ${self ? 'ваших' : 'его'} привычных ошибок: проверка на прочность.`;
   }
   return like.fromGames
-    ? `Сила около ${like.rating}, ошибается так же часто, как в своих разобранных партиях — по фазам.${habitsText(like)}`
-    : `Сила около ${like.rating}, ошибки — как обычно на этом рейтинге: его партии ещё не разобраны.`;
+    ? `Сила около ${like.rating}, ошибается так же часто, как ${self ? 'вы в своих' : 'в своих'} разобранных партиях — по фазам.${habitsText(like, self)}`
+    : `Сила около ${like.rating}, ошибки — как обычно на этом рейтинге: ${self ? 'ваши' : 'его'} партии ещё не разобраны.`;
 }
 
 /** Откуда ходы соперника: сколько он играл по своим партиям и с какого хода думает сам. */
-function bookNote(history: GamePly[], over: boolean): string | null {
+function bookNote(history: GamePly[], over: boolean, self: boolean): string | null {
   const fromBook = bookPlies(history);
   const firstEngine = history.findIndex((p) => p.source === 'engine');
   if (firstEngine >= 0 && fromBook === 0) {
-    return 'Такого начала в его партиях не было: за него сразу играет бот его силы.';
+    return self
+      ? 'Такого начала в ваших партиях не было: сразу играет бот вашей силы.'
+      : 'Такого начала в его партиях не было: за него сразу играет бот его силы.';
   }
   if (firstEngine >= 0) {
-    return `С ${Math.ceil((firstEngine + 1) / 2)}-го хода за него играет бот его силы, до этого — его ходы из партий.`;
+    const move = Math.ceil((firstEngine + 1) / 2);
+    return self
+      ? `С ${move}-го хода играет бот вашей силы, до этого — ваши ходы из партий.`
+      : `С ${move}-го хода за него играет бот его силы, до этого — его ходы из партий.`;
   }
   // После партии об этом говорит разбор дебюта ниже.
-  return fromBook > 0 && !over ? 'Пока он играет ходы из своих партий.' : null;
+  if (fromBook === 0 || over) return null;
+  return self ? 'Пока бот играет ваши ходы из партий.' : 'Пока он играет ходы из своих партий.';
 }
 
 /** Справа от доски: сила соперника, что происходит, ходы и кнопки. */
@@ -73,6 +81,8 @@ export function BotPanel(props: {
   onLevel: (level: BotLevel) => void;
   like: BotStyle;
   opponentName: string;
+  /** «Сыграть против себя»: бот — это вы. */
+  self?: boolean;
   onResign: () => void;
   onRestart: () => void;
   review: boolean;
@@ -84,7 +94,8 @@ export function BotPanel(props: {
 }) {
   const { history, result, level } = props;
   const first = props.firstPly ?? 0;
-  const note = props.firstPly === undefined ? bookNote(history, props.result !== null) : null;
+  const self = props.self ?? false;
+  const note = props.firstPly === undefined ? bookNote(history, props.result !== null, self) : null;
   return (
     <div className="grid gap-4 rounded-xl border border-stone-200 bg-sheet p-5">
       <div className="grid gap-2">
@@ -106,11 +117,11 @@ export function BotPanel(props: {
                   : 'text-muted hover:bg-stone-100 hover:text-ink',
               )}
             >
-              {value === 'like' ? `Как ${props.opponentName}` : 'Сложнее'}
+              {value === 'like' ? `Как ${self ? 'вы' : props.opponentName}` : 'Сложнее'}
             </button>
           ))}
         </div>
-        <p className="text-xs text-muted">{levelHint(level, props.like)}</p>
+        <p className="text-xs text-muted">{levelHint(level, props.like, self)}</p>
       </div>
 
       {result ? (
