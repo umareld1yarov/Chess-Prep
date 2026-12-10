@@ -1,6 +1,7 @@
 import { Chess } from 'chess.js';
 import type { Color, Game } from '../game';
 import { findMistakes, type Mistake } from '../mistakes/find-mistakes';
+import { withoutRepeats } from '../mistakes/repeat';
 import { punishChecks } from '../opponent-bot/punish';
 
 /** Больше моментов на одну партию не показываем: 2–3 главных, а не весь список. */
@@ -56,12 +57,10 @@ export function keyMoments(game: Game, color: Color, max = MAX_MOMENTS): KeyMome
   const byPly = new Map(theirErrors.map((m) => [m.ply, m]));
 
   // Тот же лучший ход, упущенный и следующим ходом, — одна мысль: берём более дорогой раз.
-  const kept: Mistake[] = [];
-  for (const m of mine.mistakes
-    .filter((m) => serious(m) && real(m))
-    .sort((a, b) => b.loss - a.loss)) {
-    if (!kept.some((k) => k.bestSan === m.bestSan && Math.abs(k.ply - m.ply) === 2)) kept.push(m);
-  }
+  const kept = withoutRepeats(
+    mine.mistakes.filter((m) => serious(m) && real(m)).sort((a, b) => b.loss - a.loss),
+    (m) => m,
+  );
   const myMoments: KeyMoment[] = kept.map((m) => {
     const opponentError = byPly.get(m.ply - 1);
     return {

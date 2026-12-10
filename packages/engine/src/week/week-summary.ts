@@ -1,5 +1,6 @@
 import type { Game, Platform, PlayerAccount, TimeClass } from '../game';
 import { findMistakes, type Mistake } from '../mistakes/find-mistakes';
+import { withoutRepeats } from '../mistakes/repeat';
 import { outcomeFor, playerColor } from '../player';
 import { PROGRESS_WINDOW_DAYS } from '../progress/progress';
 import { addDays, type Attempt } from '../training/streak';
@@ -91,9 +92,11 @@ export function weekGames(
       });
     }
   }
-  result.costliest = costly
-    .sort((a, b) => b.mistake.loss - a.mistake.loss)
-    .slice(0, WEEK_COSTLIEST);
+  // Тот же упущенный ход два хода подряд — одна ошибка недели, а не две из трёх.
+  result.costliest = withoutRepeats(
+    costly.sort((a, b) => b.mistake.loss - a.mistake.loss),
+    (c) => c.mistake,
+  ).slice(0, WEEK_COSTLIEST);
   let best = 0;
   for (const [timeClass, n] of byClass) {
     if (n > best) [best, result.mainTimeClass] = [n, timeClass];

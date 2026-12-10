@@ -2,6 +2,7 @@ import { Chess, type Move, type PieceSymbol, type Square } from 'chess.js';
 import type { Color, Game, MoveEval, PlayerAccount, TimeClass } from '../game';
 import { findMistakes, type Mistake } from '../mistakes/find-mistakes';
 import { chanceLoss, START_EVAL, winningChances } from '../mistakes/judgement';
+import { withoutRepeats } from '../mistakes/repeat';
 import { gameMemo } from '../game-memo';
 import { replayGame } from '../replay';
 import { playerColor } from '../player';
@@ -119,13 +120,15 @@ const memo = gameMemo<GameBrilliant>();
 function gameBrilliant(game: Game, color: Color, mistakes: readonly Mistake[]): GameBrilliant {
   const missed: BrilliantMove[] = [];
   // Та же жертва, упущенная и следующим ходом, — одна идея: показываем первый раз.
-  const lastPly = new Map<string, number>();
-  for (const m of mistakes) {
-    const sac = missedSacrifice(m);
-    if (!sac || !m.bestSan) continue;
-    const repeat = lastPly.get(m.bestSan) === m.ply - 2;
-    lastPly.set(m.bestSan, m.ply);
-    if (repeat) continue;
+  const sacrifices = withoutRepeats(
+    mistakes.flatMap((m) => {
+      const sac = missedSacrifice(m);
+      return sac ? [{ m, sac }] : [];
+    }),
+    (x) => x.m,
+  );
+  for (const { m, sac } of sacrifices) {
+    if (!m.bestSan) continue;
     missed.push({
       ...base(game, m.ply, m.color, m.fenBefore),
       san: m.bestSan,
