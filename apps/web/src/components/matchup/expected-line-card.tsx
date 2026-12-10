@@ -1,4 +1,5 @@
 import type { ExpectedLine } from '@chess-prep/engine';
+import { HowCounted } from '@/components/me/how-counted';
 import { Panel } from '@/components/me/panel';
 import { cn } from '@/lib/utils';
 import { moveLabel, percent } from '@/lib/format';
@@ -11,10 +12,6 @@ import { ResultBar } from '../report/result-bar';
 export function ExpectedLineCard({ line, drillHref }: { line: ExpectedLine; drillHref?: string }) {
   return (
     <Panel icon="trend" title="Ожидаемая линия">
-      <p className="-mt-2 text-sm text-muted">
-        На каждом ходу — самый частый выбор того, кто ходит. Результаты — у каждого в своих партиях,
-        дошедших до этого хода.
-      </p>
       {line.moves.length > 0 && (
         <div className="overflow-x-auto">
           <table className="w-full text-sm">
@@ -53,6 +50,10 @@ export function ExpectedLineCard({ line, drillHref }: { line: ExpectedLine; dril
         {line.moves.length === 0 && 'Общих позиций с первого хода нет. '}
         {figurineText(lineEndText(line))}
       </p>
+      <HowCounted>
+        На каждом ходу — самый частый выбор того, кто ходит. Результаты — у каждого в своих партиях,
+        дошедших до этого хода.
+      </HowCounted>
       {drillHref && <DrillLink href={drillHref}>Отрепетировать дебют против него</DrillLink>}
     </Panel>
   );

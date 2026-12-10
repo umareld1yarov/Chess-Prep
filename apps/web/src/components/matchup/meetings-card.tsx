@@ -1,4 +1,5 @@
 import type { Meeting, OutcomeStats } from '@chess-prep/engine';
+import { HowCounted } from '@/components/me/how-counted';
 import { NoData, Panel } from '@/components/me/panel';
 import { cn } from '@/lib/utils';
 import { gamesLabel } from '@/lib/format';
@@ -22,10 +23,6 @@ function Side({ label, stats }: { label: string; stats: OutcomeStats }) {
 export function MeetingsCard({ meetings }: { meetings: Meeting[] }) {
   return (
     <Panel icon="versus" title="Где вы встретитесь">
-      <p className="-mt-2 text-sm text-muted">
-        Дебюты из репертуара обоих, от самых вероятных. Перевес — с поправкой на обычный уровень
-        каждого: соперники у вас разные, сырые проценты сравнивать нельзя.
-      </p>
       {meetings.length === 0 ? (
         <NoData>Общих дебютов нет — ваши репертуары не пересекаются.</NoData>
       ) : (
@@ -51,6 +48,10 @@ export function MeetingsCard({ meetings }: { meetings: Meeting[] }) {
           ))}
         </ul>
       )}
+      <HowCounted>
+        Дебюты из репертуара обоих, от самых вероятных. Перевес — с поправкой на обычный уровень
+        каждого: соперники у вас разные, сырые проценты сравнивать нельзя.
+      </HowCounted>
     </Panel>
   );
 }

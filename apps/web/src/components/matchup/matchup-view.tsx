@@ -5,7 +5,7 @@ import type { MatchupSection } from '@chess-prep/engine';
 import { drillHref } from '@/lib/drill';
 import type { ReportQuery } from '@/lib/load-report';
 import { cn } from '@/lib/utils';
-import { COLOR_LABEL, gamesLabel, TIME_CLASS_LABEL } from '@/lib/format';
+import { COLOR_LABEL, TIME_CLASS_LABEL } from '@/lib/format';
 import { ExpectedLineCard } from './expected-line-card';
 import { GamePlanCard } from './game-plan-card';
 import { MeetingsCard } from './meetings-card';
@@ -13,14 +13,10 @@ import { MeetingsCard } from './meetings-card';
 /** Переключатель «контроль времени × ваш цвет» и карточки выбранной встречи сеткой. */
 export function MatchupView({
   sections,
-  myGames,
-  opponentGames,
   opponentQuery,
   aside,
 }: {
   sections: MatchupSection[];
-  myGames: number;
-  opponentGames: number;
   /** Ники соперника: для прогона дебюта против него. */
   opponentQuery?: ReportQuery;
   /** Карточка рядом со встречами (тильт соперника): не зависит от выбранного контроля. */
@@ -62,15 +58,13 @@ export function MatchupView({
           ))}
         </div>
         <p className="text-sm text-muted">
-          В этой встрече — {gamesLabel(section.myGames)} у вас и {gamesLabel(section.opponentGames)}{' '}
-          у соперника (всего {myGames} и {opponentGames}).
+          Партий здесь: {section.myGames} у вас · {section.opponentGames} у соперника
         </p>
       </div>
 
       {section.insufficientData && (
         <p className="rounded-lg border border-amber-200 bg-amber-50 px-4 py-3 text-sm text-amber-900">
-          Недостаточно данных: у кого-то из вас меньше 10 партий в этом контроле этим цветом. Выводы
-          ненадёжны.
+          Мало партий: у кого-то из вас меньше 10 в этом контроле этим цветом — выводы ненадёжны.
         </p>
       )}
 
