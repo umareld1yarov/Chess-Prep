@@ -6,6 +6,7 @@ import { loadTraining } from '@/lib/load-training';
 import { openingNameRu } from '@/lib/opening-names';
 import { FOCUS_LABEL, type TrainingFocus } from '@/lib/training-focus';
 import { FocusTabs, type TabFocus } from './focus-tabs';
+import { sessionNext } from '@/lib/training-next';
 import { StreakCard } from './streak-card';
 import { DailyDoneNote } from './today-status';
 import { TrainingSessionView } from './training-session';
@@ -85,6 +86,7 @@ export async function TrainingContent({
   if (opening) tabsQuery.set('opening', opening);
   const current: TabFocus = focus ?? (isDaily ? 'today' : 'all');
   const items = daily ? daily.items : session.items;
+  const next = sessionNext(baseQuery, { game, week });
   const title = daily
     ? 'Тренировка на сегодня'
     : game
@@ -155,6 +157,7 @@ export async function TrainingContent({
             items={items}
             signedIn={signedIn}
             step={focus === 'check' || focus === 'idea' ? focus : undefined}
+            {...(next && { next })}
             {...(daily && {
               daily: {
                 reasons: daily.reasons,

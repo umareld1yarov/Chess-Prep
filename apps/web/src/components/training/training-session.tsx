@@ -1,5 +1,7 @@
 'use client';
 
+import Link from 'next/link';
+import type { NextLink } from '@/lib/training-next';
 import { useState, useTransition } from 'react';
 import { useRouter } from 'next/navigation';
 import type {
@@ -34,6 +36,7 @@ export function TrainingSessionView({
   signedIn,
   step,
   daily,
+  next,
 }: {
   items: TrainingPosition[];
   signedIn: boolean;
@@ -43,6 +46,11 @@ export function TrainingSessionView({
    */
   step?: StepMode;
   daily?: DailyPlan;
+  /**
+   * Куда дальше после итога — для сессий без повторов (ошибки партии, ошибки недели): там
+   * «Ещё позиции» дали бы те же позиции снова.
+   */
+  next?: NextLink[] | undefined;
 }) {
   const router = useRouter();
   const [index, setIndex] = useState(0);
@@ -102,17 +110,35 @@ export function TrainingSessionView({
             ? 'Нерешённые позиции вернутся через несколько минут, решённые — через день, потом реже.'
             : 'Войдите, чтобы позиции возвращались на повторение в нужный день.'}
         </p>
-        <Button
-          className="w-fit"
-          onClick={() => {
-            setIndex(0);
-            setAnswers([]);
-            setThreats([]);
-            router.refresh();
-          }}
-        >
-          Ещё позиции
-        </Button>
+        {next ? (
+          <div className="flex flex-wrap gap-2">
+            {next.map((n) => (
+              <Link
+                key={n.href}
+                href={n.href}
+                className={
+                  n.primary
+                    ? 'inline-flex w-fit items-center rounded-lg bg-felt px-4 py-2 text-sm font-medium text-white hover:bg-felt-dark'
+                    : 'inline-flex w-fit items-center rounded-lg border border-stone-200 bg-sheet px-4 py-2 text-sm font-medium hover:bg-stone-50'
+                }
+              >
+                {n.label}
+              </Link>
+            ))}
+          </div>
+        ) : (
+          <Button
+            className="w-fit"
+            onClick={() => {
+              setIndex(0);
+              setAnswers([]);
+              setThreats([]);
+              router.refresh();
+            }}
+          >
+            Ещё позиции
+          </Button>
+        )}
       </div>
     );
   }
