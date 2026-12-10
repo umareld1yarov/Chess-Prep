@@ -11,17 +11,11 @@ export type {
 } from './game';
 export { TIME_CLASSES } from './game';
 export { outcomeFor, playerColor, type Outcome } from './player';
-export { recencyWeight, DEFAULT_HALF_LIFE_DAYS } from './recency';
 export type { GameRef, OutcomeStats } from './stats';
 export type { MoveNode, MoveTreeOptions } from './move-tree';
 export type { OpeningStat, OpeningVariation } from './openings';
 export { classifyOpening, type ClassifiedOpening } from './opening-book/classify';
-export {
-  findWeaknesses,
-  WEAKNESS_MIN_GAMES,
-  type OpeningWeakness,
-  type WeaknessChoices,
-} from './weaknesses';
+export type { OpeningWeakness } from './weaknesses';
 export { analyzeTilt, SESSION_GAP_MS, TILT_MIN_GAMES, type TiltReport } from './tilt';
 export {
   analyzeTime,
@@ -68,13 +62,7 @@ export {
   type CardState,
   type TrainingSession,
 } from './training/spaced-repetition';
-export {
-  buildWeeklyPlan,
-  BLUNDERS_TASK_MIN,
-  MAX_PLAN_TASKS,
-  type PlanTask,
-  type WeeklyPlan,
-} from './weekly-plan/plan';
+export { buildWeeklyPlan, type PlanTask, type WeeklyPlan } from './weekly-plan/plan';
 export {
   analyzeProgress,
   PROGRESS_BASELINE_DAYS,
@@ -99,14 +87,7 @@ export {
   type RepertoireReport,
   type RepertoireSection,
 } from './repertoire';
-export {
-  analyzeGame,
-  DEEP_DEPTH,
-  positionKey,
-  SHALLOW_DEPTH,
-  type EngineEval,
-  type Evaluate,
-} from './analysis/analyze-game';
+export { analyzeGame, positionKey, type EngineEval, type Evaluate } from './analysis/analyze-game';
 export { checkEvals } from './analysis/check-evals';
 export {
   analyzeBrilliant,
