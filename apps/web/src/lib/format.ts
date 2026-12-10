@@ -11,6 +11,13 @@ export function plural(n: number, [one, few, many]: [string, string, string]): s
 
 export const gamesLabel = (n: number) => `${n} ${plural(n, ['партия', 'партии', 'партий'])}`;
 
+/** «позиция / позиции / позиций» — слово к числу. */
+export const positionsWord = (n: number) => plural(n, ['позиция', 'позиции', 'позиций']);
+
+/** Родительный падеж: «из 1 позиции», «из 4 позиций». */
+export const ofPositionsLabel = (n: number) =>
+  `${n} ${plural(n, ['позиции', 'позиций', 'позиций'])}`;
+
 /** Родительный падеж: «на основе 1 партии», «на основе 51 партии», «на основе 5 партий». */
 export const ofGamesLabel = (n: number) => `${n} ${plural(n, ['партии', 'партий', 'партий'])}`;
 

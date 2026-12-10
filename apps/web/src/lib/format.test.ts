@@ -6,7 +6,9 @@ import {
   inGamesLabel,
   moveLabel,
   ofGamesLabel,
+  ofPositionsLabel,
   percent,
+  positionsWord,
 } from './format';
 
 describe('format', () => {
@@ -20,6 +22,16 @@ describe('format', () => {
       '22 партии',
       '112 партий',
     ]);
+  });
+
+  it('склоняет «позиция» (было «3 позиций из ваших ошибок»)', () => {
+    expect([1, 3, 5, 377].map((n) => `${n} ${positionsWord(n)}`)).toEqual([
+      '1 позиция',
+      '3 позиции',
+      '5 позиций',
+      '377 позиций',
+    ]);
+    expect([1, 4, 21].map(ofPositionsLabel)).toEqual(['1 позиции', '4 позиций', '21 позиции']);
   });
 
   it('нумерует ходы', () => {

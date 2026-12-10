@@ -1,5 +1,5 @@
 import type { TrainingSession } from '@chess-prep/engine';
-import { ofGamesLabel } from '@/lib/format';
+import { ofGamesLabel, positionsWord } from '@/lib/format';
 
 /**
  * Сводка повторения: сколько позиций всего, выучено и что в сегодняшней сессии. Гостю
@@ -12,9 +12,12 @@ export function TrainingStats({
   totalGames,
   today,
   signedIn,
+  allPositions,
 }: {
   session: TrainingSession;
   signedIn: boolean;
+  /** Всех позиций из ошибок — у гостя вместо числа текущей сессии (ошибки партии, недели…). */
+  allPositions: number;
   /** Состав тренировки на сегодня: повторы и новые в ней (вместо обычной сессии). */
   today?: { due: number; fresh: number };
   analyzedGames: number;
@@ -40,8 +43,8 @@ export function TrainingStats({
         </div>
       ) : (
         <p className="flex items-baseline justify-between gap-3">
-          <span className="text-2xl font-semibold">{session.total}</span>
-          <span className="text-sm text-muted">позиций из ваших ошибок</span>
+          <span className="text-2xl font-semibold">{allPositions}</span>
+          <span className="text-sm text-muted">{positionsWord(allPositions)} из ваших ошибок</span>
         </p>
       )}
       <dl className="grid gap-1.5 text-sm">

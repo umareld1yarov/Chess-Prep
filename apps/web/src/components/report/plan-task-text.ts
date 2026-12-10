@@ -5,6 +5,7 @@ import {
   moveLabel,
   ofGamesLabel,
   percent,
+  plural,
   TIME_CLASS_LABEL,
 } from '@/lib/format';
 import type { TrainingFocus } from '@/lib/training-focus';
@@ -99,7 +100,7 @@ export function taskText(t: PlanTask): TaskText {
         stat: `ошибок в ${decimal(t.ratio)} раза больше обычного`,
         why:
           `В ${PHASE_IN[t.phase]} вы ошибаетесь в ${decimal(t.ratio)} раза чаще, чем в среднем: ` +
-          `${t.errors} ошибок и зевков на ${t.moves} ходов ` +
+          `ошибок и зевков — ${t.errors} на ${t.moves} ${plural(t.moves, ['ход', 'хода', 'ходов'])} ` +
           `(${TIME_CLASS_LABEL[t.timeClass].toLowerCase()}, ${gamesLabel(t.games)}).`,
         todo: `Решите 15 позиций из ${PHASE_OF[t.phase]} своих партий.`,
         focus: t.phase,

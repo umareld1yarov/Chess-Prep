@@ -3,6 +3,7 @@
 import { useEffect } from 'react';
 import { weekTraining, type Attempt, type WeekGames } from '@chess-prep/engine';
 import { localDay } from '@/lib/day';
+import { ofPositionsLabel } from '@/lib/format';
 import { initHistory, useHistory } from '@/lib/training-history';
 import { cn } from '@/lib/utils';
 import { gamesWord, scoreText, trainedDaysText, weekVerdict } from '@/lib/week-text';
@@ -50,7 +51,7 @@ export function WeekSummaryCard({ week, server }: { week: WeekGames; server: Att
           </ol>
           <p className="text-sm text-muted">
             {training.attempts > 0
-              ? `Решено ${training.solved} из ${training.attempts} позиций`
+              ? `Решено ${training.solved} из ${ofPositionsLabel(training.attempts)}`
               : 'Позиций не решали'}
           </p>
         </div>

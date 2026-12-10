@@ -4,6 +4,7 @@ import { useCallback, useEffect, useRef, useState, useTransition } from 'react';
 import { useRouter } from 'next/navigation';
 import { analysisQueue, saveAnalysis } from '@/app/me/actions';
 import { analysisThreads, analyzeInBrowser } from '@/lib/analysis/game-analysis';
+import { ofGamesLabel } from '@/lib/format';
 import type { ReportQuery } from '@/lib/load-report';
 import type { Perspective } from '@/lib/perspective';
 
@@ -128,7 +129,7 @@ export function AnalyzeButton({
   return (
     <div className="flex flex-wrap items-center gap-3 rounded-xl border border-stone-200 bg-sheet px-4 py-3 text-sm">
       <span>
-        Разобрано: <b>{analyzed}</b> из {total} партий. {TEXT[perspective].why}
+        Разобрано: <b>{analyzed}</b> из {ofGamesLabel(total)}. {TEXT[perspective].why}
       </span>
       {refreshing ? (
         <span className="text-muted">Обновляю отчёт…</span>

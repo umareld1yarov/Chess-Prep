@@ -118,6 +118,7 @@ export async function TrainingContent({
           <TrainingStats
             session={session}
             signedIn={signedIn}
+            allPositions={counts.all}
             analyzedGames={analyzedGames}
             totalGames={totalGames}
             {...(daily && {
