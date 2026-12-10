@@ -59,7 +59,12 @@ export function parseMatchupQuery(
   }
   if (me.kind === 'empty') return { kind: 'invalid', message: 'Укажите свой ник', query };
   if (opponent.kind === 'empty') {
-    return { kind: 'invalid', message: 'Укажите ник соперника', query };
+    // Пришли по ссылке со своим ником (меню, «Глазами соперника»): полей соперника в адресе
+    // нет — форма без ошибки. Отправили форму с пустым соперником — подсказываем.
+    const submitted = 'lichess' in params || 'chesscom' in params;
+    return submitted
+      ? { kind: 'invalid', message: 'Укажите ник соперника', query }
+      : { kind: 'empty', query };
   }
   return { kind: 'ok', me: me.accounts, opponent: opponent.accounts, query };
 }

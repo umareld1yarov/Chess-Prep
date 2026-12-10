@@ -15,13 +15,20 @@ describe('parseMatchupQuery', () => {
   });
 
   it('требует обоих игроков', () => {
-    expect(parseMatchupQuery({ me_lichess: 'hero' })).toMatchObject({
+    expect(parseMatchupQuery({ me_lichess: 'hero', lichess: '', chesscom: '' })).toMatchObject({
       kind: 'invalid',
       message: 'Укажите ник соперника',
     });
     expect(parseMatchupQuery({ lichess: 'rival' })).toMatchObject({
       kind: 'invalid',
       message: 'Укажите свой ник',
+    });
+  });
+
+  it('свой ник по ссылке, соперника ещё не вводили — без ошибки', () => {
+    expect(parseMatchupQuery({ me_chesscom: 'hero' })).toEqual({
+      kind: 'empty',
+      query: { me: { chesscom: 'hero' } },
     });
   });
 

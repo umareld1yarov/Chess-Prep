@@ -1,7 +1,9 @@
 import type { Perspective } from '@/lib/perspective';
 
 /** Что будет после ника — три пункта вместо пустого экрана. Без цифр: их ещё нет. */
-const ITEMS: Record<Perspective, { title: string; text: string }[]> = {
+type Kind = Perspective | 'matchup';
+
+const ITEMS: Record<Kind, { title: string; text: string }[]> = {
   self: [
     {
       title: 'Где уходят очки',
@@ -30,9 +32,23 @@ const ITEMS: Record<Perspective, { title: string; text: string }[]> = {
       text: 'Бот играет его дебюты и ошибается так же часто, как он.',
     },
   ],
+  matchup: [
+    {
+      title: 'Где вы встретитесь',
+      text: 'Линии, которые играете оба, и кто в них набирает больше обычного.',
+    },
+    {
+      title: 'План на партию',
+      text: 'Куда вести партию вашим цветом и чего ждать от него.',
+    },
+    {
+      title: 'Прогон дебюта',
+      text: 'Он отвечает так же часто, как в своих партиях, — до конца его линий.',
+    },
+  ],
 };
 
-export function WhatYouGet({ perspective }: { perspective: Perspective }) {
+export function WhatYouGet({ perspective }: { perspective: Kind }) {
   return (
     <div className="grid gap-3">
       <ol className="grid gap-3 sm:grid-cols-3">

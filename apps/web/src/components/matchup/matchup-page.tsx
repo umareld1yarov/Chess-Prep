@@ -9,6 +9,7 @@ import type { QueryParams } from '@/lib/load-report';
 import { MatchupForm } from './matchup-form';
 import { MatchupHeader } from './matchup-header';
 import { MatchupView } from './matchup-view';
+import { WhatYouGet } from '@/components/report/what-you-get';
 
 const PLATFORM_LABEL = { lichess: 'Lichess', chesscom: 'Chess.com' } as const;
 
@@ -80,14 +81,16 @@ export async function MatchupPage({ searchParams }: { searchParams: Promise<Quer
         <header className="grid gap-1">
           <h1 className="text-2xl font-semibold tracking-tight sm:text-3xl">Я против соперника</h1>
           <p className="max-w-2xl text-muted">
-            Введите свои ники и ники соперника — покажем, где встретятся ваши репертуары, кто
-            сильнее в этих линиях, и соберём план на партию с примерами из реальных партий.
+            Свои ники и ники соперника — и план на партию по реальным партиям обоих.
           </p>
         </header>
         <div className="max-w-3xl rounded-xl border border-stone-200 bg-sheet p-5">
           <MatchupForm query={parsed.query} />
         </div>
         {parsed.kind === 'invalid' && <p className="text-sm text-loss">{parsed.message}</p>}
+        <div className="max-w-3xl">
+          <WhatYouGet perspective="matchup" />
+        </div>
       </main>
     );
   }
