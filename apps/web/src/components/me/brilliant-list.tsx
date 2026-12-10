@@ -90,7 +90,8 @@ function Row({
           <span className="text-sm font-medium">
             {missed ? 'Можно было ' : ''}
             {moveText(b, b.san)}
-            {missed ? '' : '!!'} — {missed ? 'отдать' : 'отдали'} {PIECE[b.piece] ?? 'фигуру'}
+            {missed ? '' : '!!'} — {missed ? 'отдать' : perspective === 'self' ? 'отдали' : 'отдал'}{' '}
+            {PIECE[b.piece] ?? 'фигуру'}
           </span>
           <span className="text-xs text-muted">
             {missed && b.playedSan && <>Сыграно {figurine(b.playedSan)}, </>}
