@@ -49,6 +49,6 @@ function ideaOf(p: HintInput, san: string, capture: boolean): string {
   if (p.motif.type === 'missed-fork') return 'Ищите вилку: один ход — две цели.';
   if (capture) return 'Посмотрите на взятия: что-то можно забрать.';
   if (san.includes('+')) return 'Посмотрите на шахи.';
-  if (p.idea || p.motif.ignored) return 'У соперника есть угроза. Сначала найдите её.';
+  if (p.idea || p.motif.ignored) return 'У соперника есть угроза — ваш ход должен её остановить.';
   return 'Перед ходом проверьте: что под ударом у вас и у соперника?';
 }
