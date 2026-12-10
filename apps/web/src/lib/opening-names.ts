@@ -95,6 +95,16 @@ const PHRASE: Record<string, string> = {
   'Scotch Gambit': 'шотландский гамбит',
   'Accelerated Dragon': 'ускоренный дракон',
   'Dragon Variation': 'вариант дракона',
+  // Частые у 1000–1800 названия-прозвища: по-русски их так и называют.
+  'Anti-Fried Liver Defense': 'защита от «жареной печени»',
+  'London System': 'лондонская система',
+  'Accelerated London System': 'ускоренная лондонская система',
+  'Wayward Queen Attack': 'атака «блуждающего ферзя»',
+  'Reversed Spanish': 'испанская наоборот',
+  'Baltic Defense': 'балтийская защита',
+  'Fianchetto Variation': 'вариант с фианкетто',
+  'Kingside Fianchetto': 'фианкетто на королевском фланге',
+  'Queenside Fianchetto': 'фианкетто на ферзевом фланге',
   // Названия по стране — прилагательным, это не имена собственные.
   'Italian Variation': 'итальянский вариант',
   'Spanish Variation': 'испанский вариант',

@@ -36,5 +36,11 @@ describe('openingNameRu', () => {
     expect(openingNameRu('Four Knights Game: Italian Variation')).toBe(
       'Дебют четырёх коней: итальянский вариант',
     );
+    expect(openingNameRu('Italian Game: Anti-Fried Liver Defense')).toBe(
+      'Итальянская партия: защита от «жареной печени»',
+    );
+    expect(openingNameRu("Queen's Pawn Game: London System, with e6")).toBe(
+      'Дебют ферзевой пешки: лондонская система, с e6',
+    );
   });
 });
