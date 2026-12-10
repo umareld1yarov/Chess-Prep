@@ -42,6 +42,7 @@ async function Matchup({
         <MatchupView
           sections={data.sections}
           {...(query.opponent && { opponentQuery: query.opponent })}
+          {...(query.me && { meQuery: query.me })}
           aside={
             data.opponent.totalGames > 0 &&
             tiltHref && (

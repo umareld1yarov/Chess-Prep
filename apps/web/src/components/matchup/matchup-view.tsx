@@ -2,7 +2,7 @@
 
 import { useState, type ReactNode } from 'react';
 import type { MatchupSection } from '@chess-prep/engine';
-import { drillHref } from '@/lib/drill';
+import { drillHref, withMe } from '@/lib/drill';
 import type { ReportQuery } from '@/lib/load-report';
 import { cn } from '@/lib/utils';
 import { COLOR_LABEL, TIME_CLASS_LABEL } from '@/lib/format';
@@ -14,11 +14,14 @@ import { MeetingsCard } from './meetings-card';
 export function MatchupView({
   sections,
   opponentQuery,
+  meQuery,
   aside,
 }: {
   sections: MatchupSection[];
   /** Ники соперника: для прогона дебюта против него. */
   opponentQuery?: ReportQuery;
+  /** Ваши ники из адреса (гость): прогон вернёт по ним назад. */
+  meQuery?: ReportQuery;
   /** Карточка рядом со встречами (тильт соперника): не зависит от выбранного контроля. */
   aside?: ReactNode;
 }) {
@@ -72,7 +75,7 @@ export function MatchupView({
         <GamePlanCard plan={section.plan} />
         <ExpectedLineCard
           line={section.line}
-          {...(opponentQuery && { drillHref: drillHref(opponentQuery, section) })}
+          {...(opponentQuery && { drillHref: drillHref(withMe(opponentQuery, meQuery), section) })}
         />
       </div>
       <div className={cn('grid gap-4', aside && 'xl:grid-cols-[1.4fr_1fr]')}>

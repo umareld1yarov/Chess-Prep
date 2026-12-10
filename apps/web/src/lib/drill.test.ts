@@ -1,6 +1,13 @@
 import { describe, expect, it } from 'vitest';
 import type { Game } from '@chess-prep/engine';
-import { drillHref, drillSections, opponentRating, parseDrillParams, pickSection } from './drill';
+import {
+  drillHref,
+  drillSections,
+  opponentRating,
+  parseDrillParams,
+  pickSection,
+  withMe,
+} from './drill';
 
 const OPP = [{ platform: 'lichess' as const, username: 'villain' }];
 let n = 0;
@@ -71,5 +78,13 @@ describe('opponentRating', () => {
     const b = { ...game('rapid', true), white: { username: 'villain', rating: 1380 } };
     expect(opponentRating([game('blitz', true), a, b], OPP, 'rapid')).toBe(1410);
     expect(opponentRating([], OPP, 'rapid')).toBeUndefined();
+  });
+});
+
+describe('withMe', () => {
+  it('ваши ники гостем остаются в ссылке прогона с приставкой me_', () => {
+    const query = withMe({ chesscom: 'villain' }, { chesscom: 'hero' });
+    expect(drillHref(query)).toBe('/vs/drill?chesscom=villain&me_chesscom=hero');
+    expect(withMe({ lichess: 'villain' })).toEqual({ lichess: 'villain' });
   });
 });

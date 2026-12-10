@@ -75,8 +75,20 @@ export function parseDrillParams(params: QueryParams): {
   return { ...(timeClass && { timeClass }), ...(myColor && { myColor }), mode };
 }
 
-/** Ники «соперника»; self — это вы сами: «Сыграть против себя» (тексты про вас). */
-export type DrillQuery = ReportQuery & { self?: '1' };
+/**
+ * Ники «соперника»; self — это вы сами: «Сыграть против себя» (тексты про вас).
+ * me_… — ваши ники гостем из «Я против соперника»: чтобы ссылка назад их не потеряла.
+ */
+export type DrillQuery = ReportQuery & { self?: '1'; me_lichess?: string; me_chesscom?: string };
+
+/** Ники соперника плюс ваши (с приставкой me_) — для ссылок прогона. */
+export function withMe(opponent: ReportQuery, me?: ReportQuery): DrillQuery {
+  return {
+    ...opponent,
+    ...(me?.lichess && { me_lichess: me.lichess }),
+    ...(me?.chesscom && { me_chesscom: me.chesscom }),
+  };
+}
 
 /** Адрес прогона дебюта против соперника `query`. */
 export function drillHref(

@@ -1,6 +1,6 @@
 import Link from 'next/link';
 import { drillHref, type DrillMode, type DrillQuery, type DrillSection } from '@/lib/drill';
-import { COLOR_LABEL, ofGamesLabel, TIME_CLASS_LABEL } from '@/lib/format';
+import { COLOR_LABEL, gamesLabel, TIME_CLASS_LABEL } from '@/lib/format';
 import { cn } from '@/lib/utils';
 
 const BAR =
@@ -64,7 +64,7 @@ export function DrillPicker({
             key={`${s.timeClass}-${s.myColor}`}
             href={drillHref(query, s, mode)}
             aria-current={active ? 'page' : undefined}
-            title={`У соперника ${ofGamesLabel(s.games)}`}
+            title={`У соперника ${gamesLabel(s.games)}`}
           >
             {TIME_CLASS_LABEL[s.timeClass]}, вы {COLOR_LABEL[s.myColor].toLowerCase()}
           </Link>

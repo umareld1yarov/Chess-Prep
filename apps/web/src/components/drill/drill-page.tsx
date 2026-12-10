@@ -1,6 +1,6 @@
 import Link from 'next/link';
 import { Suspense } from 'react';
-import { parseDrillParams } from '@/lib/drill';
+import { parseDrillParams, withMe } from '@/lib/drill';
 import { parseQuery, type QueryParams } from '@/lib/load-report';
 import { DrillContent } from './drill-content';
 
@@ -11,15 +11,17 @@ export async function DrillPage({ searchParams }: { searchParams: Promise<QueryP
   const wanted = parseDrillParams(params);
   // ?self=1 — «Сыграть против себя»: бот на ваших собственных партиях.
   const self = params.self === '1' && parsed.kind === 'ok';
-  const query =
-    parsed.kind === 'ok' ? { ...parsed.query, ...(self && { self: '1' as const }) } : {};
+  const me = parseQuery(params, 'me_');
+  const opponent =
+    parsed.kind === 'ok' ? withMe(parsed.query, me.kind === 'ok' ? me.query : undefined) : {};
+  const query = { ...opponent, ...(self && { self: '1' as const }) };
   const back = self
     ? {
         href: `/me/scout?${new URLSearchParams({ ...(parsed.kind === 'ok' ? parsed.query : {}) })}`,
         label: '← Глазами соперника',
       }
     : {
-        href: parsed.kind === 'ok' ? `/vs?${new URLSearchParams({ ...parsed.query })}` : '/vs',
+        href: parsed.kind === 'ok' ? `/vs?${new URLSearchParams({ ...opponent })}` : '/vs',
         label: '← Я против соперника',
       };
   return (
