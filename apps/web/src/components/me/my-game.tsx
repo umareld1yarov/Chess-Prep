@@ -6,10 +6,12 @@ import {
   giftTask,
   giftTrend,
   missesGifts,
+  openingHabits,
   habitGroup,
   lastGameReview,
   recentGames,
   trainingPositions,
+  visitGames,
   type PlayerAccount,
 } from '@chess-prep/engine';
 import { AnalyzeButton } from '@/components/report/analyze-button';
@@ -27,6 +29,7 @@ import { HabitExample, habitExampleGroup } from './habit-example';
 import { LastGamePanel } from './last-game-panel';
 import { MeHeader } from './me-header';
 import { PlanPanel } from './plan-panel';
+import { SinceVisit } from './since-visit';
 import { StatTiles } from './stat-tiles';
 import { TodayPanel } from './today-panel';
 import { meHref, type DetailView, type MeParams, type PeriodLimit } from './views';
@@ -112,6 +115,10 @@ export async function MyGame({
         <p className="text-muted">Партий не найдено — отчёт строить не из чего.</p>
       ) : (
         <>
+          <SinceVisit
+            games={visitGames(data.games, accounts, openingHabits(data.games, accounts))}
+            visitKey={new URLSearchParams({ ...query }).toString()}
+          />
           {getAdminDb() && (
             <AnalyzeButton
               perspective="self"

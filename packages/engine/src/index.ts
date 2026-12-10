@@ -197,3 +197,4 @@ export {
 export { analyzeFastErrors, moveClock, type FastErrors } from './time/fast-errors';
 export * from './my-openings';
 export { UNKNOWN_OPENING } from './openings';
+export * from './since-visit';
