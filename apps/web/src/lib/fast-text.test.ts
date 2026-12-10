@@ -20,7 +20,7 @@ describe('fastText', () => {
       tone: 'bad',
     });
     expect(fastText(f({}))?.text).toContain(
-      'Из 100 ходов, сыгранных быстрее 6 с, ошибок 10,0, а когда думаете — 4,0',
+      'Ошибок на 100 ходов: 10,0, когда ходите быстрее 6 с, и 4,0, когда думаете',
     );
     expect(fastText(f({ significant: false })).tone).toBe('ok');
     expect(fastText(f({ significant: false, fastErrors: 4 })).text).toContain('даже реже');
