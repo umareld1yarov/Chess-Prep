@@ -6,7 +6,7 @@ import { sanToUci } from '@/lib/analysis/variation';
 import { ARROW_BEST, ARROW_PLAYED } from '@/lib/board-style';
 import { figurine, figurineText } from '@/lib/figurine';
 import { formatDate, plural, TIME_CLASS_LABEL } from '@/lib/format';
-import { MOTIF_HABIT, motifSentence } from '@/lib/motif-text';
+import { MOTIF_HABIT, MOTIF_LABEL, motifSentence } from '@/lib/motif-text';
 import type { Perspective } from '@/lib/perspective';
 import { moveUrl } from './mistake-row';
 
@@ -42,9 +42,18 @@ export function HabitHero({
   if (!section || !main || !m) return null;
   const group = motifGroup(main.type);
   // Счёт по теме, как в задаче недели: «фигура без защиты» — и своя, и незабранная чужая.
-  const count = group
-    ? section.motifs.filter((s) => motifGroup(s.type) === group).reduce((n, s) => n + s.count, 0)
-    : main.count;
+  const inGroup = group
+    ? section.motifs.filter((s) => motifGroup(s.type) === group && s.count > 0)
+    : [main];
+  const count = inGroup.reduce((n, s) => n + s.count, 0);
+  // Из чего сложилось число — чтобы оно сходилось с «Все ошибки», где виды считаются отдельно.
+  const parts =
+    inGroup.length > 1
+      ? `Из них: ${[...inGroup]
+          .sort((a, b) => b.count - a.count)
+          .map((s) => `${MOTIF_LABEL[s.type]} — ${s.count}`)
+          .join(', ')}.`
+      : '';
   const what = motifSentence(m.motif, m.san);
   const played = sanToUci(m.fenBefore, m.san);
   const times = `${count} ${plural(count, ['раз', 'раза', 'раз'])}`;
@@ -73,6 +82,7 @@ export function HabitHero({
           <p className="text-lg text-stone-600">
             {times} за {games}
           </p>
+          {parts && <p className="text-sm text-muted">{parts}</p>}
         </div>
         <p className="max-w-prose text-[15px] leading-relaxed text-muted">
           {formatDate(m.playedAt)}, {TIME_CLASS_LABEL[m.timeClass].toLowerCase()}, ход{' '}
