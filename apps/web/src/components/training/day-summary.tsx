@@ -15,8 +15,18 @@ import { daysLabel } from '@/lib/daily-text';
 import { FOCUS_LABEL, type TrainingFocus } from '@/lib/training-focus';
 import { useHistory } from '@/lib/training-history';
 
-/** Темы, по которым подсказываем «над чем ещё поработать». */
-const SUMMARY_THEMES: TrainingFocus[] = ['hanging', 'tactics', 'mate', 'blunders', 'endgame'];
+/**
+ * Темы, по которым подсказываем «над чем ещё поработать», — навыки. «Зевки» сюда не входят:
+ * зевок почти каждая позиция дня, и вывод «труднее всего давались зевки» ничего не говорит.
+ */
+const SUMMARY_THEMES: TrainingFocus[] = [
+  'hanging',
+  'tactics',
+  'mate',
+  'gift',
+  'convert',
+  'endgame',
+];
 
 /** Итог дня после тренировки на сегодня: решено за день, главная тема, серия дней. */
 export function DaySummary({
