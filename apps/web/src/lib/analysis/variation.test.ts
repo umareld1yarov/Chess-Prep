@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { fenAfter, goTo, moveLabels, playMove } from './variation';
+import { fenAfter, goTo, legalPrefix, moveLabels, playMove } from './variation';
 
 const START = 'rnbqkbnr/pppppppp/8/8/8/8/PPPPPPPP/RNBQKBNR w KQkq - 0 1';
 const BLACK_12 = 'r1bqkbnr/pppp1ppp/2n5/4p3/4P3/5N2/PPPP1PPP/RNBQKB1R b KQkq - 3 12';
@@ -25,5 +25,14 @@ describe('вариант на доске анализа', () => {
   it('номера ходов от позиции чёрных', () => {
     expect(moveLabels(BLACK_12, ['Nf6', 'Nc3', 'Bc5'])).toEqual(['12… Nf6', '13. Nc3', 'Bc5']);
     expect(moveLabels(START, ['e4', 'e5'])).toEqual(['1. e4', 'e5']);
+  });
+});
+
+describe('legalPrefix', () => {
+  it('линия движка — до первого невозможного хода, SAN приводится к записи chess.js', () => {
+    const start = 'rnbqkbnr/pppppppp/8/8/8/8/PPPPPPPP/RNBQKBNR w KQkq - 0 1';
+    expect(legalPrefix(start, ['e4', 'e5', 'Nf3', 'Nf3', 'Nc6'])).toEqual(['e4', 'e5', 'Nf3']);
+    expect(legalPrefix(start, ['Ke2'])).toEqual([]);
+    expect(legalPrefix(start, ['e2e4'])).toEqual(['e4']);
   });
 });

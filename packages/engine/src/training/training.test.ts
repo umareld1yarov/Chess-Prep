@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import type { MoveEval } from '../game';
 import { makeGame, NOW } from '../testing';
-import { legalLine, trainingPositions } from './positions';
+import { lineFrom, trainingPositions } from './positions';
 import { buildSession, reviewCard, type CardState } from './spaced-repetition';
 
 // 1. e4 e5 2. Bc4 Nc6 3. Qh5 Nf6?? 4. Qxf7# — hero играет чёрными и зевает мат.
@@ -37,7 +37,8 @@ describe('trainingPositions', () => {
       bestUci: 'd8e7',
       kind: 'blunder',
       // Невозможный ход в конце линии отрезан.
-      line: ['Qe7', 'Qxe5', 'Nxe5'],
+      // Невозможный ход в линии движка отрезается при показе (legalPrefix), не здесь.
+      line: ['Qe7', 'Qxe5', 'Nxe5', 'Zz9'],
     });
   });
 
@@ -69,12 +70,12 @@ describe('trainingPositions', () => {
   });
 });
 
-describe('legalLine', () => {
-  it('линия не с лучшего хода — показываем только лучший ход', () => {
-    const start = 'rnbqkbnr/pppppppp/8/8/8/8/PPPPPPPP/RNBQKBNR w KQkq - 0 1';
-    expect(legalLine(start, 'e4', ['d4', 'd5'])).toEqual(['e4']);
-    expect(legalLine(start, 'e4', undefined)).toEqual(['e4']);
-    expect(legalLine(start, 'e4', ['e4', 'e5', 'Nf3'])).toEqual(['e4', 'e5', 'Nf3']);
+describe('lineFrom', () => {
+  it('линия не с лучшего хода — показываем только лучший ход; длинная — обрезана', () => {
+    expect(lineFrom('e4', ['d4', 'd5'])).toEqual(['e4']);
+    expect(lineFrom('e4', undefined)).toEqual(['e4']);
+    expect(lineFrom('e4', ['e4', 'e5', 'Nf3'])).toEqual(['e4', 'e5', 'Nf3']);
+    expect(lineFrom('e4', ['e4', ...Array<string>(20).fill('x')])).toHaveLength(10);
   });
 });
 

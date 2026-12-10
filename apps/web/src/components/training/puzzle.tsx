@@ -9,6 +9,7 @@ import { useBoardInput } from '@/components/analysis/use-board-input';
 import { Button } from '@/components/ui/button';
 import { applyMove, type BoardMove } from '@/lib/analysis/board-input';
 import { checkAlternative, type CheckedAnswer } from '@/lib/analysis/check-answer';
+import { legalPrefix } from '@/lib/analysis/variation';
 import { ARROW_BEST, ARROW_PLAYED, BOARD_STYLE } from '@/lib/board-style';
 import { PuzzleFeedback } from './puzzle-feedback';
 
@@ -38,6 +39,12 @@ const arrow = (uci: string, color: string) => ({
  * Одна позиция: игрок ищет лучший ход. Засчитывается ход движка и любой другой,
  * который по проверке Stockfish почти не хуже. После ответа — доска анализа.
  */
+/** Продолжение движка до первого невозможного хода (проверка chess.js перед показом). */
+function shownLine(position: TrainingPosition): string[] {
+  const legal = legalPrefix(position.fen, position.line);
+  return legal.length > 0 ? legal : [position.bestSan];
+}
+
 export function Puzzle({
   position,
   onAnswer,
@@ -107,7 +114,7 @@ export function Puzzle({
       <AnalysisBoard
         id={boardId}
         startFen={position.fen}
-        initial={{ moves: [...position.line], cursor: exact ? 1 : 0 }}
+        initial={{ moves: shownLine(position), cursor: exact ? 1 : 0 }}
         orientation={position.color}
         hintArrows={exact ? [] : [arrow(position.bestUci, GREEN), ...triedArrow]}
       >

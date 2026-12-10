@@ -1,4 +1,3 @@
-import { Chess } from 'chess.js';
 import type { Color, Game, PlayerAccount, TimeClass } from '../game';
 import { missedSacrifice } from '../brilliant/brilliant';
 import { gameMemo } from '../game-memo';
@@ -26,7 +25,10 @@ export interface TrainingPosition {
   /** Что предлагал движок. */
   bestSan: string;
   bestUci: string;
-  /** Продолжение после лучшего хода (SAN, начиная с него), проверенное по правилам. */
+  /**
+   * Продолжение после лучшего хода (SAN, начиная с него), как дал движок. По правилам
+   * проверяется при показе (из сотен позиций показывают дюжину), лучший ход — уже здесь.
+   */
   line: string[];
   kind: Exclude<MistakeKind, 'inaccuracy'>;
   phase: GamePhase;
@@ -61,21 +63,11 @@ export interface TrainingPosition {
 const MAX_LINE = 10;
 
 /**
- * Продолжение из оценки движка, обрезанное на первом невозможном ходе. Линия должна начинаться
- * с лучшего хода — иначе это не та линия, показываем только сам ход.
+ * Продолжение из оценки движка, не длиннее MAX_LINE. Линия должна начинаться с лучшего
+ * хода — иначе это не та линия, показываем только сам ход.
  */
-export function legalLine(fen: string, bestSan: string, line: readonly string[] = []): string[] {
-  if (line[0] !== bestSan) return [bestSan];
-  const chess = new Chess(fen);
-  const legal: string[] = [];
-  for (const san of line.slice(0, MAX_LINE)) {
-    try {
-      legal.push(chess.move(san).san);
-    } catch {
-      break;
-    }
-  }
-  return legal.length > 0 ? legal : [bestSan];
+export function lineFrom(bestSan: string, line: readonly string[] = []): string[] {
+  return line[0] === bestSan ? line.slice(0, MAX_LINE) : [bestSan];
 }
 
 /** Первые четыре поля FEN: одна и та же позиция из разных партий — одно упражнение. */
@@ -113,7 +105,7 @@ function gamePositions(game: Game, color: Color): TrainingPosition[] {
       playedSan: m.san,
       bestSan: m.bestSan,
       bestUci,
-      line: legalLine(m.fenBefore, m.bestSan, m.evalAfter.line),
+      line: lineFrom(m.bestSan, m.evalAfter.line),
       kind: m.kind,
       phase: m.phase,
       loss: m.loss,
