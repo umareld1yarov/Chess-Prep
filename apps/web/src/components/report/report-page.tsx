@@ -63,7 +63,7 @@ export async function ReportPage({
                 <Link href="/account" className="text-felt underline-offset-2 hover:underline">
                   Сохраните свои ники
                 </Link>{' '}
-                — и этот отчёт будет открываться сразу.
+                — и отчёт будет открываться сразу и на телефоне, и на компьютере.
               </p>
             )}
           </header>

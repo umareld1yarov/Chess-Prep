@@ -61,7 +61,7 @@ export default async function TrainPage({ searchParams }: { searchParams: Search
             <Link href="/account" className={LINK}>
               Сохраните свои ники
             </Link>{' '}
-            — и тренировка будет открываться сразу.
+            — и тренировка будет открываться сразу и на телефоне, и на компьютере.
           </p>
         </section>
       )}
