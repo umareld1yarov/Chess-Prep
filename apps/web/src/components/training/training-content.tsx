@@ -84,7 +84,8 @@ export async function TrainingContent({
   }
   const tabsQuery = new URLSearchParams(baseQuery);
   if (opening) tabsQuery.set('opening', opening);
-  const current: TabFocus = focus ?? (isDaily ? 'today' : 'all');
+  // Ошибки партии и недели — не тема: ни одна вкладка не выделена.
+  const current: TabFocus | null = game || week ? null : (focus ?? (isDaily ? 'today' : 'all'));
   const items = daily ? daily.items : session.items;
   const next = sessionNext(baseQuery, { game, week });
   const title = daily

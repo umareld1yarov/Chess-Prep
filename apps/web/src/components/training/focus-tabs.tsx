@@ -55,7 +55,7 @@ export function FocusTabs({
   counts,
   baseQuery,
 }: {
-  current: TabFocus;
+  current: TabFocus | null;
   counts: Record<TabFocus, number>;
   /** Ники из адреса (?chesscom=…), к ним добавляется focus. */
   baseQuery: string;
