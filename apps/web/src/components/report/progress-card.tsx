@@ -119,8 +119,8 @@ function Section({ s, planKeys }: { s: ProgressSection; planKeys: ReadonlySet<Pl
       </table>
       {few && (
         <p className="text-xs text-muted">
-          Для сравнения ошибок нужно от {ofGamesLabel(PROGRESS_MIN_ANALYZED)}, разобранных движком,
-          в каждом периоде. Нажмите «Разобрать партии», чтобы разобрать больше.
+          Для сравнения ошибок нужно от {ofGamesLabel(PROGRESS_MIN_ANALYZED)}, разобранных, в каждом
+          периоде. Нажмите «Разобрать партии», чтобы разобрать больше.
         </p>
       )}
     </div>

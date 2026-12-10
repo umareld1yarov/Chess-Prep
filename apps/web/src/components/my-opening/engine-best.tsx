@@ -22,11 +22,11 @@ export function EngineBest({ fen }: { fen: string }) {
     };
   }, [fen]);
   if (best === null) return null;
-  if (best === undefined) return <span className="text-muted"> Stockfish ищет ход лучше…</span>;
+  if (best === undefined) return <span className="text-muted"> Ищу ход лучше…</span>;
   return (
     <>
       {' '}
-      Stockfish предлагает <span className="font-semibold text-win">{figurine(best)}</span>.
+      Лучше — <span className="font-semibold text-win">{figurine(best)}</span>.
     </>
   );
 }

@@ -103,9 +103,7 @@ export function PuzzleFeedback({
           </p>
           {alternative && (
             <p>
-              {checked?.verdict.slowerMate
-                ? 'Мат есть, но быстрее ставит '
-                : 'Движок предпочитает '}
+              {checked?.verdict.slowerMate ? 'Мат есть, но быстрее ставит ' : 'Лучший — '}
               <Mono>{p.bestSan}</Mono> (зелёная стрелка).
             </p>
           )}
@@ -131,7 +129,7 @@ export function PuzzleFeedback({
                 Ваш ход <Mono>{tried}</Mono> заметно слабее.
               </>
             ) : guest ? (
-              'Разберите продолжение на доске ниже — подвигайте фигуры.'
+              'Подвигайте фигуры на доске.'
             ) : (
               'Позиция вернётся на повторение позже.'
             )}{' '}
@@ -153,8 +151,8 @@ export function PuzzleFeedback({
             Лучший ход — <span className="text-win">{figurine(p.bestSan)}</span>
           </p>
           <p>
-            Не успел проверить ваш ход <Mono>{tried ?? ''}</Mono> — движок не ответил. Позиция
-            вернётся в следующей сессии.
+            Не успел проверить ваш ход <Mono>{tried ?? ''}</Mono>. Позиция вернётся в следующей
+            сессии.
           </p>
           <p>
             {inGame} {what && whatText}

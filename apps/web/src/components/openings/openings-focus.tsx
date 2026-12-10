@@ -31,9 +31,7 @@ export function OpeningsFocus({
       <p className="font-semibold">Главное в ваших дебютах</p>
       {habits.length > 0 && (
         <div className="grid gap-2">
-          <p className="text-sm text-stone-700">
-            Привычные ходы, которые движок считает слабее лучшего:
-          </p>
+          <p className="text-sm text-stone-700">Привычные ходы, которые слабее лучшего:</p>
           <ul className="grid gap-1 text-sm">
             {habits.slice(0, SHOWN).map((h) => (
               <li key={`${h.fen}-${h.san}`}>

@@ -91,8 +91,7 @@ export function MistakesCard({
       <CardHeader>
         <CardTitle>{TEXT[perspective].title}</CardTitle>
         <CardDescription>
-          По оценкам Stockfish: разобрано {report.analyzedGames} из{' '}
-          {ofGamesLabel(report.totalGames)}
+          Разобрано {report.analyzedGames} из {ofGamesLabel(report.totalGames)}
           {pending > 0 && ' — остальные ещё в очереди на разбор'}.
           {perspective === 'self' && report.analyzedGames > 0 && (
             <>
@@ -107,7 +106,7 @@ export function MistakesCard({
       <CardContent className="grid gap-6">
         {report.sections.length === 0 ? (
           <p className="text-sm text-muted">
-            Партии ещё не разобраны движком — ошибки появятся здесь после разбора.
+            Партии ещё не разобраны — ошибки появятся после разбора.
           </p>
         ) : (
           report.sections.map((s) => (

@@ -44,11 +44,11 @@ export function ResolvedPuzzle(props: Props) {
 
   if (resolved) return <Puzzle {...props} position={resolved} />;
   if (resolved === undefined) {
-    return <p className="text-sm text-muted">Stockfish готовит позицию…</p>;
+    return <p className="text-sm text-muted">Готовлю позицию…</p>;
   }
   return (
     <div className="grid gap-3 text-sm">
-      <p>Stockfish не нашёл здесь хода заметно лучше вашего — эту позицию пропускаем.</p>
+      <p>Здесь ваш ход не хуже лучшего — пропускаем.</p>
       <Button className="w-fit" onClick={() => props.onAnswer('unchecked')}>
         Дальше
       </Button>

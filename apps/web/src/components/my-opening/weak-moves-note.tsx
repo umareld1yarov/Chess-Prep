@@ -45,8 +45,7 @@ export function WeakMovesNote({
             {w.best && (
               <>
                 {' '}
-                Движок чаще предлагал{' '}
-                <span className="font-semibold text-win">{figurine(w.best)}</span>.
+                Лучше — <span className="font-semibold text-win">{figurine(w.best)}</span>.
               </>
             )}
             {(() => {
@@ -76,5 +75,5 @@ export function lineComment(p: LinePly, total: number): string {
   if (!p.mine) return `так соперники играют чаще всего — в ${p.games} ${of}.`;
   const base = `ваш обычный ход — в ${p.games} ${of}.`;
   if (!p.weak) return base;
-  return `${base} Но в ${p.weak.times} из ${p.weak.analyzed} разобранных партий движок считал его слабее лучшего${p.weak.best ? ` — лучше ${figurine(p.weak.best)}` : ''}.`;
+  return `${base} Но в ${p.weak.times} из ${p.weak.analyzed} разобранных партий он слабее лучшего${p.weak.best ? ` — лучше ${figurine(p.weak.best)}` : ''}.`;
 }

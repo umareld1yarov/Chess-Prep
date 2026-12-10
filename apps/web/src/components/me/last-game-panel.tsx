@@ -160,8 +160,7 @@ export function LastGamePanel({
         </>
       ) : (
         <p className="text-sm text-muted">
-          Stockfish разбирает эту партию на вашем устройстве — ключевые моменты появятся здесь через
-          минуту.
+          Партия разбирается — ключевые моменты появятся через минуту.
         </p>
       )}
       {tip && <TipBox tip={tip} />}

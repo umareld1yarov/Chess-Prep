@@ -56,7 +56,7 @@ export async function ConvertContent({
     return (
       <p className="rounded-xl border border-stone-200 bg-sheet p-5 text-sm text-muted">
         {errors[0]?.message ??
-          'Упущенных побед среди разобранных партий нет — или Stockfish их ещё не разобрал. Откройте «Мою игру»: разбор начнётся сам.'}
+          'Упущенных побед пока нет. Если партии ещё не разобраны — откройте «Мою игру», разбор начнётся сам.'}
       </p>
     );
   }

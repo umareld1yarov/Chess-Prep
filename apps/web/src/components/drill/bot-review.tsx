@@ -144,7 +144,7 @@ export function BotReview({
 
       <section className="grid gap-1.5">
         <h3 className="font-semibold">Ваши ошибки</h3>
-        {running && <p className="text-muted">Stockfish разбирает партию…</p>}
+        {running && <p className="text-muted">Разбираю партию…</p>}
         {state.status === 'failed' && (
           <p className="text-muted">Разобрать партию не удалось — посмотрите её на доске.</p>
         )}

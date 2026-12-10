@@ -87,32 +87,24 @@ export function AnalysisBoard({
           {children}
           <EngineLines fen={fen} lines={lines} gameOver={gameOver} onPlay={play} />
           <MoveList startFen={startFen} variation={variation} onGo={onGo} />
-          <p className="text-xs text-muted">
-            Двигайте фигуры — Stockfish оценит позицию.
-            {changed && (
-              <>
-                {' '}
-                <button
-                  type="button"
-                  className="underline hover:text-ink"
-                  onClick={() => setVariation(initial)}
-                >
-                  Вернуть линию движка
-                </button>
-              </>
-            )}
-          </p>
-          <p className="text-[11px] text-muted">
-            Анализ —{' '}
-            <a className="underline" href="https://stockfishchess.org">
-              Stockfish
-            </a>{' '}
-            в вашем браузере (GPL-3.0,{' '}
-            <a className="underline" href="https://github.com/nmrugg/stockfish.js">
-              исходники
-            </a>
-            ).
-          </p>
+          {changed && (
+            <p className="text-xs text-muted">
+              <button
+                type="button"
+                className="underline hover:text-ink"
+                onClick={() => setVariation(initial)}
+              >
+                Вернуть линию
+              </button>
+            </p>
+          )}
+          {/* Лицензия анализа (GPL-3.0) обязывает дать исходники — одна маленькая ссылка. */}
+          <a
+            className="w-fit text-[11px] text-muted underline decoration-stone-300 underline-offset-2"
+            href="https://github.com/nmrugg/stockfish.js"
+          >
+            GPL-3.0
+          </a>
         </div>
       </div>
     </div>

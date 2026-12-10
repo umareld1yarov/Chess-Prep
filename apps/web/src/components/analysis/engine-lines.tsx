@@ -15,15 +15,10 @@ export function EngineLines({
   gameOver: boolean;
   onPlay: (san: string) => void;
 }) {
-  const depth = lines[0]?.depth;
   return (
     <div className="grid gap-1 rounded-lg bg-stone-100 p-2 text-sm">
-      <p className="flex justify-between text-xs text-muted">
-        <span>Stockfish 19</span>
-        {depth !== undefined && <span>глубина {depth}</span>}
-      </p>
       {gameOver && <p>Партия окончена в этой позиции.</p>}
-      {!gameOver && lines.length === 0 && <p className="text-muted">Движок думает…</p>}
+      {!gameOver && lines.length === 0 && <p className="text-muted">Считаю…</p>}
       {!gameOver &&
         lines.slice(0, MULTI_PV).map((line) => {
           const first = line.san[0];

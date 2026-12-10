@@ -83,7 +83,7 @@ export async function WeekContent({ accounts }: { accounts: PlayerAccount[] }) {
           <Link href={meHref({ query })} className={LINK}>
             откройте «Мою игру»
           </Link>
-          , Stockfish разберёт их на вашем устройстве.
+          , разбор начнётся сам.
         </p>
       )}
 

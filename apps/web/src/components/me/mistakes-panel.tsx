@@ -127,7 +127,7 @@ export function MistakesPanel({
       more={{ href: moreHref, label: 'Смотреть все' }}
     >
       {!s ? (
-        <NoData>Партии ещё не разобраны движком — ошибки появятся здесь после разбора.</NoData>
+        <NoData>Партии ещё не разобраны — ошибки появятся после разбора.</NoData>
       ) : (
         <div className="grid gap-6 md:grid-cols-2 md:divide-x md:divide-stone-200">
           <div className="grid content-start gap-3 md:pr-6">

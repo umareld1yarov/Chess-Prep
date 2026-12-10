@@ -105,7 +105,7 @@ export function AnalyzeButton({
       <div className="grid gap-2 rounded-xl border border-stone-200 bg-sheet px-4 py-3 text-sm">
         <div className="flex flex-wrap items-center justify-between gap-x-4 gap-y-1">
           <span>
-            Stockfish разбирает партии на вашем устройстве: <b>{state.done}</b> из {state.total}
+            Разбираю партии: <b>{state.done}</b> из {state.total}
             {left && <span className="text-muted">, осталось {left}</span>}
           </span>
           <button type="button" onClick={stop} className="text-muted hover:text-ink">
@@ -128,7 +128,7 @@ export function AnalyzeButton({
   return (
     <div className="flex flex-wrap items-center gap-3 rounded-xl border border-stone-200 bg-sheet px-4 py-3 text-sm">
       <span>
-        Разобрано движком: <b>{analyzed}</b> из {total} партий. {TEXT[perspective].why}
+        Разобрано: <b>{analyzed}</b> из {total} партий. {TEXT[perspective].why}
       </span>
       {refreshing ? (
         <span className="text-muted">Обновляю отчёт…</span>

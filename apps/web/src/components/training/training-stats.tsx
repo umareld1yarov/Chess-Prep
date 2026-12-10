@@ -54,7 +54,7 @@ export function TrainingStats({
       </dl>
       <p className="text-xs leading-relaxed text-muted">
         Из {ofGamesLabel(analyzedGames)}
-        {totalGames > analyzedGames && `, разобранных движком (всего ${totalGames})`}.
+        {totalGames > analyzedGames && ` (всего ${totalGames})`}.
       </p>
     </section>
   );

@@ -129,7 +129,7 @@ export async function MyOpeningContent({
           <Panel icon="alert" iconClass="text-loss" title="Где вы ошибаетесь">
             {d.analyzed === 0 ? (
               <p className="text-sm text-stone-700">
-                Эти партии ещё не разобраны движком. Откройте «Мою игру» — разбор начнётся сам.
+                Эти партии ещё не разобраны. Откройте «Мою игру» — разбор начнётся сам.
               </p>
             ) : d.mistakes.length === 0 ? (
               <p className="text-sm text-stone-700">

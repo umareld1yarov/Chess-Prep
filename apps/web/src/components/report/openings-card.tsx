@@ -47,7 +47,7 @@ export function OpeningsCard({ openings, games, perspective, trainHref }: Props)
         <CardTitle>Дебюты</CardTitle>
         <CardDescription>
           На основе {ofGamesLabel(games)}. Доля учитывает свежесть: недавние партии весят больше.
-          «Ошибки в дебюте» — ошибки и зевки до 10-го хода по разбору Stockfish.
+          «Ошибки в дебюте» — ошибки и зевки до 10-го хода.
         </CardDescription>
       </CardHeader>
       <CardContent className="grid gap-4 overflow-x-auto">
@@ -94,7 +94,7 @@ export function OpeningsCard({ openings, games, perspective, trainHref }: Props)
                 </td>
                 <td className="py-2.5 pr-3 tabular-nums">
                   {o.openingErrors.perGame === null ? (
-                    <span className="text-muted" title="Мало партий, разобранных движком">
+                    <span className="text-muted" title="Мало разобранных партий">
                       —
                     </span>
                   ) : (
