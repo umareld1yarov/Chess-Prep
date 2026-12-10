@@ -196,3 +196,20 @@ describe('привычка в дебюте в тренировке на сего
     expect(recentPositions([...habits, ...others], NOW).some((p) => p.habit)).toBe(false);
   });
 });
+
+describe('buildDailySession: та же мысль дважды', () => {
+  it('соседние ходы одной партии с тем же лучшим ходом — одна позиция в сессии', () => {
+    const a = pos({ id: 'lichess:same:20', loss: 0.9 });
+    const b = pos({ id: 'lichess:same:22', loss: 0.8 });
+    const other = pos({ id: 'lichess:same:24', loss: 0.7, bestSan: 'Nf3' });
+    const session = buildDailySession([a, b, other], new Map(), NOW, null);
+    expect(session.items.map((p) => p.id)).toEqual(['lichess:same:20', 'lichess:same:24']);
+  });
+
+  it('в «ошибках недели» тоже один раз', () => {
+    const fresh = { playedAt: NOW - DAY };
+    const a = pos({ ...fresh, id: 'lichess:w:20', loss: 0.8 });
+    const b = pos({ ...fresh, id: 'lichess:w:22', loss: 0.9 });
+    expect(recentPositions([a, b], NOW).map((p) => p.id)).toEqual(['lichess:w:22']);
+  });
+});

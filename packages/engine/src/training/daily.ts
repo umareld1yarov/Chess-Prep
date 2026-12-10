@@ -3,6 +3,7 @@ import { mainMotif } from '../mistakes/motif-stats';
 import type { MistakeReport } from '../mistakes/report';
 import { isClearPosition } from './difficulty';
 import type { TrainingPosition } from './positions';
+import { sameAnswer, withoutSameAnswer } from './same-answer';
 import type { CardState } from './spaced-repetition';
 
 const DAY_MS = 24 * 60 * 60 * 1000;
@@ -101,6 +102,7 @@ export function buildDailySession(
     for (const p of list) {
       if (added >= n || picked.size >= size) break;
       if (picked.has(p.id)) continue;
+      if ([...picked.values()].some((c) => sameAnswer(c.p, p))) continue;
       const clear = isClearPosition(p);
       if (!clear && !anySubtle && subtle >= MAX_SUBTLE) continue;
       if (!clear) subtle += 1;
@@ -181,9 +183,9 @@ export function recentPositions(
   days = 7,
   max = WEEK_SIZE,
 ): TrainingPosition[] {
-  return positions
-    .filter((p) => !p.habit && p.playedAt >= now - days * DAY_MS)
-    .sort(byLoss)
+  return withoutSameAnswer(
+    positions.filter((p) => !p.habit && p.playedAt >= now - days * DAY_MS).sort(byLoss),
+  )
     .slice(0, max)
     .sort((a, b) => b.playedAt - a.playedAt || a.moveNumber - b.moveNumber);
 }
