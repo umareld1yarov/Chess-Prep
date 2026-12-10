@@ -5,6 +5,8 @@ import { plural } from './format';
 export interface VisitPart {
   text: string;
   tone: 'good' | 'bad' | 'neutral';
+  /** Повторённая привычка в дебюте — ведёт в тренировку привычек. */
+  habit?: true;
 }
 
 /** Сравнивать зевки: своих ходов в новых партиях и в партиях до прошлого входа. */
@@ -63,7 +65,7 @@ function habitParts(fresh: readonly VisitGame[]): VisitPart[] {
   return [...byLabel]
     .map(([label, c]): VisitPart =>
       c.repeated > 0
-        ? { text: `снова ${label}`, tone: 'bad' }
+        ? { text: `снова ${label}`, tone: 'bad', habit: true }
         : { text: `${label} не повторили`, tone: 'good' },
     )
     .sort((a, b) => (a.tone === 'bad' ? 0 : 1) - (b.tone === 'bad' ? 0 : 1))

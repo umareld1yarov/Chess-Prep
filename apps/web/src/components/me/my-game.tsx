@@ -118,6 +118,7 @@ export async function MyGame({
           <SinceVisit
             games={visitGames(data.games, accounts, openingHabits(data.games, accounts))}
             visitKey={new URLSearchParams({ ...query }).toString()}
+            habitsHref={`/train?${new URLSearchParams({ ...query, habits: '1' }).toString()}`}
           />
           {getAdminDb() && (
             <AnalyzeButton

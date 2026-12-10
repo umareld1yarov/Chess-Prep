@@ -66,7 +66,7 @@ describe('sinceVisitParts', () => {
       }),
     ];
     expect(sinceVisitParts([...fresh, ...base], 100)?.slice(1)).toEqual([
-      { text: 'снова 5. Ng5', tone: 'bad' },
+      { text: 'снова 5. Ng5', tone: 'bad', habit: true },
       { text: '3… h6 не повторили', tone: 'good' },
     ]);
   });
