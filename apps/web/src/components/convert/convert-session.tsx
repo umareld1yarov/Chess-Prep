@@ -1,13 +1,15 @@
 'use client';
 
 import Link from 'next/link';
-import { useCallback, useState } from 'react';
+import { useCallback, useMemo, useState } from 'react';
 import type { BotStyle, Color, TimeHabits } from '@chess-prep/engine';
 import { BotGame } from '@/components/drill/bot-game';
 import { Button } from '@/components/ui/button';
 import type { GameResult } from '@/lib/bot/game';
+import { compareRuns } from '@/lib/convert-history';
 import { moveUrl } from '@/lib/move-url';
 import { cn } from '@/lib/utils';
+import { useConvertHistory } from './use-convert-history';
 
 /** Одна позиция «Доведи до победы»: ходы партии до неё и бот силы того соперника. */
 export interface ConvertItem {
@@ -24,6 +26,8 @@ export interface ConvertItem {
   /** Что было в партии: какой перевес, что сыграли и чем кончилось. */
   headline: string;
 }
+
+const TONE = { better: 'text-win', worse: 'text-loss', same: 'text-muted' } as const;
 
 const RESULT_TEXT: Record<GameResult['winner'], string> = {
   me: 'Довели до победы.',
@@ -44,14 +48,23 @@ export function ConvertSession({ items, back }: { items: ConvertItem[]; back: st
     (r: GameResult) => setResults((prev) => (prev.length > index ? prev : [...prev, r.winner])),
     [index],
   );
+  const ids = useMemo(() => items.map((i) => i.id), [items]);
+  const { positions, prevRun, restart } = useConvertHistory(ids, results);
 
   if (!current) {
     const won = results.filter((r) => r === 'me').length;
+    const compared = compareRuns({ won, total: results.length }, prevRun);
     return (
       <div className="grid gap-3 rounded-xl border border-stone-200 bg-sheet p-5">
         <p className="text-xl font-semibold">
           Довели до победы {won} из {results.length}.
         </p>
+        {compared && (
+          <p className={cn('text-sm font-medium', TONE[compared.tone])}>
+            {compared.text}
+            {compared.tone === 'better' && ' — стало лучше'}
+          </p>
+        )}
         <p className="text-sm text-muted">
           {won === results.length
             ? 'В партиях — так же: упрощайте, меняйте фигуры, не спешите.'
@@ -61,6 +74,7 @@ export function ConvertSession({ items, back }: { items: ConvertItem[]; back: st
           <Button
             className="w-fit"
             onClick={() => {
+              restart();
               setIndex(0);
               setResults([]);
             }}
@@ -111,6 +125,18 @@ export function ConvertSession({ items, back }: { items: ConvertItem[]; back: st
           </a>{' '}
           · цель — мат, ничья не в счёт
         </p>
+        {index === 0 && results.length === 0 && prevRun && (
+          <p className="text-sm text-muted">
+            В прошлый раз довели {prevRun.won} из {prevRun.total}
+          </p>
+        )}
+        {current.id in positions && (
+          <p className={cn('text-sm', positions[current.id] ? 'text-win' : 'text-loss')}>
+            {positions[current.id]
+              ? 'Эту позицию вы уже доводили'
+              : 'Эту позицию в прошлый раз не довели'}
+          </p>
+        )}
       </div>
       {done && (
         <div className="flex flex-wrap items-center gap-3 rounded-lg border border-stone-200 bg-stone-50 px-4 py-3">
