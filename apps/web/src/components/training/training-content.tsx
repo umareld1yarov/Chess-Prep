@@ -107,7 +107,7 @@ export async function TrainingContent({
   return (
     <div className="grid grid-cols-[minmax(0,1fr)] gap-6 lg:grid-cols-[260px_minmax(0,1fr)] lg:items-start">
       <aside className="contents lg:sticky lg:top-6 lg:grid lg:gap-6">
-        <div className="min-w-0 lg:rounded-xl lg:border lg:border-stone-200 lg:bg-sheet lg:p-3">
+        <div className="min-w-0">
           <FocusTabs
             current={current}
             counts={{ ...counts, today: daily?.items.length ?? Math.min(DAILY_SIZE, counts.all) }}
@@ -149,9 +149,12 @@ export async function TrainingContent({
             )}
           </div>
           {daily && items.length > 0 && (
-            <p className="text-sm text-muted">
-              Собрано из ваших партий: {dailyParts(daily).join(' · ')}.
-            </p>
+            <details className="text-sm text-muted">
+              <summary className="w-fit cursor-pointer text-xs select-none hover:text-stone-700">
+                Что внутри
+              </summary>
+              <p className="mt-1">{dailyParts(daily).join(' · ')}</p>
+            </details>
           )}
           {daily && items.length > 0 && <DailyDoneNote size={items.length} />}
         </header>

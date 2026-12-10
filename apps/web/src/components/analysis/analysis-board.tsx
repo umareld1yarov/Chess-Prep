@@ -88,8 +88,7 @@ export function AnalysisBoard({
           <EngineLines fen={fen} lines={lines} gameOver={gameOver} onPlay={play} />
           <MoveList startFen={startFen} variation={variation} onGo={onGo} />
           <p className="text-xs text-muted">
-            Двигайте фигуры за любую сторону (перетащите или щёлкните фигуру, затем клетку) — движок
-            оценит новую позицию. Синяя стрелка — лучший ход по Stockfish.
+            Двигайте фигуры — Stockfish оценит позицию.
             {changed && (
               <>
                 {' '}

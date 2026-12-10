@@ -1,4 +1,6 @@
 import Link from 'next/link';
+import { minutesLabel } from '@/lib/daily-text';
+import { plural } from '@/lib/format';
 import { cn } from '@/lib/utils';
 import type { TrainingFocus } from '@/lib/training-focus';
 import { ScrollToActive } from './scroll-to-active';
@@ -7,48 +9,53 @@ import { ScrollToActive } from './scroll-to-active';
 export type TabFocus = TrainingFocus | 'all' | 'today';
 type Tab = { focus: TabFocus; label: string };
 
-/** Темы группами: по виду ошибки, по фазе партии, по тактической теме. */
-const GROUPS: { title: string | null; tabs: Tab[] }[] = [
+/**
+ * Темы группами — по тому, что игрок тренирует: как думать над ходом, тактика, где уходят
+ * очки, стадия партии. «На сегодня» — отдельно сверху, «Все позиции» — внизу.
+ */
+const GROUPS: { title: string; tabs: Tab[]; bot?: boolean }[] = [
   {
-    title: null,
+    title: 'Как думать над ходом',
     tabs: [
-      { focus: 'today', label: 'На сегодня' },
-      { focus: 'all', label: 'Все позиции' },
-      { focus: 'blunders', label: 'Зевки' },
-      { focus: 'time', label: 'Цейтнот' },
-    ],
-  },
-  {
-    title: 'Привычка',
-    tabs: [
-      { focus: 'idea', label: 'Что хочет соперник?' },
       { focus: 'check', label: 'Проверка перед ходом' },
+      { focus: 'idea', label: 'Что хочет соперник?' },
       { focus: 'gift', label: 'Подарки соперника' },
     ],
   },
   {
-    title: 'Фаза партии',
+    title: 'Тактика',
+    tabs: [
+      { focus: 'hanging', label: 'Фигуры без защиты' },
+      { focus: 'tactics', label: 'Вилки и связки' },
+      { focus: 'mate', label: 'Мат' },
+      { focus: 'sacrifice', label: 'Жертвы' },
+    ],
+  },
+  {
+    title: 'Где уходят очки',
+    tabs: [
+      { focus: 'blunders', label: 'Зевки' },
+      { focus: 'time', label: 'Цейтнот' },
+      { focus: 'convert', label: 'Упущенный перевес' },
+    ],
+    bot: true,
+  },
+  {
+    title: 'Стадия партии',
     tabs: [
       { focus: 'opening', label: 'Дебют' },
       { focus: 'middlegame', label: 'Миттельшпиль' },
       { focus: 'endgame', label: 'Эндшпиль' },
     ],
   },
-  {
-    title: 'Что упустили',
-    tabs: [
-      { focus: 'hanging', label: 'Фигуры без защиты' },
-      { focus: 'tactics', label: 'Вилки и связки' },
-      { focus: 'mate', label: 'Мат' },
-      { focus: 'sacrifice', label: 'Жертвы' },
-      { focus: 'convert', label: 'Упущенный перевес' },
-    ],
-  },
 ];
 
+const ITEM =
+  'flex shrink-0 items-center justify-between gap-3 rounded-md border px-3 py-1.5 text-sm whitespace-nowrap transition-colors lg:border-transparent';
+
 /**
- * Переключатель темы тренировки. На широком экране — список с группами в левой колонке,
- * на телефоне — прокручиваемая лента без заголовков групп.
+ * Переключатель темы тренировки. На широком экране — «На сегодня» карточкой сверху и темы
+ * группами в отдельных блоках, на телефоне — прокручиваемая лента без заголовков.
  */
 export function FocusTabs({
   current,
@@ -60,57 +67,82 @@ export function FocusTabs({
   /** Ники из адреса (?chesscom=…), к ним добавляется focus. */
   baseQuery: string;
 }) {
+  const href = (focus: TabFocus) => {
+    const params = new URLSearchParams(baseQuery);
+    if (focus !== 'today') params.set('focus', focus);
+    // Тренировка на сегодня — по всем дебютам.
+    else params.delete('opening');
+    return `/train?${params.toString()}`;
+  };
+  const tab = ({ focus, label }: Tab) => {
+    const active = current === focus;
+    const empty = counts[focus] === 0;
+    return (
+      <Link
+        key={focus}
+        href={href(focus)}
+        aria-current={active ? 'page' : undefined}
+        className={cn(
+          ITEM,
+          active
+            ? 'border-felt bg-felt-soft font-medium text-ink'
+            : 'border-stone-200 text-stone-700 hover:bg-stone-50 hover:text-ink',
+          empty && !active && 'pointer-events-none opacity-40',
+        )}
+      >
+        {label}
+        <span className={cn('text-xs tabular-nums', active ? 'text-felt' : 'text-muted')}>
+          {counts[focus]}
+        </span>
+      </Link>
+    );
+  };
+  const today = current === 'today';
   return (
     <nav
       aria-label="Тема тренировки"
-      className="-mx-4 flex gap-2 overflow-x-auto px-4 pb-1 lg:mx-0 lg:grid lg:gap-4 lg:overflow-visible lg:p-0"
+      className="-mx-4 flex gap-2 overflow-x-auto px-4 pb-1 lg:mx-0 lg:grid lg:gap-3 lg:overflow-visible lg:p-0"
     >
+      <Link
+        href={href('today')}
+        aria-current={today ? 'page' : undefined}
+        className={cn(
+          'flex shrink-0 items-center gap-3 rounded-lg border px-3 py-1.5 text-sm whitespace-nowrap transition-colors lg:grid lg:gap-0.5 lg:px-4 lg:py-3',
+          today
+            ? 'border-felt bg-felt text-white'
+            : 'border-felt/40 bg-felt-soft text-ink hover:border-felt',
+        )}
+      >
+        <span className="font-semibold lg:text-[15px]">На сегодня</span>
+        <span className={cn('text-xs', today ? 'text-white/80' : 'text-muted')}>
+          {counts.today} {plural(counts.today, ['позиция', 'позиции', 'позиций'])} ·{' '}
+          {minutesLabel(counts.today)}
+        </span>
+      </Link>
       {GROUPS.map((g) => (
-        <div key={g.title ?? 'main'} className="contents lg:grid lg:gap-0.5">
-          {g.title && (
-            <p className="hidden px-3 pb-1 text-xs font-medium text-muted lg:block">{g.title}</p>
+        <div
+          key={g.title}
+          className="contents lg:grid lg:gap-0.5 lg:rounded-xl lg:border lg:border-stone-200 lg:bg-sheet lg:p-2"
+        >
+          <p className="hidden px-3 pt-1 pb-1.5 text-[13px] font-semibold text-stone-800 lg:block">
+            {g.title}
+          </p>
+          {g.tabs.map(tab)}
+          {g.bot && (
+            <Link
+              href={`/train/convert${baseQuery ? `?${baseQuery}` : ''}`}
+              className={cn(
+                ITEM,
+                'border-stone-200 text-stone-700 hover:bg-stone-50 hover:text-ink',
+              )}
+            >
+              Доведи до победы
+              <span className="text-xs text-muted">с ботом →</span>
+            </Link>
           )}
-          {g.tabs.map(({ focus, label }) => {
-            const params = new URLSearchParams(baseQuery);
-            if (focus !== 'today') params.set('focus', focus);
-            // Тренировка на сегодня — по всем дебютам.
-            else params.delete('opening');
-            const active = current === focus;
-            const empty = counts[focus] === 0;
-            return (
-              <Link
-                key={focus}
-                href={`/train?${params.toString()}`}
-                aria-current={active ? 'page' : undefined}
-                className={cn(
-                  'flex shrink-0 items-center justify-between gap-3 rounded-md border px-3 py-1.5 text-sm whitespace-nowrap transition-colors lg:border-transparent lg:py-2',
-                  active
-                    ? 'border-felt bg-felt-soft font-medium text-ink'
-                    : 'border-stone-200 text-stone-700 hover:bg-stone-50 hover:text-ink',
-                  empty && !active && 'pointer-events-none opacity-40',
-                )}
-              >
-                {label}
-                <span className={cn('text-xs tabular-nums', active ? 'text-felt' : 'text-muted')}>
-                  {counts[focus]}
-                </span>
-              </Link>
-            );
-          })}
         </div>
       ))}
-      <div className="contents lg:grid lg:gap-0.5">
-        <p className="hidden px-3 pb-1 text-xs font-medium text-muted lg:block">Против бота</p>
-        <Link
-          href={`/train/convert${baseQuery ? `?${baseQuery}` : ''}`}
-          className="flex shrink-0 items-center justify-between gap-3 rounded-md border border-stone-200 px-3 py-1.5 text-sm whitespace-nowrap text-stone-700 transition-colors hover:bg-stone-50 hover:text-ink lg:border-transparent lg:py-2"
-        >
-          Доведи до победы
-          <span className="text-xs text-muted" aria-hidden>
-            →
-          </span>
-        </Link>
-      </div>
+      <div className="contents lg:block lg:px-1">{tab({ focus: 'all', label: 'Все позиции' })}</div>
       <ScrollToActive />
     </nav>
   );

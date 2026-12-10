@@ -1,5 +1,5 @@
 import { formatClock, type AnswerEval, type TrainingPosition } from '@chess-prep/engine';
-import { moveUrl, PHASE_LABEL } from '@/components/report/mistake-row';
+import { moveUrl } from '@/components/report/mistake-row';
 import type { CheckedAnswer } from '@/lib/analysis/check-answer';
 import { formatScore } from '@/lib/analysis/uci-info';
 import { formatDate, TIME_CLASS_LABEL } from '@/lib/format';
@@ -66,22 +66,21 @@ export function PuzzleFeedback({
   return (
     <div className="grid gap-2 text-sm">
       <p className="text-muted">
-        {TIME_CLASS_LABEL[p.timeClass]}, {PHASE_LABEL[p.phase]}, ход {p.moveNumber}
-        {p.timeTrouble && p.clock !== null && `, на часах было ${formatClock(p.clock)}`}. Вы играете{' '}
-        {SIDE[p.color]}.
+        Ход {p.moveNumber} · вы {SIDE[p.color]} · {TIME_CLASS_LABEL[p.timeClass].toLowerCase()}
+        {p.timeTrouble && p.clock !== null && ` · на часах ${formatClock(p.clock)}`}
       </p>
       {status === 'solving' && (
         <p className="text-lg leading-snug font-semibold">
           {prompt ??
             (p.habit
-              ? `Ваш привычный ход здесь — ${figurine(p.playedSan)}: в ${p.habit.times} из ${p.habit.analyzed} разобранных партий он слабее лучшего. Найдите ход лучше.`
+              ? `Ваш привычный ход здесь — ${figurine(p.playedSan)}, он слабее (${p.habit.times} из ${p.habit.analyzed}). Найдите ход лучше.`
               : p.gift
-                ? `Соперник только что ошибся — ${figurine(p.gift.san)}. В партии вы это упустили — найдите, как наказать.`
+                ? `Соперник ошибся: ${figurine(p.gift.san)}. Накажите.`
                 : p.sacrifice
-                  ? 'Здесь была сильная жертва, а вы её упустили. Найдите её.'
+                  ? 'Здесь была сильная жертва. Найдите её.'
                   : p.winning
-                    ? 'Здесь у вас был выигрыш, но перевес начал уходить. Найдите ход, который его сохраняет.'
-                    : `В этой позиции вы допустили ${MADE[p.kind]}. Найдите лучший ход.`)}
+                    ? 'Был выигрыш. Найдите ход, который его сохраняет.'
+                    : `Здесь вы допустили ${MADE[p.kind]}. Найдите ход лучше.`)}
         </p>
       )}
       {status === 'checking' && (
@@ -154,18 +153,14 @@ export function PuzzleFeedback({
             Лучший ход — <span className="text-win">{figurine(p.bestSan)}</span>
           </p>
           <p>
-            Ваш ход <Mono>{tried ?? ''}</Mono> не успел проверить: движок в браузере не ответил
-            вовремя. Засчитать его не могу, но и ошибкой не считаю — позиция вернётся в следующей
-            сессии.
+            Не успел проверить ваш ход <Mono>{tried ?? ''}</Mono> — движок не ответил. Позиция
+            вернётся в следующей сессии.
           </p>
           <p>
             {inGame} {what && whatText}
           </p>
         </div>
       )}
-      <p className="text-xs text-muted">
-        Засчитывается лучший ход Stockfish и любой почти равный ему.
-      </p>
     </div>
   );
 }

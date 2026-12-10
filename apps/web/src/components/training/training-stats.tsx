@@ -53,11 +53,8 @@ export function TrainingStats({
         ))}
       </dl>
       <p className="text-xs leading-relaxed text-muted">
-        Позиции взяты из {ofGamesLabel(analyzedGames)}, разобранных Stockfish (всего партий{' '}
-        {totalGames}).{' '}
-        {signedIn
-          ? 'Решённые возвращаются всё реже, нерешённые — в конце тренировки и завтра.'
-          : 'После входа решённые будут возвращаться всё реже, нерешённые — в конце тренировки и завтра.'}
+        Из {ofGamesLabel(analyzedGames)}
+        {totalGames > analyzedGames && `, разобранных движком (всего ${totalGames})`}.
       </p>
     </section>
   );

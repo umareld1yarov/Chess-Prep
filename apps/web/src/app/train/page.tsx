@@ -47,9 +47,7 @@ export default async function TrainPage({ searchParams }: { searchParams: Search
     <main className="mx-auto grid max-w-[1360px] grid-cols-[minmax(0,1fr)] gap-6 px-4 py-8 sm:px-8 sm:py-10">
       <header className="grid gap-1">
         <h1 className="text-2xl font-semibold tracking-tight sm:text-3xl">Тренировка</h1>
-        <p className="max-w-2xl text-muted">
-          Позиции из ваших партий, где вы ошиблись. Найдите ход, который упустили.
-        </p>
+        <p className="max-w-2xl text-muted">Позиции из ваших ошибок — найдите ход лучше.</p>
       </header>
       {parsed.kind === 'invalid' && <p className="text-sm text-loss">{parsed.message}</p>}
       {parsed.kind === 'empty' && (
