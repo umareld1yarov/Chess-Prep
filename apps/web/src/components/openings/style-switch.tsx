@@ -42,9 +42,7 @@ export function StyleSwitch({
           );
         })}
       </div>
-      <p className="text-sm text-muted">
-        {style ? STYLE_TEXT[style] : 'Все дебюты. Выберите стиль — останутся только подходящие.'}
-      </p>
+      {style && <p className="text-sm text-muted">{STYLE_TEXT[style]}</p>}
     </div>
   );
 }

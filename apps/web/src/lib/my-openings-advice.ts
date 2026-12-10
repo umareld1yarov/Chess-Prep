@@ -5,7 +5,7 @@ import {
   type RepertoireSlot,
 } from '@chess-prep/engine';
 import { figurine } from './figurine';
-import { percent, plural } from './format';
+import { inGamesLabel, percent, plural } from './format';
 import { openingNameRu } from './opening-names';
 import { OPENING_MIN_GAMES } from './openings-merge';
 
@@ -78,7 +78,7 @@ export function repertoireAdvice(slots: readonly RepertoireSlot[]): RepertoireAd
       kind: 'losing',
       slot: s.slot,
       opening: o,
-      text: `${SLOT_TITLE[s.slot]} больше всего очков уходит, когда на доске ${named(o)}: ${games(o.games)}, набрано ${percent(o.points / o.games)} — а обычно ${s.color === 'white' ? 'белыми' : 'чёрными'} ${percent(base)}. Посмотрите, где именно вы ошибаетесь.`,
+      text: `Больше всего очков уходит, когда на доске ${named(o)} (${SLOT_TITLE[s.slot].toLowerCase()}): ${percent(o.points / o.games)} в ${inGamesLabel(o.games)}, обычно ${percent(base)}.`,
     };
   }
   const white = slots.find((s) => s.slot === 'white');
@@ -100,7 +100,7 @@ export function repertoireAdvice(slots: readonly RepertoireSlot[]): RepertoireAd
       kind: 'scattered',
       slot: 'white',
       opening: top,
-      text: `Белыми вы начинаете по-разному: ${moves}. Выберите один первый ход и разберитесь в его идеях — меньше думать в начале, больше времени на середину партии.`,
+      text: `Белыми вы начинаете по-разному: ${moves}. Выберите один — меньше думать в начале партии.`,
     };
   }
   const main = [...slots]
@@ -112,6 +112,6 @@ export function repertoireAdvice(slots: readonly RepertoireSlot[]): RepertoireAd
     kind: 'main',
     slot: main.s.slot,
     opening: main.o,
-    text: `${SLOT_TITLE[main.s.slot]} чаще всего у вас ${named(main.o)} (${games(main.o.games)}). Посмотрите вашу обычную линию и где в ней ошибки.`,
+    text: `${SLOT_TITLE[main.s.slot]} чаще всего у вас ${named(main.o)} (${games(main.o.games)}).`,
   };
 }

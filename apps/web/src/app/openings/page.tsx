@@ -23,8 +23,7 @@ export default async function OpeningsPage({ searchParams }: { searchParams: Sea
       <header className="grid gap-1">
         <h1 className="text-2xl font-semibold tracking-tight sm:text-3xl">Дебюты</h1>
         <p className="max-w-2xl text-muted">
-          Сначала — ваши дебюты: где в них уходят очки. Ниже — разборы, чтобы понять идеи, а не
-          заучивать ходы.
+          Где в ваших дебютах уходят очки, а ниже — идеи дебютов без заучивания.
         </p>
       </header>
       {accounts ? (

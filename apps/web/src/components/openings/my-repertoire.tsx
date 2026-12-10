@@ -3,6 +3,7 @@ import { figurine } from '@/lib/figurine';
 import { percent, plural } from '@/lib/format';
 import { loadReport } from '@/lib/load-report';
 import { colorBaseline, repertoireAdvice, SLOT_TITLE } from '@/lib/my-openings-advice';
+import { HowCounted } from '@/components/me/how-counted';
 import { OpeningsFocus } from './openings-focus';
 import { RepertoireRows } from './repertoire-rows';
 
@@ -89,10 +90,10 @@ export async function MyRepertoire({ accounts, href }: { accounts: PlayerAccount
           );
         })}
       </div>
-      <p className="text-xs text-muted">
-        Все контроли вместе. Показаны дебюты от 5 партий, красным — на 5% и больше ниже вашего
-        обычного результата этим цветом.
-      </p>
+      <HowCounted>
+        Все контроли вместе. Дебюты от 5 партий; красным — на 5% и больше ниже вашего обычного
+        результата этим цветом.
+      </HowCounted>
     </section>
   );
 }
