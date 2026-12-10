@@ -60,9 +60,7 @@ export function RepertoireRows({
       {rest.length > 0 && (
         <details className="group text-xs text-muted">
           <summary className="cursor-pointer select-none hover:text-stone-700">
-            {shown.length > 0 ? 'Ещё' : 'Пока'} {rest.length}{' '}
-            {plural(rest.length, ['дебют', 'дебюта', 'дебютов'])} — меньше {OPENING_MIN_GAMES}{' '}
-            партий в каждом
+            {shown.length > 0 ? 'Ещё' : 'Пока'} {rest.length} — меньше {OPENING_MIN_GAMES} партий
           </summary>
           <ul className="mt-1 grid">
             {few.map((o) => (

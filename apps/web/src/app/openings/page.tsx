@@ -20,12 +20,7 @@ export default async function OpeningsPage({ searchParams }: { searchParams: Sea
   const toGuide = (path: string) => link(path);
   return (
     <main className="mx-auto grid max-w-[1360px] grid-cols-[minmax(0,1fr)] gap-8 px-4 py-8 sm:px-8 sm:py-10">
-      <header className="grid gap-1">
-        <h1 className="text-2xl font-semibold tracking-tight sm:text-3xl">Дебюты</h1>
-        <p className="max-w-2xl text-muted">
-          Где в ваших дебютах уходят очки, а ниже — идеи дебютов без заучивания.
-        </p>
-      </header>
+      <h1 className="text-2xl font-semibold tracking-tight sm:text-3xl">Дебюты</h1>
       {accounts ? (
         <Suspense
           key={JSON.stringify(accounts)}
