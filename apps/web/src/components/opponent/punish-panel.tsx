@@ -1,6 +1,8 @@
 import { percent } from '@/lib/format';
-import { punishAdvice } from '@/lib/punish-text';
+import { PUNISH_MIN, punishAdvice } from '@/lib/punish-text';
 import { NoData, Panel } from '@/components/me/panel';
+
+type Stats = { total: number; punished: number; games: number };
 
 /**
  * «Наказывает ли он ошибки»: серьёзные ошибки его соперников и сколько из них он наказал
@@ -8,8 +10,11 @@ import { NoData, Panel } from '@/components/me/panel';
  */
 export function PunishPanel({
   gifts,
+  mine,
 }: {
-  gifts: { total: number; punished: number; games: number };
+  gifts: Stats;
+  /** Ваши подарки — для сравнения в «Я против соперника». */
+  mine?: Stats;
 }) {
   const advice = punishAdvice(gifts);
   return (
@@ -29,6 +34,12 @@ export function PunishPanel({
             </div>
           </div>
           <p className="text-sm text-stone-700">{advice}</p>
+          {mine && mine.total >= PUNISH_MIN && (
+            <p className="text-sm text-muted">
+              Вы для сравнения наказываете {percent(mine.punished / mine.total)} ({mine.punished} из{' '}
+              {mine.total}).
+            </p>
+          )}
         </>
       )}
       <p className="text-xs text-muted">

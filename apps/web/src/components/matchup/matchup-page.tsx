@@ -2,6 +2,7 @@ import { Suspense } from 'react';
 import type { PlayerAccount } from '@chess-prep/engine';
 import { meHref } from '@/components/me/views';
 import { TiltPanel } from '@/components/me/tilt-panel';
+import { PunishPanel } from '@/components/opponent/punish-panel';
 import { getSavedAccounts } from '@/lib/auth';
 import { loadMatchup, parseMatchupQuery, type MatchupQuery } from '@/lib/load-matchup';
 import type { QueryParams } from '@/lib/load-report';
@@ -46,7 +47,10 @@ async function Matchup({
           aside={
             data.opponent.totalGames > 0 &&
             tiltHref && (
-              <TiltPanel tilt={data.opponentTilt} moreHref={tiltHref} perspective="opponent" />
+              <div className="grid content-start gap-4">
+                <TiltPanel tilt={data.opponentTilt} moreHref={tiltHref} perspective="opponent" />
+                <PunishPanel gifts={data.gifts.opponent} mine={data.gifts.me} />
+              </div>
             )
           }
         />

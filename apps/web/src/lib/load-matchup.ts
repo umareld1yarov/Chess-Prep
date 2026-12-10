@@ -2,6 +2,7 @@ import {
   analyzeMatchup,
   analyzeRepertoire,
   analyzeTilt,
+  giftStats,
   type MatchupSection,
   type PlayerAccount,
   type RepertoireReport,
@@ -63,10 +64,14 @@ export function parseMatchupQuery(
   return { kind: 'ok', me: me.accounts, opponent: opponent.accounts, query };
 }
 
+type GiftStats = ReturnType<typeof giftStats>;
+
 export interface LoadedMatchup {
   me: RepertoireReport;
   opponent: RepertoireReport;
   opponentTilt: TiltReport;
+  /** Как он наказывает чужие ошибки и как вы — для карточки «Наказывает ли он ошибки». */
+  gifts: { opponent: GiftStats; me: GiftStats };
   sections: MatchupSection[];
   errors: AccountError[];
 }
@@ -90,6 +95,7 @@ export async function loadMatchup(
     me: myReport,
     opponent: opponentReport,
     opponentTilt: analyzeTilt(theirs.games, opponent, now),
+    gifts: { opponent: giftStats(theirs.games, opponent), me: giftStats(mine.games, me) },
     sections: analyzeMatchup(myReport, opponentReport),
     errors: [...mine.errors, ...theirs.errors],
   };
