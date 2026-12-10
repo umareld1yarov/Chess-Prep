@@ -37,8 +37,7 @@ export async function MyGamesInOpening({
     <div className="grid gap-3">
       {s.games === 0 ? (
         <p className="text-sm text-stone-700">
-          В ваших партиях {guide.side === 'white' ? 'белыми' : 'чёрными'} этого дебюта пока нет.
-          Попробуйте его — и здесь появится, как он у вас идёт.
+          В ваших партиях {guide.side === 'white' ? 'белыми' : 'чёрными'} его пока нет.
         </p>
       ) : (
         <>
@@ -46,8 +45,8 @@ export async function MyGamesInOpening({
             {family}: {s.games} {plural(s.games, ['партия', 'партии', 'партий'])}{' '}
             {guide.side === 'white' ? 'белыми' : 'чёрными'}
             {s.games < OPENING_MIN_GAMES
-              ? ' — пока мало, чтобы судить о результате.'
-              : `, набрано ${percent(s.score)}${s.baseline !== null ? ` (обычно этим цветом — ${percent(s.baseline)})` : ''}.`}
+              ? ' — мало для вывода.'
+              : `, набрано ${percent(s.score)}${s.baseline !== null ? ` (обычно ${percent(s.baseline)})` : ''}.`}
             {s.variationGames ? ` Из них в этом варианте — не меньше ${s.variationGames}.` : ''}
           </p>
           {s.errorsPerGame !== null && (

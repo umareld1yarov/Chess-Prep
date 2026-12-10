@@ -63,7 +63,7 @@ export function GuidePage({
             moves={moves}
             comments={g.line.map((m) => m.why)}
             orientation={g.side}
-            empty="Нажимайте → или стрелку на клавиатуре: у важных ходов (подчёркнуты) — зачем он сделан."
+            empty="Листайте ← →. У подчёркнутых ходов — зачем он сделан."
           />
         </Panel>
         <div className="grid gap-6">

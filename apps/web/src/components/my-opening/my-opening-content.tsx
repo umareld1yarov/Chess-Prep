@@ -66,7 +66,7 @@ export async function MyOpeningContent({
         <p className="text-[15px] text-stone-800">
           {d.games} {plural(d.games, ['партия', 'партии', 'партий'])} {by}
           {d.games < OPENING_MIN_GAMES
-            ? ' — пока мало, чтобы судить о результате.'
+            ? ' — мало для вывода.'
             : `, набрано ${percent(d.points / d.games)} — обычно ${by} ${percent(d.baseline.points / d.baseline.games)}.`}
           {errors !== null &&
             ` Ошибок и зевков в дебюте — ${errors.toFixed(1).replace('.', ',')} за партию.`}
@@ -101,7 +101,7 @@ export async function MyOpeningContent({
                   comments={d.line.map((p) => lineComment(p, d.games))}
                   initialPly={firstWeak >= 0 ? firstWeak + 1 : 0}
                   orientation={color}
-                  empty="Так обычно идут ваши партии в этом дебюте. Нажимайте → или стрелку на клавиатуре."
+                  empty="Так обычно идут ваши партии. Листайте ← →."
                 />
                 <p className="text-sm text-muted">Дальше ваши партии идут по-разному.</p>
               </>
