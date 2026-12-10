@@ -19,18 +19,28 @@ export function ownNicks(pathname: string, params: URLSearchParams): Record<stri
   return Object.keys(nicks).length > 0 ? nicks : null;
 }
 
-/** Адрес пункта меню с никами гостя: в «Я против соперника» — как ваши (me_…). */
+/** Ники в адресе: имя площадки → ник; приставка — для «Я против соперника». */
+function nicksQuery(nicks: Record<string, string>, prefix = ''): string {
+  return new URLSearchParams(
+    Object.entries(nicks).map(([k, v]): [string, string] => [prefix + k, v]),
+  ).toString();
+}
+
+/**
+ * Адрес пункта меню с никами гостя: в «Я против соперника» — как ваши (me_…). Со страницы
+ * «Соперник» туда же уходит его ник — как соперника.
+ */
 export function navHref(
   path: string,
   pathname: string,
   params: URLSearchParams,
   signedIn: boolean,
 ): string {
+  if (pathname === '/' && path === '/vs') {
+    const opponent = ownNicks('/me', params);
+    return opponent ? `/vs?${nicksQuery(opponent)}` : path;
+  }
   const nicks = signedIn ? null : ownNicks(pathname, params);
   if (!nicks || path === '/' || path === '/login' || path === '/account') return path;
-  const prefix = path === '/vs' ? 'me_' : '';
-  const query = new URLSearchParams(
-    Object.entries(nicks).map(([k, v]): [string, string] => [prefix + k, v]),
-  );
-  return `${path}?${query.toString()}`;
+  return `${path}?${nicksQuery(nicks, path === '/vs' ? 'me_' : '')}`;
 }

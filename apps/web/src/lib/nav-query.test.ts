@@ -29,4 +29,11 @@ describe('navHref', () => {
   it('вошедшему ники подставляет сервер — адрес без изменений', () => {
     expect(navHref('/train', '/me', from, true)).toBe('/train');
   });
+
+  it('со страницы соперника «Я против соперника» получает его ник как соперника', () => {
+    const villain = q('chesscom=villain');
+    expect(navHref('/vs', '/', villain, false)).toBe('/vs?chesscom=villain');
+    expect(navHref('/vs', '/', villain, true)).toBe('/vs?chesscom=villain');
+    expect(navHref('/train', '/', villain, false)).toBe('/train');
+  });
 });
