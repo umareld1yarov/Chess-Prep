@@ -1,6 +1,6 @@
 'use client';
 
-import { useEffect, useRef, useState } from 'react';
+import { useEffect, useMemo, useRef, useState } from 'react';
 import { Chessboard } from 'react-chessboard';
 import type { TrainingPosition } from '@chess-prep/engine';
 import { AnalysisBoard } from '@/components/analysis/analysis-board';
@@ -11,6 +11,8 @@ import { applyMove, type BoardMove } from '@/lib/analysis/board-input';
 import { checkAlternative, type CheckedAnswer } from '@/lib/analysis/check-answer';
 import { legalPrefix } from '@/lib/analysis/variation';
 import { ARROW_BEST, ARROW_PLAYED, BOARD_STYLE } from '@/lib/board-style';
+import { puzzleHint } from '@/lib/puzzle-hint';
+import { HintButton } from './hint-button';
 import { PuzzleFeedback } from './puzzle-feedback';
 
 /**
@@ -26,6 +28,9 @@ const AMBER = 'rgba(217, 119, 6, 0.75)';
 /** Последний ход соперника — мягкая подсветка клеток, как на площадках. */
 const LAST_MOVE = { backgroundColor: 'rgba(214, 170, 50, 0.38)' };
 
+/** Подсказка «какой фигурой»: поле фигуры обведено латунью. */
+const HINT_SQUARE = { boxShadow: 'inset 0 0 0 4px rgba(217, 119, 6, 0.85)' };
+
 const lastMoveStyles = (uci: string | undefined) =>
   uci ? { [uci.slice(0, 2)]: LAST_MOVE, [uci.slice(2, 4)]: LAST_MOVE } : {};
 
@@ -35,15 +40,17 @@ const arrow = (uci: string, color: string) => ({
   color,
 });
 
-/**
- * Одна позиция: игрок ищет лучший ход. Засчитывается ход движка и любой другой,
- * который по проверке Stockfish почти не хуже. После ответа — доска анализа.
- */
 /** Продолжение движка до первого невозможного хода (проверка chess.js перед показом). */
 function shownLine(position: TrainingPosition): string[] {
   const legal = legalPrefix(position.fen, position.line);
   return legal.length > 0 ? legal : [position.bestSan];
 }
+
+/**
+ * Одна позиция: игрок ищет лучший ход. Засчитывается ход движка и любой другой,
+ * который по проверке Stockfish почти не хуже. После ответа — доска анализа.
+ * С подсказкой верный ответ для повторения — как нерешённый: позиция вернётся скоро.
+ */
 
 export function Puzzle({
   position,
@@ -57,6 +64,10 @@ export function Puzzle({
   const [status, setStatus] = useState<PuzzleStatus>('solving');
   const [tried, setTried] = useState<{ san: string; uci: string; fen: string } | null>(null);
   const [checked, setChecked] = useState<CheckedAnswer | null>(null);
+  const hint = useMemo(() => puzzleHint(position), [position]);
+  const [hintStep, setHintStep] = useState<0 | 1 | 2>(0);
+  // Проверка хода асинхронная: ступень подсказки читаем в момент ответа, а не из замыкания.
+  const hinted = useRef(false);
   // Проверка идёт асинхронно: если позицию уже сменили, её результат не нужен.
   const mounted = useRef(true);
   useEffect(() => {
@@ -68,7 +79,7 @@ export function Puzzle({
 
   const finish = (result: PuzzleResult) => {
     setStatus(result);
-    onAnswer(result);
+    onAnswer(hinted.current && result === 'correct' ? 'wrong' : result);
   };
 
   // Невозможный ход сюда не доходит: фигура вернётся на место, попытка не тратится.
@@ -105,6 +116,10 @@ export function Puzzle({
       {...(prompt && { prompt })}
     />
   );
+  const onHint = (step: 1 | 2) => {
+    hinted.current = true;
+    setHintStep(step);
+  };
 
   if (status === 'correct' || status === 'wrong' || status === 'unchecked') {
     const exact = tried?.uci === position.bestUci;
@@ -119,6 +134,9 @@ export function Puzzle({
         hintArrows={exact ? [] : [arrow(position.bestUci, GREEN), ...triedArrow]}
       >
         {feedback}
+        {hintStep > 0 && status === 'correct' && (
+          <p className="text-sm text-amber-800">Решено с подсказкой — позиция вернётся скоро.</p>
+        )}
       </AnalysisBoard>
     );
   }
@@ -140,7 +158,11 @@ export function Puzzle({
                 onSquareClick: input.onSquareClick,
                 squareStyles:
                   status === 'solving'
-                    ? { ...lastMoveStyles(position.lastMove), ...input.squareStyles }
+                    ? {
+                        ...lastMoveStyles(position.lastMove),
+                        ...(hint && hintStep === 2 && { [hint.from]: HINT_SQUARE }),
+                        ...input.squareStyles,
+                      }
                     : input.squareStyles,
                 allowDrawingArrows: false,
                 allowDragging: status === 'solving',
@@ -157,6 +179,9 @@ export function Puzzle({
         </div>
         <div className="grid gap-3">
           {feedback}
+          {status === 'solving' && hint && (
+            <HintButton hint={hint} step={hintStep} onStep={onHint} />
+          )}
           {status === 'solving' && (
             <Button
               className="w-fit border border-stone-200 bg-sheet text-ink hover:bg-stone-50"
