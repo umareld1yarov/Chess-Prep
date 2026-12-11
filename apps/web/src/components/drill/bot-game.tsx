@@ -1,5 +1,6 @@
 'use client';
 
+import { markPrep } from '@/lib/prep-progress';
 import { useEffect, useMemo, useRef, useState } from 'react';
 import {
   CALM_HABITS,
@@ -53,7 +54,10 @@ export function BotGame({
   clock: setup,
   startMoves = NO_MOVES,
   onResult,
+  prepKey,
 }: {
+  /** Партия с двойником соперника: по концу — отметка «сыграли» в подготовке к нему. */
+  prepKey?: string;
   book?: OpponentBook;
   myColor: Color;
   opponentName: string;
@@ -96,8 +100,9 @@ export function BotGame({
   useEffect(() => {
     if (!result || reported.current === result) return;
     reported.current = result;
+    if (prepKey) markPrep(prepKey, 'game');
     onResult?.(result);
-  }, [result, onResult]);
+  }, [result, onResult, prepKey]);
   const reviewState = useBotReview(history, myColor, result, startMoves);
   const myTurn = (fen.split(' ')[1] === 'w') === (myColor === 'white');
   const botHabits = level === 'like' ? habits : CALM_HABITS;

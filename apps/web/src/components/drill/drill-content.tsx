@@ -1,3 +1,4 @@
+import { prepKey } from '@/lib/prep-progress';
 import {
   analyzeMistakes,
   analyzeTime,
@@ -92,6 +93,7 @@ export async function DrillContent({
         harder={harderStyle(like.rating)}
         habits={habits}
         clock={clock}
+        {...(!self && { prepKey: prepKey(accounts) })}
       />
     );
     about = self

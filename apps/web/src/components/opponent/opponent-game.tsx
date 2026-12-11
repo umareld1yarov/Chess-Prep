@@ -1,3 +1,4 @@
+import Link from 'next/link';
 import { giftStats, type PlayerAccount } from '@chess-prep/engine';
 import { DetailPage } from '@/components/me/detail-page';
 import { MeHeader } from '@/components/me/me-header';
@@ -49,6 +50,12 @@ export async function OpponentGame({
   return (
     <div className="grid gap-6">
       <MeHeader report={report} errors={data.errors} params={params} perspective="opponent" />
+      <Link
+        href={`/vs?${new URLSearchParams({ ...query }).toString()}`}
+        className="w-fit rounded-lg bg-felt px-4 py-2 text-sm font-medium text-white hover:bg-felt-dark"
+      >
+        Подготовиться к партии с ним →
+      </Link>
       {report.totalGames === 0 ? (
         <p className="text-muted">Партий не найдено — отчёт строить не из чего.</p>
       ) : (

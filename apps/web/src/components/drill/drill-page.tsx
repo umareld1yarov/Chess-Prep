@@ -22,7 +22,7 @@ export async function DrillPage({ searchParams }: { searchParams: Promise<QueryP
       }
     : {
         href: parsed.kind === 'ok' ? `/vs?${new URLSearchParams({ ...opponent })}` : '/vs',
-        label: '← Я против соперника',
+        label: '← Подготовка к партии',
       };
   return (
     <main className="mx-auto grid max-w-[1360px] grid-cols-[minmax(0,1fr)] gap-6 px-4 py-8 sm:px-8 sm:py-10">
@@ -52,11 +52,7 @@ export async function DrillPage({ searchParams }: { searchParams: Promise<QueryP
         <p className="text-sm text-muted">
           {parsed.kind === 'invalid' ? `${parsed.message}. ` : ''}Укажите соперника в разделе{' '}
           <Link href="/vs" className="text-felt hover:text-felt-dark">
-            «Я против соперника»
-          </Link>{' '}
-          или{' '}
-          <Link href="/" className="text-felt hover:text-felt-dark">
-            «Соперник»
+            «Подготовка к партии»
           </Link>
           .
         </p>

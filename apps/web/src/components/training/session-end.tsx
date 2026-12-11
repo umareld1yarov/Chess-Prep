@@ -20,6 +20,7 @@ export function SessionEnd({
   signedIn,
   next,
   onMore,
+  record = true,
 }: {
   /** Ответы с первого раза — без повторов в конце сессии. */
   answers: PuzzleResult[];
@@ -29,6 +30,8 @@ export function SessionEnd({
   signedIn: boolean;
   next?: NextLink[] | undefined;
   onMore: () => void;
+  /** Ответы не записываются (подготовка к сопернику) — без обещаний повторения. */
+  record?: boolean;
 }) {
   const solved = answers.filter((a) => a === 'correct').length;
   const seenAll = threats.filter((t) => t !== null);
@@ -51,11 +54,13 @@ export function SessionEnd({
           Проверка перед ходом: угрозу соперника вы увидели в {seen} из {seenAll.length}.
         </p>
       )}
-      <p className="text-sm text-muted">
-        {signedIn
-          ? 'Нерешённые позиции вернутся завтра, решённые — через день, потом всё реже.'
-          : 'Войдите, чтобы позиции возвращались на повторение в нужный день.'}
-      </p>
+      {record && (
+        <p className="text-sm text-muted">
+          {signedIn
+            ? 'Нерешённые позиции вернутся завтра, решённые — через день, потом всё реже.'
+            : 'Войдите, чтобы позиции возвращались на повторение в нужный день.'}
+        </p>
+      )}
       {next ? (
         <div className="flex flex-wrap gap-2">
           {next.map((n) => (

@@ -1,7 +1,7 @@
 'use client';
 
 import type { NextLink } from '@/lib/training-next';
-import { useState, useTransition } from 'react';
+import { useEffect, useState, useTransition } from 'react';
 import { useRouter } from 'next/navigation';
 import type {
   DailyReason,
@@ -37,7 +37,11 @@ export function TrainingSessionView({
   step,
   daily,
   next,
+  record = true,
+  onFinish,
 }: {
+  /** Сессия дошла до итога (отметка «сделано» в подготовке к сопернику). */
+  onFinish?: () => void;
   items: TrainingPosition[];
   signedIn: boolean;
   /**
@@ -51,6 +55,11 @@ export function TrainingSessionView({
    * «Ещё позиции» дали бы те же позиции снова.
    */
   next?: NextLink[] | undefined;
+  /**
+   * Писать ли ответы в историю и повторение. Нет — для позиций не из ваших партий
+   * (подготовка к сопернику): это не ваши ошибки, повторять их по расписанию не нужно.
+   */
+  record?: boolean;
 }) {
   const router = useRouter();
   const [index, setIndex] = useState(0);
@@ -76,6 +85,7 @@ export function TrainingSessionView({
     // Непроверенный ход не пишем ни в повторение, ни в историю: позиция останется к решению.
     if (!current || result === 'unchecked' || isRetry) return;
     if (result === 'wrong') setRetries((prev) => [...prev, current]);
+    if (!record) return;
     const attempt = {
       day: localDay(),
       correct: result === 'correct',
@@ -91,21 +101,25 @@ export function TrainingSessionView({
 
   if (!current) {
     return (
-      <SessionEnd
-        answers={answers.slice(0, items.length)}
-        threats={threats}
-        step={step}
-        daily={daily}
-        signedIn={signedIn}
-        next={next}
-        onMore={() => {
-          setIndex(0);
-          setAnswers([]);
-          setThreats([]);
-          setRetries([]);
-          router.refresh();
-        }}
-      />
+      <>
+        <Finished onFinish={onFinish} />
+        <SessionEnd
+          answers={answers.slice(0, items.length)}
+          threats={threats}
+          step={step}
+          daily={daily}
+          signedIn={signedIn}
+          next={next}
+          record={record}
+          onMore={() => {
+            setIndex(0);
+            setAnswers([]);
+            setThreats([]);
+            setRetries([]);
+            router.refresh();
+          }}
+        />
+      </>
     );
   }
 
@@ -145,4 +159,10 @@ export function TrainingSessionView({
       )}
     </div>
   );
+}
+
+/** Сообщает один раз, что сессия дошла до итога. Ничего не рисует. */
+function Finished({ onFinish }: { onFinish: (() => void) | undefined }) {
+  useEffect(() => onFinish?.(), [onFinish]);
+  return null;
 }

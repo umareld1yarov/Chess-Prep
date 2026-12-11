@@ -49,7 +49,7 @@ export { giftTask, type GiftTask } from './weekly-plan/gift-task';
 export { mainMotif, MOTIF_MIN_COUNT, type MotifStat } from './mistakes/motif-stats';
 export { winningChances, type MistakeKind } from './mistakes/judgement';
 export { GAME_PHASES, type GamePhase } from './mistakes/phase';
-export { trainingPositions, type TrainingPosition } from './training/positions';
+export { punishPositions, trainingPositions, type TrainingPosition } from './training/positions';
 export {
   ANSWER_TOLERANCE,
   judgeAnswer,

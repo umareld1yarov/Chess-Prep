@@ -3,7 +3,9 @@ import {
   analyzeRepertoire,
   analyzeTilt,
   giftStats,
+  punishPositions,
   type MatchupSection,
+  type MotifGroup,
   type PlayerAccount,
   type RepertoireReport,
   type TiltReport,
@@ -78,6 +80,10 @@ export interface LoadedMatchup {
   /** Как он наказывает чужие ошибки и как вы — для карточки «Наказывает ли он ошибки». */
   gifts: { opponent: GiftStats; me: GiftStats };
   sections: MatchupSection[];
+  /** «Накажите его ошибки»: сколько позиций соберётся и его главная привычка. */
+  punish: { count: number; habit: MotifGroup | null };
+  /** Его партии: всего и разобранных — для кнопки «Разобрать». */
+  opponentGames: { total: number; analyzed: number };
   errors: AccountError[];
 }
 
@@ -96,12 +102,16 @@ export async function loadMatchup(
 
   const myReport = analyzeRepertoire(mine.games, me, { now });
   const opponentReport = analyzeRepertoire(theirs.games, opponent, { now });
+  const punish = punishPositions(theirs.games, opponent);
+  const opponentGifts = giftStats(theirs.games, opponent);
   return {
     me: myReport,
     opponent: opponentReport,
     opponentTilt: analyzeTilt(theirs.games, opponent, now),
-    gifts: { opponent: giftStats(theirs.games, opponent), me: giftStats(mine.games, me) },
+    gifts: { opponent: opponentGifts, me: giftStats(mine.games, me) },
     sections: analyzeMatchup(myReport, opponentReport),
+    punish: { count: punish.positions.length, habit: punish.habit },
+    opponentGames: { total: theirs.games.length, analyzed: opponentGifts.games },
     errors: [...mine.errors, ...theirs.errors],
   };
 }

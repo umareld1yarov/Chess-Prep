@@ -14,6 +14,9 @@ import { openingHabits } from '../my-openings/habits';
 import { habitPositions } from './habit-positions';
 import { ideaOf, threatOf, type OpponentIdea, type Threat } from './threat';
 
+// Подготовка к сопернику — тоже позиции тренировки; экспорт отсюда, чтобы index.ts не рос.
+export { punishPositions, type PunishSet } from './punish-positions';
+
 /** Позиция для тренировки: момент из партии игрока, где он ошибся. */
 export interface TrainingPosition {
   /** Стабильный id: «платформа:партия:полуход» — по нему хранится прогресс повторения. */
@@ -64,6 +67,11 @@ export interface TrainingPosition {
    * может не быть (`bestSan` и `bestUci` пустые) — его считает Stockfish в браузере перед задачей.
    */
   habit?: { family: string; times: number; analyzed: number };
+  /**
+   * Ошибка соперника из ЕГО партии (подготовка к нему): вы за того, кто должен наказать.
+   * punished — наказал ли его тогдашний соперник.
+   */
+  punish?: { san: string; punished: boolean };
 }
 
 /** Сколько полуходов продолжения показываем. */

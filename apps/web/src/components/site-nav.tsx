@@ -15,12 +15,8 @@ const LINKS: { path: string; label: string; icon: IconName }[] = [
   { path: PERSPECTIVE_TEXT.self.path, label: PERSPECTIVE_TEXT.self.navLabel, icon: 'home' },
   { path: '/train', label: 'Тренировка', icon: 'target' },
   { path: '/openings', label: 'Дебюты', icon: 'book' },
-  { path: '/vs', label: 'Я против соперника', icon: 'versus' },
-  {
-    path: PERSPECTIVE_TEXT.opponent.path,
-    label: PERSPECTIVE_TEXT.opponent.navLabel,
-    icon: 'search',
-  },
+  // «Соперник» (/) — полный отчёт о нём, вход в него — со страницы подготовки.
+  { path: '/vs', label: 'Подготовка к партии', icon: 'versus' },
 ];
 
 /** Знак: четыре клетки доски — две деревянные, зелёная и латунная. */
@@ -79,8 +75,11 @@ function NavView({ signedIn, theme, href }: NavProps & { href: (path: string) =>
     : { path: '/login', label: 'Войти' };
   const items = [...LINKS, { ...account, icon: 'user' as const }];
   // Вложенные страницы (/vs/drill) подсвечивают свой раздел; «/» — только сама главная.
+  // Полный отчёт о сопернике (/) — часть подготовки к партии.
   const active = (path: string) =>
-    pathname === path || (path !== '/' && pathname.startsWith(`${path}/`));
+    pathname === path ||
+    (path !== '/' && pathname.startsWith(`${path}/`)) ||
+    (path === '/vs' && pathname === '/');
 
   return (
     <>

@@ -46,7 +46,7 @@ export function MatchupForm({ query }: { query?: MatchupQuery }) {
         <PlayerFields title="Соперник" prefix="" query={query?.opponent} />
       </div>
       <Button type="submit" className="sm:justify-self-start">
-        Сравнить и составить план
+        Подготовиться
       </Button>
     </form>
   );

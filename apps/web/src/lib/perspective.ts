@@ -24,7 +24,7 @@ export const PERSPECTIVE_TEXT: Record<Perspective, PerspectiveText> = {
   opponent: {
     path: '/',
     navLabel: 'Соперник',
-    title: 'Подготовка к сопернику',
+    title: 'Всё о сопернике',
     intro: 'Ник соперника на Lichess и/или Chess.com — и план на партию по его реальным партиям.',
     submit: 'Подготовиться',
     loading: 'Скачиваем партии соперника и считаем репертуар…',

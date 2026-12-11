@@ -27,8 +27,7 @@ export function MatchupHeader({
   return (
     <header className="flex flex-wrap items-end justify-between gap-x-6 gap-y-4">
       <div className="grid gap-1">
-        <h1 className="text-2xl font-semibold tracking-tight sm:text-3xl">Я против соперника</h1>
-        <p className="text-muted">Где встретятся ваши репертуары и куда вести партию</p>
+        <h1 className="text-2xl font-semibold tracking-tight sm:text-3xl">Подготовка к партии</h1>
       </div>
       <details className="group relative max-w-full">
         <summary className="flex cursor-pointer list-none flex-wrap items-center gap-1 rounded-lg border border-stone-200 bg-sheet p-1 text-sm [&::-webkit-details-marker]:hidden">

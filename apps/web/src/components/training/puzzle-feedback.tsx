@@ -48,7 +48,12 @@ export function PuzzleFeedback({
       партии {formatDate(p.playedAt)}, ход {p.moveNumber} ↗
     </a>
   );
-  const inGame = p.habit ? (
+  const inGame = p.punish ? (
+    <>
+      В его {source} ему ответили <Mono>{p.playedSan}</Mono>
+      {p.punish.punished ? ' — и наказали.' : ' — и упустили.'}
+    </>
+  ) : p.habit ? (
     <>
       Ваш обычный ход в дебюте «{openingNameRu(p.habit.family)}»: последний раз — в {source}
     </>
@@ -60,7 +65,7 @@ export function PuzzleFeedback({
   const alternative = status === 'correct' && tried !== null && tried !== p.bestSan;
   // Подсказку «что случилось» показываем только после ответа: до него это спойлер.
   const answered = status === 'correct' || status === 'wrong' || status === 'unchecked';
-  const what = answered ? motifSentence(p.motif, p.playedSan) : null;
+  const what = answered ? motifSentence(p.motif, p.punish?.san ?? p.playedSan) : null;
   const whatText = what ? figurineText(what) : '';
 
   return (
@@ -121,6 +126,8 @@ export function PuzzleFeedback({
             {tried === p.playedSan ? (
               p.habit ? (
                 'Это и есть ваш привычный ход — он слабее лучшего.'
+              ) : p.punish ? (
+                'Так ответили в партии — и упустили.'
               ) : (
                 'Это тот же ход, что в партии, — он и был ошибкой.'
               )
