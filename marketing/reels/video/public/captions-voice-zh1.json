@@ -1,0 +1,72 @@
+[
+  {
+    "text": "Н",
+    "startMs": 20,
+    "endMs": 120,
+    "timestampMs": 200,
+    "confidence": 0.872381
+  },
+  {
+    "text": "ай",
+    "startMs": 120,
+    "endMs": 350,
+    "timestampMs": 260,
+    "confidence": 0.998121
+  },
+  {
+    "text": "ди",
+    "startMs": 350,
+    "endMs": 590,
+    "timestampMs": 440,
+    "confidence": 0.998178
+  },
+  {
+    "text": " ход",
+    "startMs": 590,
+    "endMs": 1420,
+    "timestampMs": 780,
+    "confidence": 0.968893
+  },
+  {
+    "text": ",",
+    "startMs": 1420,
+    "endMs": 2000,
+    "timestampMs": 1340,
+    "confidence": 0.11424
+  },
+  {
+    "text": " три",
+    "startMs": 2000,
+    "endMs": 2010,
+    "timestampMs": 1540,
+    "confidence": 0.554769
+  },
+  {
+    "text": " сек",
+    "startMs": 2010,
+    "endMs": 2020,
+    "timestampMs": 1780,
+    "confidence": 0.99318
+  },
+  {
+    "text": "ун",
+    "startMs": 2020,
+    "endMs": 2030,
+    "timestampMs": 1960,
+    "confidence": 0.991679
+  },
+  {
+    "text": "ды",
+    "startMs": 2030,
+    "endMs": 2060,
+    "timestampMs": 2060,
+    "confidence": 0.997474
+  },
+  {
+    "text": ".",
+    "startMs": 2060,
+    "endMs": 2200,
+    "timestampMs": 2180,
+    "confidence": 0.780736
+  }
+]

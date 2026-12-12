@@ -1,0 +1,82 @@
+[
+ {
+  "fen": "rq3rk1/5ppp/p3pn2/1p1b4/P2N3Q/1P6/1B3PPP/3R1RK1 w - - 0 21",
+  "san": "Nf5",
+  "from": "d4",
+  "to": "f5",
+  "label": "21. ♘f5",
+  "piece": "коня",
+  "date": "10 дек.",
+  "orientation": "white"
+ },
+ {
+  "fen": "rnb1kbnr/5ppp/p3p3/3pP3/1q1P4/2N5/1P1B1PPP/R2QKBNR w KQkq - 0 10",
+  "san": "Nb5",
+  "from": "c3",
+  "to": "b5",
+  "label": "10. ♘b5",
+  "piece": "коня",
+  "date": "9 дек.",
+  "orientation": "white"
+ },
+ {
+  "fen": "r1bk2nr/4b3/p3p2p/3pP1pB/3q1p2/2N5/1P1B1PPP/1R1QK2R w K - 2 19",
+  "san": "Nxd5",
+  "from": "c3",
+  "to": "d5",
+  "label": "19. ♘xd5",
+  "piece": "коня",
+  "date": "9 дек.",
+  "orientation": "white"
+ },
+ {
+  "fen": "rn1qkb1r/ppp1npp1/3p3p/4p3/2B1P1b1/2NP1N2/PPP2PPP/R1BQK2R w KQkq - 2 6",
+  "san": "Nxe5",
+  "from": "f3",
+  "to": "e5",
+  "label": "6. ♘xe5",
+  "piece": "ферзя",
+  "date": "9 дек.",
+  "orientation": "white"
+ },
+ {
+  "fen": "rn1qkb1r/1p2npp1/p1pp3p/4p3/P1B1P1b1/2NPBN2/1PP2PPP/R2QK2R w KQkq - 0 8",
+  "san": "Nxe5",
+  "from": "f3",
+  "to": "e5",
+  "label": "8. ♘xe5",
+  "piece": "ферзя",
+  "date": "9 дек.",
+  "orientation": "white"
+ },
+ {
+  "fen": "2r3k1/7p/2n2Rp1/1q2P1Q1/1b1pP3/6Pb/rn2N1BP/1R4K1 w - - 0 29",
+  "san": "Rxg6+",
+  "from": "f6",
+  "to": "g6",
+  "label": "29. ♖xg6+",
+  "piece": "ладью",
+  "date": "6 дек.",
+  "orientation": "white"
+ },
+ {
+  "fen": "r1bq1rk1/ppp2ppp/2n2n2/8/3pPP2/BP1B2Q1/P1P3PP/R3K1NR b KQ - 0 12",
+  "san": "Nxe4",
+  "from": "f6",
+  "to": "e4",
+  "label": "12… ♘xe4",
+  "piece": "коня",
+  "date": "2 дек.",
+  "orientation": "black"
+ },
+ {
+  "fen": "r5k1/pb4np/2p1pQp1/q1np4/P2p2PP/8/1P1N1P2/2R1KB1R b K - 0 23",
+  "san": "Qxd2+",
+  "from": "a5",
+  "to": "d2",
+  "label": "23… ♕xd2+",
+  "piece": "ферзя",
+  "date": "2 дек.",
+  "orientation": "black"
+ }
+]

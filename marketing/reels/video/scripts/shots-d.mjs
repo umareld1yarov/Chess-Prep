@@ -1,0 +1,10 @@
+import { open, shotAll, shotEl, start, OUT } from "./shot-lib.mjs";
+const N = "chesscom=UmarEld1yarov";
+const { browser, page } = await start();
+await open(page, `/me?${N}&view=wins`, "Упущено побед");
+await shotAll(page, "d-win", "Упущено побед", "li", 6);
+await page.evaluate(() => window.scrollTo(0, 0));
+await page.screenshot({ path: `${OUT}/d-wins-top.png` });
+await open(page, `/train/convert?${N}`, "Доведи");
+await page.screenshot({ path: `${OUT}/d-convert.png` });
+await browser.close();

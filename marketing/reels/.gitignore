@@ -1,0 +1,5 @@
+whisper.cpp/
+bundle/
+stills/
+*.wav
+*.mp4
